@@ -7,16 +7,16 @@
 // hasar aldıkça motordan duman ve kıvılcım; yenilince patlamalar ve tankından fışkıran su.
 // Yenilince enkaz katı olur: üstüne çıkılır, çıkan HIRHIZ Türk bayrağı sallar (bölüm sonu sahnesi bunu bekler, en çok 15 sn).
 import * as THREE from 'three';
-import { tr } from './i18n.js?v=29';
-import { G, diff, addScore, toast } from './state.js?v=29';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=29';
-import { burst, floatText, spawnFx, addTrauma } from './fx.js?v=29';
-import { playSfx, hiss, siren } from './audio.js?v=29';
-import { groundAt } from './physics.js?v=29';
-import { makeCloud } from './hazards.js?v=29';
-import { box, mat, canvasTex, fitText, angDiff, dampAngle, clamp, rand, AABB } from './util.js?v=29';
-import { ARENA } from './world.js?v=29';
-import { showBossBar, setBossBar } from './boss_core.js?v=29';
+import { tr } from './i18n.js?v=30';
+import { G, diff, addScore, toast } from './state.js?v=30';
+import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=30';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=30';
+import { playSfx, hiss, siren } from './audio.js?v=30';
+import { groundAt } from './physics.js?v=30';
+import { makeCloud } from './hazards.js?v=30';
+import { box, mat, canvasTex, fitText, angDiff, dampAngle, clamp, rand, AABB } from './util.js?v=30';
+import { ARENA } from './world.js?v=30';
+import { showBossBar, setBossBar } from './boss_core.js?v=30';
 
 const HX = 1.3, HZ = 3.1, ROOF = 2.3;          // gövdenin yarı eni, yarı boyu, tavan yüksekliği
 const WATER_G = 19, GAS_G = 19, FIRE = 2.0;
@@ -235,7 +235,7 @@ function stomp(b) {
     if (b.flash > 0.3) return;
     b.hp--; b.flash = 0.5; b.stun = 0.8;
     setBossBar(b);
-    playSfx('hit', { rate: 0.7, vol: 0.9 }); addTrauma(0.5); G.hitStop = 0.1;
+    playSfx('hit', { rate: 0.7, vol: 0.9 }); addTrauma(0.5); bossHit(b);
     spawnFx('pow', b.pos.clone().setY(ROOF + 0.6), 1.6);
     burst(b.pos.clone().setY(ROOF), { n: 12, color: ['#93c5fd', '#f8fafc', '#fde047'], speed: 4, up: 5 });
     rageCheck(b);

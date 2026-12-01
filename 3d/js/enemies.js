@@ -4,14 +4,14 @@
 // Aynı anda en çok 2 düşman saldırıya geçer (adil olsun diye).
 // Oyuncunun nişanlı atışı (çay paketi ya da rüşvet destesi) 1, balyoz 2 hasar verir; üstüne zıplamak hemen yener.
 import * as THREE from 'three';
-import { tr } from './i18n.js?v=29';
-import { walkPose, nameLabel } from './models.js?v=29';
-import { G, diff, addScore } from './state.js?v=29';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer, HAMMER_REACH } from './player.js?v=29';
-import { burst, floatText, spawnFx, addTrauma } from './fx.js?v=29';
-import { playSfx } from './audio.js?v=29';
-import { groundAt } from './physics.js?v=29';
-import { AABB, angDiff, dampAngle, textSprite, disposeSprite, canvasTex, mat, rand } from './util.js?v=29';
+import { tr } from './i18n.js?v=30';
+import { walkPose, nameLabel } from './models.js?v=30';
+import { G, diff, addScore } from './state.js?v=30';
+import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer, HAMMER_REACH } from './player.js?v=30';
+import { burst, floatText, spawnFx, addTrauma, impact } from './fx.js?v=30';
+import { playSfx } from './audio.js?v=30';
+import { groundAt } from './physics.js?v=30';
+import { AABB, angDiff, dampAngle, textSprite, disposeSprite, canvasTex, mat, rand } from './util.js?v=30';
 
 export const TYPES = {};
 export const ALERT = 17, LOB_G = 16;
@@ -81,7 +81,7 @@ export function updateEnemies(dt) {
         if (!wasBusy && busy(e)) attackers++;
         e.m.root.rotation.y = e.facing;
         // Vurulunca gövde bir an şişer
-        if (e.pop > 0) { e.pop = Math.max(0, e.pop - dt * 6); const k = 1 + e.pop * 0.18; e.m.body.scale.set(k, 1 - e.pop * 0.1, k); }
+        if (e.pop > 0) popStep(e, dt);
         // Temas: üstüne zıplarsa ezilir, yoksa oyuncu can kaybeder
         const h = e.T.height || 1.9;
         if (!p.dead && c.d < 0.75 && c.dy > -1.6 && c.dy < h) {
@@ -162,7 +162,7 @@ export function damageEnemy(e, power = 2, how = 'hammer') {
         if (e.hurtT > 0 && how !== 'ammo') return;
         e.hurtT = 0.25; e.pop = 1;
         playSfx('hit', { vol: how === 'ammo' ? 0.35 : 0.6, rate: how === 'ammo' ? 1.4 : 1 });
-        burst(e.pos.clone().setY(e.pos.y + 1.2), { n: 4, color: ['#fde047', '#f8fafc'], speed: 3, up: 3 });
+        hitFeel(e, how, e.hp - power <= 0);
         return;
     }
     if (e.kind === 'duran') { sayOnce(e, 'KIPIRDAMIYOR!', '#e5e7eb'); return; }
@@ -170,8 +170,7 @@ export function damageEnemy(e, power = 2, how = 'hammer') {
     e.hp -= power; e.hurtT = 0.25; e.pop = 1; G.calm = Math.min(G.calm || 0, 0.01);   // ilk vuruş sakin süreyi bitirir
     playSfx('hit', { vol: how === 'ammo' ? 0.35 : 0.6, rate: how === 'ammo' ? 1.4 : 1 });
     if (e.hp > 0 && e.T.hurtSfx) playSfx(e.T.hurtSfx, { vol: 0.7, rate: rand(0.95, 1.08) });
-    if (how !== 'ammo') { addTrauma(0.18); G.hitStop = 0.06; }
-    burst(e.pos.clone().setY(e.pos.y + 1.2), { n: how === 'ammo' ? 4 : 6, color: ['#fde047', '#f8fafc'], speed: 3, up: 3 });
+    hitFeel(e, how, e.hp <= 0);
     // Balyoz hazırlanan saldırıyı keser (mermi kesmez)
     if (how !== 'ammo' && (e.st === 'wind' || e.st === 'bang' || e.st === 'aim')) finish(e, 1.0);
     if (e.hp > 0) return;
@@ -197,14 +196,27 @@ function arrest(e) {
     [-0.07, 0.07].forEach(x => { const c = new THREE.Mesh(CUFF_GEO, cm); c.position.set(x, 0.3, -0.3); c.rotation.y = Math.PI / 2; e.m.torso.add(c); });
     burst(e.pos.clone().setY(e.pos.y + 1), { n: 6, color: ['#e5e7eb', '#94a3b8'], speed: 2, up: 2, size: 0.08 });
 }
+// Vuruş hissi: mermi hafif, balyoz/zıplama orta, öldüren balyoz/zıplama büyük (donma + yakınlaşma + şok halkası)
+function hitFeel(e, how, kill) {
+    const tier = how === 'ammo' ? (kill ? 'medium' : 'small') : (kill ? 'large' : 'medium');
+    impact(tier, e.pos.clone().setY(e.pos.y + 1.2), { model: e.m, from: G.player.pos, ground: e.pos });
+    if (kill && how !== 'ammo') playSfx('hit', { vol: 0.5, rate: 0.6 });   // öldüren darbe: altta kalın bir gümleme
+}
 export function sayOnce(e, txt, col) {
     if (G.time - e.refused < 0.9) return;
     e.refused = G.time;
     floatText(txt, e.pos.clone().setY(e.pos.y + 2.7), col, 0.42);
 }
 
+// Ezil-uzan yay: önce basılır, biraz uzar, yerine oturur (bitince ölçek tam 1)
+function popStep(e, dt) {
+    e.pop = Math.max(0, e.pop - dt * 2.2);
+    const t = (1 - e.pop) / 2.2, w = e.pop ? Math.exp(-7 * t) * Math.cos(t * 22) : 0;
+    e.m.body.scale.set(1 + 0.2 * w, 1 - 0.22 * w, 1 + 0.2 * w);
+}
 function updateDead(e, dt) {
     if (!e.m.root.parent) return;
+    if (e.pop > 0) popStep(e, dt);
     e.deadT += dt;
     if (e.leave) {   // rüşveti alan polis parayı sallayarak arkasını dönüp gider
         e.facing += dt * 3; e.m.root.rotation.y = e.facing;
@@ -227,8 +239,7 @@ export function hammerHit(point, p) {
         const dx = e.pos.x - p.pos.x, dz = e.pos.z - p.pos.z, d = Math.hypot(dx, dz);
         const big = p.power && p.power.hammer > 0;   // dev balyoz: menzil, açı ve güç artar
         if (d < HAMMER_REACH * (big ? 1.7 : 1) && Math.abs(e.pos.y - p.pos.y) < (big ? 2.2 : 1.6) && Math.abs(angDiff(p.facing, Math.atan2(dx, dz))) < (big ? 1.6 : 1.2)) {
-            damageEnemy(e, big ? 3 : 2, 'hammer'); hit = true;
-            if (e.kind !== 'duran') spawnFx('hit', e.pos.clone().setY(e.pos.y + 1.1), 1.2);
+            damageEnemy(e, big ? 3 : 2, 'hammer'); hit = true;   // kıvılcım/parlama impact() içinde
         }
     }
     if (hit) spawnFx('hit', point, 0.8);

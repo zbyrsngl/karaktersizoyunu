@@ -4,16 +4,16 @@
 //   VRRROOOM! (her üçüncü): titreyerek hazırlanır, sonra dümdüz hızla ileri sürer (yolundan çekil ya da kalkanla karşıla)
 // Hasar: üstüne zıplamak 2, balyoz 1, rüşvet 1. Yenilince kapağından beyaz bayrak çıkar: TESLİM!
 import * as THREE from 'three';
-import { G, diff, addScore, toast } from './state.js?v=29';
-import { hurtPlayer, blockFx, bouncePlayer } from './player.js?v=29';
-import { burst, floatText, spawnFx, addTrauma } from './fx.js?v=29';
-import { playSfx } from './audio.js?v=29';
-import { makeFire } from './hazards.js?v=29';
-import { box, mat, angDiff, dampAngle, clamp, rand } from './util.js?v=29';
-import { ARENA } from './world.js?v=29';
-import { throwLob } from './enemies.js?v=29';
-import { showBossBar, setBossBar } from './boss_core.js?v=29';
-import { tankCamo } from './tanks.js?v=29';
+import { G, diff, addScore, toast } from './state.js?v=30';
+import { hurtPlayer, blockFx, bouncePlayer } from './player.js?v=30';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=30';
+import { playSfx } from './audio.js?v=30';
+import { makeFire } from './hazards.js?v=30';
+import { box, mat, angDiff, dampAngle, clamp, rand } from './util.js?v=30';
+import { ARENA } from './world.js?v=30';
+import { throwLob } from './enemies.js?v=30';
+import { showBossBar, setBossBar } from './boss_core.js?v=30';
+import { tankCamo } from './tanks.js?v=30';
 
 const HX = 1.55, HZ = 3.0, HULL_TOP = 1.5, TOP = 2.35;
 
@@ -160,7 +160,7 @@ function damage(b, n, point, how) {
     if (b.hurtT > 0 && how !== 'ammo') return;
     b.hp -= n; b.hurtT = how === 'ammo' ? 0.12 : 0.45;
     setBossBar(b);
-    playSfx('hit', { rate: 0.7, vol: 0.9 }); addTrauma(how === 'ammo' ? 0.08 : 0.4); if (how !== 'ammo') G.hitStop = 0.08;
+    playSfx('hit', { rate: 0.7, vol: 0.9 }); addTrauma(how === 'ammo' ? 0.08 : 0.4); bossHit(b, how !== 'ammo');
     spawnFx('pow', point.clone(), 1.4);
     burst(point.clone(), { n: 10, color: ['#4d5b2a', '#fde047', '#1f2937'], speed: 4, up: 4 });
     if (!b.rage && b.hp <= b.maxHp / 2) { b.rage = true; floatText('TANK ÖFKELENDİ!', b.pos.clone().setY(TOP + 1), '#ef4444', 0.6, 1.6); }

@@ -4,12 +4,12 @@
 // kıvılcım ve moloz, yerde kurum izi, kamera sarsıntısı. Yarıçapındaki düşmanlar düşer, tuğlalar kırılır, canavar hasar alır.
 // Elde en çok 3 bomba; oyun 1 bombayla başlar, yenileri güç tuğlalarından (her bölümde 3 sabit yerde) çıkar.
 import * as THREE from 'three';
-import { G } from './state.js?v=29';
-import { burst, spawnFx, addTrauma, floatText } from './fx.js?v=29';
-import { playSfx } from './audio.js?v=29';
-import { damageEnemy } from './enemies.js?v=29';
-import { groundAt } from './physics.js?v=29';
-import { mat, clamp, rand, canvasTex } from './util.js?v=29';
+import { G } from './state.js?v=30';
+import { burst, spawnFx, addTrauma, floatText, punch } from './fx.js?v=30';
+import { playSfx } from './audio.js?v=30';
+import { damageEnemy } from './enemies.js?v=30';
+import { groundAt } from './physics.js?v=30';
+import { mat, clamp, rand, canvasTex } from './util.js?v=30';
 
 export const GRENADE = { max: 3, start: 1, radius: 4.8, fuse: 1.6, grav: 20, minD: 3, maxD: 22 };
 let scene = null;
@@ -148,7 +148,7 @@ export function explode(pos) {
     // ses ve sarsıntı (oyuncuya yakınlığa göre)
     playSfx('boom', { vol: 1, rate: 0.85 }); playSfx('boom', { vol: 0.6, rate: 0.5 });
     const pd = G.player ? G.player.pos.distanceTo(pos) : 99;
-    addTrauma(clamp(1 - pd / 16, 0.15, 0.85)); G.hitStop = Math.max(G.hitStop || 0, 0.05);
+    addTrauma(clamp(1 - pd / 16, 0.15, 0.85)); G.hitStop = Math.max(G.hitStop || 0, 0.05); punch.v = Math.max(punch.v, clamp(1 - pd / 16, 0, 0.8));
     // ışık parlaması
     const light = new THREE.PointLight('#fb923c', 90, R * 4, 1.6); light.position.copy(pos).setY(pos.y + 1);
     add(light, (f) => { light.intensity = 90 * Math.max(0, 1 - f.t / 0.35); return f.t > 0.35; });

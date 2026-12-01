@@ -7,17 +7,17 @@
 // Hasar: balyoz 2, üstüne zıplama 2, kelepçe 1.
 // 8. bölüm FETÖ: SON (opts.son): "YA ALLAH!" diye gelir, daha hızlı kovalar, oyuncu rafa çıkınca zıplayıp peşinden gelir (moveBody fiziği).
 import * as THREE from 'three';
-import { G, diff, addScore, toast } from './state.js?v=29';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=29';
-import { burst, floatText, spawnFx, addTrauma } from './fx.js?v=29';
-import { playSfx } from './audio.js?v=29';
-import { makeRing } from './hazards.js?v=29';
-import { limb, walkPose } from './models.js?v=29';
-import { groundAt, moveBody } from './physics.js?v=29';
-import { box, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=29';
-import { ARENA } from './world.js?v=29';
-import { hitsPlayer, killProj } from './enemies.js?v=29';
-import { showBossBar, setBossBar } from './boss_core.js?v=29';
+import { G, diff, addScore, toast } from './state.js?v=30';
+import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=30';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=30';
+import { playSfx } from './audio.js?v=30';
+import { makeRing } from './hazards.js?v=30';
+import { limb, walkPose } from './models.js?v=30';
+import { groundAt, moveBody } from './physics.js?v=30';
+import { box, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=30';
+import { ARENA } from './world.js?v=30';
+import { hitsPlayer, killProj } from './enemies.js?v=30';
+import { showBossBar, setBossBar } from './boss_core.js?v=30';
 
 const TOP = 1.9, SKIN = '#e8c4a0';
 
@@ -254,7 +254,7 @@ function damage(b, n, point, how) {
     if (b.hurtT > 0 && how !== 'ammo') return;
     b.hp -= n; b.hurtT = how === 'ammo' ? 0.12 : 0.45;
     setBossBar(b);
-    playSfx('hit', { rate: 0.85, vol: 0.9 }); addTrauma(how === 'ammo' ? 0.08 : 0.4); if (how !== 'ammo') G.hitStop = 0.08;
+    playSfx('hit', { rate: 0.85, vol: 0.9 }); addTrauma(how === 'ammo' ? 0.08 : 0.4); bossHit(b, how !== 'ammo');
     spawnFx('pow', point.clone ? point.clone() : b.pos.clone().setY(1.4), 1.2);
     burst(b.pos.clone().setY(1.3), { n: 10, color: ['#3b3f46', '#fde047', '#e8c4a0'], speed: 4, up: 4 });
     if (b.st === 'crouch' && how !== 'ammo') { pose(b); b.st = 'walk'; b.timer = 1; }   // balyoz hazırlığı keser

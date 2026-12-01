@@ -5,15 +5,15 @@
 //   SIFIRLA!: üstteki sayaç sıfırlanır (sıfırlama sesi), oyuncunun çevresine gökten dolar yağar (kalkan yukarıdan da korur)
 // Saldırıdan sonra kapak bir süre AÇIK kalır: o sırada balyoz (1), kapaktan içeri rüşvet (1) ya da üstüne zıplamak (2) işler.
 import * as THREE from 'three';
-import { G, diff, addScore, toast } from './state.js?v=29';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=29';
-import { burst, floatText, spawnFx, addTrauma } from './fx.js?v=29';
-import { playSfx } from './audio.js?v=29';
-import { groundAt } from './physics.js?v=29';
-import { box, mat, canvasTex, angDiff, dampAngle, clamp, rand } from './util.js?v=29';
-import { ARENA } from './world.js?v=29';
-import { throwLob, hitsPlayer, killProj } from './enemies.js?v=29';
-import { showBossBar, setBossBar } from './boss_core.js?v=29';
+import { G, diff, addScore, toast } from './state.js?v=30';
+import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=30';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=30';
+import { playSfx } from './audio.js?v=30';
+import { groundAt } from './physics.js?v=30';
+import { box, mat, canvasTex, angDiff, dampAngle, clamp, rand } from './util.js?v=30';
+import { ARENA } from './world.js?v=30';
+import { throwLob, hitsPlayer, killProj } from './enemies.js?v=30';
+import { showBossBar, setBossBar } from './boss_core.js?v=30';
 
 const HX = 1.1, HZ = 0.8, TOP = 2.4;          // gövdenin yarı eni, yarı derinliği, tepe yüksekliği
 const OPEN_T = 0.57, EXPOSED_T = 1.9, RESET_T = 0.85;
@@ -189,7 +189,7 @@ function hit(b, n, point, how) {
     if (b.hurtT > 0 && how !== 'ammo') return;
     b.hp -= n; b.hurtT = how === 'ammo' ? 0.15 : 0.45;
     setBossBar(b);
-    playSfx('hit', { rate: 0.8, vol: 0.9 }); addTrauma(how === 'ammo' ? 0.1 : 0.4); if (how !== 'ammo') G.hitStop = 0.08;
+    playSfx('hit', { rate: 0.8, vol: 0.9 }); addTrauma(how === 'ammo' ? 0.1 : 0.4); bossHit(b, how !== 'ammo');
     spawnFx('pow', b.pos.clone().setY(1.6), 1.3);
     burst(b.pos.clone().setY(1.4), { n: 10, color: ['#16a34a', '#eab308', '#cbd5e1'], speed: 4, up: 4 });
     if (!b.rage && b.hp <= b.maxHp / 2) { b.rage = true; floatText('KASA ÖFKELENDİ!', b.pos.clone().setY(TOP + 1), '#ef4444', 0.6, 1.6); }

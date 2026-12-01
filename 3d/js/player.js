@@ -1,15 +1,15 @@
 // HIRHIZ 3D: oyuncu — kameraya göre yürüme, zıplama (tolerans, tampon, değişken yükseklik, tepede süzülme),
 // balyoz (yakındaki düşmana kendiliğinden döner), kalkan (önden ve yukarıdan geleni durdurur), rüşvet atma, can sistemi.
 import * as THREE from 'three';
-import { buildHirhiz, walkPose } from './models.js?v=29';
-import { moveBody } from './physics.js?v=29';
-import { input } from './input.js?v=29';
-import { G, diff, toast } from './state.js?v=29';
-import { burst, addTrauma, floatText, spawnFx } from './fx.js?v=29';
-import { playSfx, beep } from './audio.js?v=29';
-import { clamp, damp, dampAngle, angDiff, canvasTex } from './util.js?v=29';
-import { throwGrenade } from './grenade.js?v=29';
-import { resetPowers } from './powerups.js?v=29';
+import { buildHirhiz, walkPose } from './models.js?v=30';
+import { moveBody } from './physics.js?v=30';
+import { input } from './input.js?v=30';
+import { G, diff, toast } from './state.js?v=30';
+import { burst, addTrauma, floatText, spawnFx, hitStop } from './fx.js?v=30';
+import { playSfx, beep } from './audio.js?v=30';
+import { clamp, damp, dampAngle, angDiff, canvasTex } from './util.js?v=30';
+import { throwGrenade } from './grenade.js?v=30';
+import { resetPowers } from './powerups.js?v=30';
 
 const RUN = 6.5, ACC_G = 55, ACC_A = 24, DEC_G = 45, SPRINT = 1.6;   // Shift: hızlı koşu
 const GRAV = 30, JUMP_V = 13.4, FALL_MULT = 1.6, APEX_V = 2.5, MAX_FALL = 22, CUT_V = 7.5;
@@ -87,7 +87,7 @@ export function hurtPlayer(from, { force = false, knock = 6 } = {}) {
         const dx = p.pos.x - from.x, dz = p.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
         p.vel.x = dx / d * knock; p.vel.z = dz / d * knock; p.vel.y = Math.max(p.vel.y, 5);
     }
-    playSfx('ouch', { vol: 0.8 }); addTrauma(0.45); G.hitStop = 0.08;
+    playSfx('ouch', { vol: 0.8 }); addTrauma(0.45); hitStop(0.08);
     burst(p.pos.clone().setY(p.pos.y + 1.2), { n: 10, color: ['#ef4444', '#fca5a5'], speed: 3, up: 4 });
     if (p.hp <= 0) { p.dead = true; p.deadT = 0; G.onPlayerDead && G.onPlayerDead(); }
     return true;
