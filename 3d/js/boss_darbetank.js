@@ -4,16 +4,16 @@
 //   VRRROOOM! (her üçüncü): titreyerek hazırlanır, sonra dümdüz hızla ileri sürer (yolundan çekil ya da kalkanla karşıla)
 // Hasar: üstüne zıplamak 2, balyoz 1, rüşvet 1. Yenilince kapağından beyaz bayrak çıkar: TESLİM!
 import * as THREE from 'three';
-import { G, diff, addScore, toast } from './state.js?v=31';
-import { hurtPlayer, blockFx, bouncePlayer } from './player.js?v=31';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=31';
-import { playSfx } from './audio.js?v=31';
-import { makeFire } from './hazards.js?v=31';
-import { box, mat, angDiff, dampAngle, clamp, rand } from './util.js?v=31';
-import { ARENA } from './world.js?v=31';
-import { throwLob } from './enemies.js?v=31';
-import { showBossBar, setBossBar } from './boss_core.js?v=31';
-import { tankCamo } from './tanks.js?v=31';
+import { G, diff, addScore, toast } from './state.js?v=32';
+import { hurtPlayer, blockFx, bouncePlayer } from './player.js?v=32';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=32';
+import { playSfx } from './audio.js?v=32';
+import { makeFire } from './hazards.js?v=32';
+import { box, mat, angDiff, dampAngle, clamp, rand } from './util.js?v=32';
+import { ARENA } from './world.js?v=32';
+import { throwLob } from './enemies.js?v=32';
+import { showBossBar, setBossBar } from './boss_core.js?v=32';
+import { tankCamo } from './tanks.js?v=32';
 
 const HX = 1.55, HZ = 3.0, HULL_TOP = 1.5, TOP = 2.35;
 

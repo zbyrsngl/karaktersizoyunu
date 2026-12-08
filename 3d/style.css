@@ -32,6 +32,7 @@ body.in-menu #hud, body.in-menu #pause-btn, body.in-menu #pad, body.in-menu #bos
 #joy-knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; border-radius: 50%; background: rgba(248,250,252,.75); transform: translate(-50%,-50%); }
 #pad { display: none; position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); width: 210px; height: 210px; }
 body.touch #pad { display: block; }
+body.pad #pad, body.pad #joy { display: none !important; }   /* oyun kolu kullanılırken dokunmatik düğmeler gizli */
 .pb { position: absolute; width: 74px; height: 74px; border-radius: 50%; border: 3px solid rgba(255,255,255,.7); background: rgba(15,23,42,.55);
     display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px; color: #fff; touch-action: none; }
 .pb b { font-size: 22px; line-height: 1; }
@@ -134,6 +135,7 @@ body.in-menu #battery { visibility: hidden; }
 .pz-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(300px, 100%); }
 .pz-key { height: min(54px, 10vh); border: 2px solid #475569; border-radius: 10px; background: #1e293b; color: #fff; font-size: 24px; font-weight: 900; cursor: pointer; font-family: inherit; touch-action: manipulation; }
 .pz-key:active { transform: scale(0.94); }
+.pz-key.sel { outline: 3px solid #fde047; outline-offset: 2px; }   /* oyun kolu imleci */
 .pz-key.g { background: #166534; border-color: #22c55e; }
 .pz-key.y { background: #854d0e; border-color: #eab308; }
 .pz-key.x { background: #18181b; border-color: #27272a; color: #52525b; }

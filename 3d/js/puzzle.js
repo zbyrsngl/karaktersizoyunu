@@ -4,12 +4,14 @@
 // titreyen floresanlar; pencerede gece İstanbul (Fatih ve Süleymaniye camileri).
 // 4 farklı rakamlı şifre: yeşil = doğru yer, sarı = var ama yeri yanlış, gri = yok. 8 hak; hak bitince şifre değişir.
 import * as THREE from 'three';
-import { G, addScore, toast } from './state.js?v=31';
-import { playSfx } from './audio.js?v=31';
-import { tr, tf } from './i18n.js?v=31';
-import { box, mat, canvasTex, fitText, rand } from './util.js?v=31';
-import { Batch, crowd, poseCycle, looks, HOLD, table, chair, mat4 } from './decor.js?v=31';
+import { G, addScore, toast } from './state.js?v=32';
+import { playSfx } from './audio.js?v=32';
+import { tr, tf } from './i18n.js?v=32';
+import { input } from './input.js?v=32';
+import { box, mat, canvasTex, fitText, rand } from './util.js?v=32';
+import { Batch, crowd, poseCycle, looks, HOLD, table, chair, mat4 } from './decor.js?v=32';
 
+const PZ_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✔'];   // tuş takımı (3 sütun)
 const LEN = 4, TRIES = 8, GOOD = 5;   // GOOD: 3. yıldız için en çok bu kadar tahmin
 const TICKER = "BYLOCK LİSTELERİ AÇIKLANDI • 'MOR BEYİN' UYGULAMASI: 11 BİN 480 KİŞİNİN LİSTEDE YANLIŞLIKLA YER ALDIĞI ORTAYA ÇIKTI • KHK İLE 125 BİNDEN FAZLA KAMU GÖREVLİSİ İHRAÇ EDİLDİ • ÖĞRETMENLER, AKADEMİSYENLER, GAZETECİLER DE LİSTEDE • ";
 
@@ -96,6 +98,7 @@ export function makePuzzleMode() {
     mode.update = (dt) => {
         R.flicker && R.flicker(R.t);
         W_MOVE(R, dt);
+        mode.padStep(dt);
         R.code = (R.code || 0) + dt;
         if (R.code > 0.5) { R.code = 0; const c = R.scr.image.getContext('2d'); c.drawImage(c.canvas, 0, -12); c.fillStyle = '#022c22'; c.fillRect(0, 148, 256, 12); c.fillStyle = '#34d399'; c.font = '12px monospace'; c.fillText(Array.from({ length: 30 }, () => '0123456789ABCDEF'[Math.random() * 16 | 0]).join(''), 6, 158); R.scr.needsUpdate = true; }
     };
@@ -121,7 +124,7 @@ export function makePuzzleMode() {
     };
     mode.retry = () => mode.reset();
     mode.leave = () => { if (el) el.style.display = 'none'; pz = null; };
-    mode.hint = touch => tr(touch ? 'Rakamlara dokun, ✔ ile dene.' : 'Rakam tuşları ile yaz · Enter: dene · Backspace: sil');
+    mode.hint = (touch, pad) => tr(pad ? 'Sol çubuk: rakam seç · ✕ bas · ○ sil' : touch ? 'Rakamlara dokun, ✔ ile dene.' : 'Rakam tuşları ile yaz · Enter: dene · Backspace: sil');
     mode.hud = () => {};
 
     function keyStates() {
@@ -143,7 +146,7 @@ export function makePuzzleMode() {
             rows += `<div class="pz-row${active ? ' active' : ''}${active && pz.shake ? ' shake' : ''}">${cells}</div>`;
         }
         const ks = keyStates();
-        const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✔'].map(k => {
+        const keys = PZ_KEYS.map(k => {
             const used = /\d/.test(k) && pz.cur.includes(k);
             return `<button type="button" class="pz-key${ks[k] ? ' ' + ks[k] : ''}${used ? ' used' : ''}${k === '✔' ? ' ok' : ''}${k === '⌫' ? ' del' : ''}" data-k="${k}">${k}</button>`;
         }).join('');
@@ -164,7 +167,31 @@ export function makePuzzleMode() {
           </div>`;
         el.querySelectorAll('.pz-key').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); press(b.dataset.k); }));
         pz.shake = false;
+        markSel();
     }
+    // Oyun kolu: sol çubukla tuş seç (3 sütun, 4 satır), ✕ bas, ○ sil
+    let sel = 0, navT = 0;
+    function markSel() { if (el) el.querySelectorAll('.pz-key').forEach((b, i) => b.classList.toggle('sel', input.pad && i === sel)); }
+    function padNav(dt) {
+        navT -= dt;
+        const x = input.mx, y = input.my;
+        if (Math.abs(x) < 0.5 && Math.abs(y) < 0.5) navT = 0;
+        else if (navT <= 0) {
+            navT = 0.22;
+            let c = sel % 3, r = sel / 3 | 0;
+            if (Math.abs(x) > Math.abs(y)) c = (c + (x > 0 ? 1 : 2)) % 3;
+            else r = (r + (y > 0 ? 3 : 1)) % 4;   // çubuk yukarı = üst satır
+            sel = r * 3 + c; markSel();
+        }
+        if (input.jumpPressed) press(PZ_KEYS[sel]);
+        else if (input.hammerPressed) press('⌫');
+    }
+    let padShown = false;
+    mode.padStep = (dt) => {
+        if (!pz) return;
+        if (input.pad !== padShown) { padShown = input.pad; markSel(); }
+        if (input.pad) padNav(dt);
+    };
     function press(k) {
         if (!pz || pz.locked || G.state !== 'play') return;
         if (/^\d$/.test(k)) {

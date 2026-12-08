@@ -5,16 +5,16 @@
 // 12 jet teslim olunca TANKER UÇAK gelir: füze yelpazesi (aralarında hep bir boşluk) ve nişanlı üçlü atış.
 // Tanker düşünce HIRHIZ: "Bunlar haşhaşi! Bunlar sülük!" (hashasi.mp3) — tankerden paraşütlü haşhaşiler ve sülükler dökülür.
 import * as THREE from 'three';
-import { G, diff, addScore, toast } from './state.js?v=31';
-import { input } from './input.js?v=31';
-import { resetPlayer, hurtPlayer, updateHearts } from './player.js?v=31';
-import { getHeadTex, makeShield } from './models.js?v=31';
-import { makeItem } from './world.js?v=31';
-import { burst, floatText, spawnFx, addTrauma } from './fx.js?v=31';
-import { playSfx } from './audio.js?v=31';
-import { showBossBar, setBossBar } from './boss_core.js?v=31';
-import { box, mat, canvasTex, fitText, textSprite, disposeSprite, clamp, damp, rand } from './util.js?v=31';
-import { initFlightLife, updateFlightLife, clearFlightLife } from './flight_fx.js?v=31';
+import { G, diff, addScore, toast } from './state.js?v=32';
+import { input } from './input.js?v=32';
+import { resetPlayer, hurtPlayer, updateHearts } from './player.js?v=32';
+import { getHeadTex, makeShield } from './models.js?v=32';
+import { makeItem } from './world.js?v=32';
+import { burst, floatText, spawnFx, addTrauma } from './fx.js?v=32';
+import { playSfx } from './audio.js?v=32';
+import { showBossBar, setBossBar } from './boss_core.js?v=32';
+import { box, mat, canvasTex, fitText, textSprite, disposeSprite, clamp, damp, rand } from './util.js?v=32';
+import { initFlightLife, updateFlightLife, clearFlightLife } from './flight_fx.js?v=32';
 
 const SPEED = 30;                       // dünyanın arkaya akma hızı (m/s)
 const XMAX = 11, YMIN = 3, YMAX = 17;   // uçağın gidebildiği kutu
@@ -258,7 +258,9 @@ export function makeFlightMode() {
         F.spawnT = 2; clearFlightLife(F);
         if (boss) spawnTanker(true);
     };
-    mode.hint = touch => touch
+    mode.hint = (touch, pad) => pad
+        ? 'Sol çubuk: uç (sağ-sol, yukarı-aşağı)<br>□ / R2 rüşvet at · △ / L2 kalkan (füzeye karşı) · Start duraklat'
+        : touch
         ? 'Sol: uç (sağ-sol, yukarı-aşağı)<br>□ rüşvet at · △ kalkan (füzeye karşı)'
         : 'WASD / oklar: uç (W yukarı, S aşağı)<br>Sol tık / Enter: rüşvet at · E / sağ tık: kalkan · P duraklat';
     mode.idle = (dt) => { scroll(dt); F.t = (F.t || 0) + dt; F.pos.y = HOME.y + Math.sin(F.t) * 0.4; F.plane.root.rotation.z = Math.sin(F.t * 0.7) * 0.1; };

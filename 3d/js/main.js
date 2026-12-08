@@ -1,35 +1,35 @@
 // HIRHIZ 3D — ana döngü, kamera, ışık, bölüm yükleme, oyun akışı, menüler
 import * as THREE from 'three';
-import { G, DIFFS, diff, addScore, toast } from './state.js?v=31';
-import { initInput, pollInput, consumePresses, clearAll, input, releasePointer } from './input.js?v=31';
-import { buildWorld, updateWorld, ARENA, HW, makeBag, makeItem, START_Z } from './world.js?v=31';
-import { updatePowers, applyPower, POWER_MAKERS } from './powerups.js?v=31';
-import { updateStreets, resetStreets } from './streets.js?v=31';
-import { createPlayer, resetPlayer, updatePlayer, updateHearts, addCollected, faceCamera, hurtPlayer } from './player.js?v=31';
-import { spawnEnemies, clearEnemies, updateEnemies, hammerHit, throwAmmo } from './enemies.js?v=31';
-import { updateHazards, clearHazards } from './hazards.js?v=31';
-import { updateBoss, removeBoss } from './boss_core.js?v=31';
-import { updateNeckBombs, clearNeckBombs } from './abiler.js?v=31';
-import { toggleGorilla, setGorilla, updateGorilla, throwBanana } from './gorilla.js?v=31';
-import { initFx, updateFx, clearFx, spawnFx, burst, floatText, shake, addTrauma, punch, updateJuiceReal, updateRecoils } from './fx.js?v=31';
-import { unlockAudio, playSfx, playMusic, stopMusic, isMuted, setMuted } from './audio.js?v=31';
-import { damp, angDiff, clamp, canvasTex } from './util.js?v=31';
-import { initGrenades, updateGrenades, clearGrenades, resetGrenadeStock } from './grenade.js?v=31';
-import { groundAt } from './physics.js?v=31';
-import { playLevelStory } from './story3d.js?v=31';
-import { initNet, updateNet, netEvent, netOn, netSceneChanged, netBeforeDispose, partnerDead, partnerPos, partnerHere, closeNet } from './net.js?v=31';
-import { isGuest } from './enemies.js?v=31';
-import { tr, tf, lang, LANGS, LANG_NAMES, setLang, translateDom, numFmt } from './i18n.js?v=31';
-import { LEVEL1 } from './level1.js?v=31';
-import { LEVEL2 } from './level2.js?v=31';
-import { LEVEL3 } from './level3.js?v=31';
-import { LEVEL4 } from './level4.js?v=31';
-import { LEVEL5 } from './level5.js?v=31';
-import { LEVEL6 } from './level6.js?v=31';
-import { LEVEL7 } from './level7.js?v=31';
-import { LEVEL8 } from './level8.js?v=31';
-import { LEVEL9 } from './level9.js?v=31';
-import { LEVEL10 } from './level10.js?v=31';
+import { G, DIFFS, diff, addScore, toast } from './state.js?v=32';
+import { initInput, pollInput, consumePresses, clearAll, input, releasePointer } from './input.js?v=32';
+import { buildWorld, updateWorld, ARENA, HW, makeBag, makeItem, START_Z } from './world.js?v=32';
+import { updatePowers, applyPower, POWER_MAKERS } from './powerups.js?v=32';
+import { updateStreets, resetStreets } from './streets.js?v=32';
+import { createPlayer, resetPlayer, updatePlayer, updateHearts, addCollected, faceCamera, hurtPlayer } from './player.js?v=32';
+import { spawnEnemies, clearEnemies, updateEnemies, hammerHit, throwAmmo } from './enemies.js?v=32';
+import { updateHazards, clearHazards } from './hazards.js?v=32';
+import { updateBoss, removeBoss } from './boss_core.js?v=32';
+import { updateNeckBombs, clearNeckBombs } from './abiler.js?v=32';
+import { toggleGorilla, setGorilla, updateGorilla, throwBanana } from './gorilla.js?v=32';
+import { initFx, updateFx, clearFx, spawnFx, burst, floatText, shake, addTrauma, punch, updateJuiceReal, updateRecoils } from './fx.js?v=32';
+import { unlockAudio, playSfx, playMusic, stopMusic, isMuted, setMuted } from './audio.js?v=32';
+import { damp, angDiff, clamp, canvasTex } from './util.js?v=32';
+import { initGrenades, updateGrenades, clearGrenades, resetGrenadeStock } from './grenade.js?v=32';
+import { groundAt } from './physics.js?v=32';
+import { playLevelStory, storyOpen } from './story3d.js?v=32';
+import { initNet, updateNet, netEvent, netOn, netSceneChanged, netBeforeDispose, partnerDead, partnerPos, partnerHere, closeNet } from './net.js?v=32';
+import { isGuest } from './enemies.js?v=32';
+import { tr, tf, lang, LANGS, LANG_NAMES, setLang, translateDom, numFmt } from './i18n.js?v=32';
+import { LEVEL1 } from './level1.js?v=32';
+import { LEVEL2 } from './level2.js?v=32';
+import { LEVEL3 } from './level3.js?v=32';
+import { LEVEL4 } from './level4.js?v=32';
+import { LEVEL5 } from './level5.js?v=32';
+import { LEVEL6 } from './level6.js?v=32';
+import { LEVEL7 } from './level7.js?v=32';
+import { LEVEL8 } from './level8.js?v=32';
+import { LEVEL9 } from './level9.js?v=32';
+import { LEVEL10 } from './level10.js?v=32';
 
 const LEVELS = { 1: LEVEL1, 2: LEVEL2, 3: LEVEL3, 4: LEVEL4, 5: LEVEL5, 6: LEVEL6, 7: LEVEL7, 8: LEVEL8, 9: LEVEL9, 10: LEVEL10 };
 const MAX_LEVEL = 10;
@@ -107,7 +107,7 @@ const PITCH_MIN = -0.85, PITCH_MAX = 1.35;
 function updateCamera(dt) {
     const p = G.player;
     if (G.level.mode) { G.level.mode.camera(camera, dt); input.camDX = input.camDY = 0; applyShake(); return; }
-    const sens = input.touch ? 0.0045 : 0.0028;
+    const sens = input.pad ? 0.0028 : input.touch ? 0.0045 : 0.0028;   // kol: sağ çubuk zaten kare başına sabit piksel verir
     if (G.state === 'play' || G.state === 'dead') {
         cam.yaw -= input.camDX * sens;
         cam.pitch = clamp(cam.pitch + input.camDY * sens * 0.8, PITCH_MIN, PITCH_MAX);   // yukarıdaki nişancılara, aşağıdaki çukura bakabilsin
@@ -244,7 +244,7 @@ function assistTarget(p, cone) {
 }
 G.aimTarget = (p) => {
     camera.getWorldDirection(camDir);
-    const assisted = assistTarget(p, input.touch ? 0.23 : 0.07);
+    const assisted = assistTarget(p, input.touch || input.pad ? 0.23 : 0.07);   // çubukla nişan zor: dokunmatik kadar yardım
     if (assisted) return assisted;
     ray.set(camera.position, camDir);
     const minD = camera.position.distanceTo(p.pos) * 0.8;
@@ -561,7 +561,9 @@ function hidePanels() { ['menu', 'pause', 'dead', 'won'].forEach(k => $(k).hidde
 
 function showHint() {
     const h = $('hint'), A = tr(G.level.ammoName).toLocaleLowerCase(lang);
-    h.innerHTML = G.level.hint ? tr(G.level.hint(input.touch || touchDevice))
+    h.innerHTML = G.level.hint ? tr(G.level.hint(input.touch || touchDevice, input.pad))
+        : input.pad
+        ? tf('Sol çubuk yürü · Sağ çubuk kamera · ✕ zıpla · ○ balyoz · □ {0} · △ kalkan · L1 el bombası · R1 goril · L3 hızlı koş', A)
         : input.touch || touchDevice
         ? tf('Sol: yürü · Sağda sürükle: kamera<br>✕ zıpla · ○ balyoz · △ kalkan (basılı tut) · □ {0} (öndekine nişan alır) · 💣 el bombası · 🦍 goril (canavarda)', A)
         : tf('WASD yürü · Shift hızlı koş · Fare: kamera ve nişan (önce oyuna tıkla) · Boşluk zıpla<br>Sol tık {0} · F balyoz · R el bombası · E / sağ tık kalkan · G goril modu (canavarda) · P duraklat', A);
@@ -614,6 +616,27 @@ document.addEventListener('pointerlockchange', () => {
     if (!document.pointerLockElement && G.state === 'play' && !input.touch) pause();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+// Oyun kolu: bağlanınca haber ver, kopunca duraklat
+addEventListener('gamepadconnected', () => toast('🎮 OYUN KOLU BAĞLANDI', 1600));
+addEventListener('gamepaddisconnected', () => { if (G.state === 'play') pause(); });
+// Panellerde kol: ✕ ana düğmeye basar, Start hikâyeyi atlar (duraklatma frame() içinde)
+let padWas = false;
+function padMenu() {
+    if (input.pad && !padWas && G.state === 'play') showHint();   // kol oyunda ilk kez kullanıldı: kol ipucu
+    padWas = input.pad;
+    const ok = input.padOk, st = input.padStart;
+    input.padOk = input.padStart = false;
+    if (storyOpen()) {
+        input.pausePressed = false;
+        if (ok) window.storyNext(); else if (st) window.endStory();
+        return;
+    }
+    if (!ok) return;
+    if (!$('menu').hidden) $('start').click();
+    else if (!$('pause').hidden) resume();
+    else if (!$('dead').hidden) retry();
+    else if (!$('won').hidden) { if (!$('next').hidden) $('next').click(); else if (!$('again').hidden) $('again').click(); }
+}
 
 // Telefon performansı: uzaktaki karakterler ve eşyalar çizilmez (sis zaten örter)
 const FAR_ENEMY = 48, FAR_ITEM = 55, FAR_PROP = 60;   // siperler ve tuğlalar (streets.js W.cull)
@@ -663,9 +686,12 @@ function frame(now) {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     if (G.freeze) { faceCamera(player, cam.yaw); renderer.render(scene, camera); return; }   // test sürerken döngüyü test yönetir
     updateJuiceReal(dt);   // sarsıntı/parlama/FOV darbesi donmada da gerçek zamanla söner
+    const stepping = G.state === 'play' || G.state === 'dead' || G.state === 'won' || (G.state === 'pause' && netOn());
+    if (!stepping) pollInput();   // menü, duraklatma, hikâye: oyun kolu yine okunsun
+    padMenu();
     if (input.pausePressed) { input.pausePressed = false; if (G.state === 'play') pause(); else if (G.state === 'pause') resume(); }
     if (input.restartPressed) { input.restartPressed = false; if (G.state === 'pause' || G.state === 'dead') startGame(G.level.id); }
-    if (G.state === 'play' || G.state === 'dead' || G.state === 'won' || (G.state === 'pause' && netOn())) {   // çok oyunculuda duraklatınca oyun durmaz
+    if (stepping) {   // çok oyunculuda duraklatınca oyun durmaz
         if (G.hitStop > 0) { G.hitStop -= dt; }
         else {
             acc += dt;
@@ -683,7 +709,7 @@ function frame(now) {
 const Q = new URLSearchParams(location.search), T = Q.get('test');
 // Telefon index.html'i ~10 dk önbellekte tutar; yeni sürüm yayındaysa sayfayı yeni adresle bir kez yeniden aç.
 // Dosyalar değişince buradaki VER, version.txt ve bütün ?v= numaraları birlikte artırılır.
-const VER = '31';
+const VER = '32';
 $('ver').textContent = tf('Sürüm {0}', VER);   // ana menüde: telefonda yeni sürümün yüklendiği buradan görülür
 if (!T) fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = v.trim();
@@ -693,6 +719,6 @@ loadLevel(T ? (+Q.get('bolum') || 1) : selected);
 resetLevel();
 showPanel('menu');
 requestAnimationFrame(frame);
-if (T) import('./test.js?v=31').then(m => m.runTest(T, { G, input, camera, startGame: (n) => startGame(n || G.level.id), loadLevel, retry, step, STEP, cam, updateCamera,
+if (T) import('./test.js?v=32').then(m => m.runTest(T, { G, input, camera, startGame: (n) => startGame(n || G.level.id), loadLevel, retry, step, STEP, cam, updateCamera,
     render: () => renderer.render(scene, camera),
     calls: () => { cullFar(); renderer.render(scene, camera); return renderer.info.render.calls + ' çizim ' + renderer.info.render.triangles + ' üçgen'; } }));
