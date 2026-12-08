@@ -4,14 +4,14 @@
 // Aynı anda en çok 2 düşman saldırıya geçer (adil olsun diye).
 // Oyuncunun nişanlı atışı (çay paketi ya da rüşvet destesi) 1, balyoz 2 hasar verir; üstüne zıplamak hemen yener.
 import * as THREE from 'three';
-import { tr } from './i18n.js?v=30';
-import { walkPose, nameLabel } from './models.js?v=30';
-import { G, diff, addScore } from './state.js?v=30';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer, HAMMER_REACH } from './player.js?v=30';
-import { burst, floatText, spawnFx, addTrauma, impact } from './fx.js?v=30';
-import { playSfx } from './audio.js?v=30';
-import { groundAt } from './physics.js?v=30';
-import { AABB, angDiff, dampAngle, textSprite, disposeSprite, canvasTex, mat, rand } from './util.js?v=30';
+import { tr } from './i18n.js?v=31';
+import { walkPose, nameLabel } from './models.js?v=31';
+import { G, diff, addScore } from './state.js?v=31';
+import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer, HAMMER_REACH } from './player.js?v=31';
+import { burst, floatText, spawnFx, addTrauma, impact } from './fx.js?v=31';
+import { playSfx } from './audio.js?v=31';
+import { groundAt } from './physics.js?v=31';
+import { AABB, angDiff, dampAngle, textSprite, disposeSprite, canvasTex, mat, rand } from './util.js?v=31';
 
 export const TYPES = {};
 export const ALERT = 17, LOB_G = 16;
