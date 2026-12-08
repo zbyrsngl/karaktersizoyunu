@@ -3,10 +3,10 @@
 // Tuğla raflar (T1 = 1.8 m, T2 = 3.2 m), kafayla kırılan tuğlalar, toplanacaklar, yarı yolda kontrol noktası,
 // sonunda kapı/barikat (hedef sayıda düşman yenilince iner) ve canavar meydanı.
 import * as THREE from 'three';
-import { box, mat, canvasTex, fitText, AABB } from './util.js?v=33';
-import { tr, tf, lang } from './i18n.js?v=33';
-import { buildStreets } from './streets.js?v=33';
-import { extraScenes } from './levelscenes.js?v=33';
+import { box, mat, canvasTex, fitText, AABB } from './util.js?v=34';
+import { tr, tf, lang } from './i18n.js?v=34';
+import { buildStreets } from './streets.js?v=34';
+import { extraScenes } from './levelscenes.js?v=34';
 
 export const T1 = 1.8, T2 = 3.2;
 export const HW = 8;                                            // yolun yarı genişliği

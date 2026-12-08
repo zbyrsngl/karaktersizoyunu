@@ -1,38 +1,52 @@
 // HIRHIZ 3D — ana döngü, kamera, ışık, bölüm yükleme, oyun akışı, menüler
 import * as THREE from 'three';
-import { G, DIFFS, diff, addScore, toast } from './state.js?v=33';
-import { initInput, pollInput, consumePresses, clearAll, input, releasePointer } from './input.js?v=33';
-import { buildWorld, updateWorld, ARENA, HW, makeBag, makeItem, START_Z } from './world.js?v=33';
-import { updatePowers, applyPower, POWER_MAKERS } from './powerups.js?v=33';
-import { updateStreets, resetStreets } from './streets.js?v=33';
-import { createPlayer, resetPlayer, updatePlayer, updateHearts, addCollected, faceCamera, hurtPlayer } from './player.js?v=33';
-import { spawnEnemies, clearEnemies, updateEnemies, hammerHit, throwAmmo } from './enemies.js?v=33';
-import { updateHazards, clearHazards } from './hazards.js?v=33';
-import { updateBoss, removeBoss } from './boss_core.js?v=33';
-import { updateNeckBombs, clearNeckBombs } from './abiler.js?v=33';
-import { toggleGorilla, setGorilla, updateGorilla, throwBanana } from './gorilla.js?v=33';
-import { initFx, updateFx, clearFx, spawnFx, burst, floatText, shake, addTrauma, punch, updateJuiceReal, updateRecoils } from './fx.js?v=33';
-import { unlockAudio, playSfx, playMusic, stopMusic, isMuted, setMuted } from './audio.js?v=33';
-import { damp, angDiff, clamp, canvasTex } from './util.js?v=33';
-import { initGrenades, updateGrenades, clearGrenades, resetGrenadeStock } from './grenade.js?v=33';
-import { groundAt } from './physics.js?v=33';
-import { playLevelStory, storyOpen } from './story3d.js?v=33';
-import { initNet, updateNet, netEvent, netOn, netSceneChanged, netBeforeDispose, partnerDead, partnerPos, partnerHere, closeNet } from './net.js?v=33';
-import { isGuest } from './enemies.js?v=33';
-import { tr, tf, lang, LANGS, LANG_NAMES, setLang, translateDom, numFmt } from './i18n.js?v=33';
-import { LEVEL1 } from './level1.js?v=33';
-import { LEVEL2 } from './level2.js?v=33';
-import { LEVEL3 } from './level3.js?v=33';
-import { LEVEL4 } from './level4.js?v=33';
-import { LEVEL5 } from './level5.js?v=33';
-import { LEVEL6 } from './level6.js?v=33';
-import { LEVEL7 } from './level7.js?v=33';
-import { LEVEL8 } from './level8.js?v=33';
-import { LEVEL9 } from './level9.js?v=33';
-import { LEVEL10 } from './level10.js?v=33';
+import { G, DIFFS, diff, addScore, toast } from './state.js?v=34';
+import { initInput, pollInput, consumePresses, clearAll, input, releasePointer } from './input.js?v=34';
+import { buildWorld, updateWorld, ARENA, HW, makeBag, makeItem, START_Z } from './world.js?v=34';
+import { updatePowers, applyPower, POWER_MAKERS } from './powerups.js?v=34';
+import { updateStreets, resetStreets } from './streets.js?v=34';
+import { createPlayer, resetPlayer, updatePlayer, updateHearts, addCollected, faceCamera, hurtPlayer } from './player.js?v=34';
+import { spawnEnemies, clearEnemies, updateEnemies, hammerHit, throwAmmo } from './enemies.js?v=34';
+import { updateHazards, clearHazards } from './hazards.js?v=34';
+import { updateBoss, removeBoss } from './boss_core.js?v=34';
+import { updateNeckBombs, clearNeckBombs } from './abiler.js?v=34';
+import { toggleGorilla, setGorilla, updateGorilla, throwBanana } from './gorilla.js?v=34';
+import { initFx, updateFx, clearFx, spawnFx, burst, floatText, shake, addTrauma, punch, updateJuiceReal, updateRecoils } from './fx.js?v=34';
+import { unlockAudio, playSfx, playMusic, stopMusic, isMuted, setMuted } from './audio.js?v=34';
+import { damp, angDiff, clamp, canvasTex } from './util.js?v=34';
+import { initGrenades, updateGrenades, clearGrenades, resetGrenadeStock } from './grenade.js?v=34';
+import { groundAt } from './physics.js?v=34';
+import { playLevelStory, storyOpen } from './story3d.js?v=34';
+import { initNet, updateNet, netEvent, netOn, netSceneChanged, netBeforeDispose, partnerDead, partnerPos, partnerHere, closeNet } from './net.js?v=34';
+import { isGuest } from './enemies.js?v=34';
+import { tr, tf, lang, LANGS, LANG_NAMES, setLang, translateDom, numFmt } from './i18n.js?v=34';
+import { LEVEL1 } from './level1.js?v=34';
+import { LEVEL2 } from './level2.js?v=34';
+import { LEVEL3 } from './level3.js?v=34';
+import { LEVEL4 } from './level4.js?v=34';
+import { LEVEL5 } from './level5.js?v=34';
+import { LEVEL6 } from './level6.js?v=34';
+import { LEVEL7 } from './level7.js?v=34';
+import { LEVEL8 } from './level8.js?v=34';
+import { LEVEL9 } from './level9.js?v=34';
+import { LEVEL10 } from './level10.js?v=34';
 
 const LEVELS = { 1: LEVEL1, 2: LEVEL2, 3: LEVEL3, 4: LEVEL4, 5: LEVEL5, 6: LEVEL6, 7: LEVEL7, 8: LEVEL8, 9: LEVEL9, 10: LEVEL10 };
 const MAX_LEVEL = 10;
+// Bölüm kilidi: bir bölüm, öncekisi herhangi bir zorlukta bitirilince açılır (hirhiz3dStars{N} > 0). false: hepsi açık.
+const KILIT = true;
+const URLQ = new URLSearchParams(location.search);
+// ?hepsi=1, test modu (?test=..., kilidi denemek için &kilit=1) ve misafir (seçimi ev sahibi yapar) için kilit yok
+const lockOff = () => !KILIT || URLQ.get('hepsi') === '1' || (!!URLQ.get('test') && URLQ.get('kilit') !== '1') || isGuest();
+const levelDone = id => getNumRaw(`hirhiz3dStars${id}`) > 0;
+const isUnlocked = id => id === 1 || lockOff() || levelDone(id - 1);
+const topUnlocked = () => { let n = 1; while (n < MAX_LEVEL && isUnlocked(n + 1)) n++; return n; };
+// Menüdeki toplam: yıldızlar ve bölümlerin en iyi hazinelerinin toplamı (dünya sıralaması da bunu kullanır)
+function campaignTotals() {
+    let stars = 0, best = 0;
+    for (let i = 1; i <= MAX_LEVEL; i++) { stars += Math.min(3, getNumRaw(`hirhiz3dStars${i}`)); best += getNumRaw(`hirhiz3dBest${i}`); }
+    return { stars, max: MAX_LEVEL * 3, best };
+}
 const $ = id => document.getElementById(id);
 const START = new THREE.Vector3(0, 0, START_Z);   // mahallenin başı (world.js EXT_Z0)
 const touchDevice = matchMedia('(pointer: coarse)').matches;
@@ -338,6 +352,7 @@ function showWon(fromNet) {
     G.state = 'won'; releasePointer(); stopMusic();
     const L = G.level, stars = L.stars ? L.stars() : G.livesLost === 0 ? 3 : G.livesLost <= 1 ? 2 : 1;
     const best = getNum(key('Best')), bestStars = getNum(key('Stars'));
+    const nextWasOpen = !LEVELS[L.id + 1] || isUnlocked(L.id + 1);
     if (G.score > best) setNum(key('Best'), G.score);
     if (stars > bestStars) setNum(key('Stars'), stars);
     $('won-title').textContent = tr(L.wonTitle); $('won-note').textContent = tr(L.wonNote);
@@ -345,6 +360,8 @@ function showWon(fromNet) {
     $('won-score').textContent = numFmt(G.score);
     $('won-detail').textContent = L.wonDetail ? L.wonDetail() : tf('Yenilen: {0} · {1}: {2}/10 · Kaybedilen can: {3} · {4}', G.kills, tr(L.collect.name), G.collect, G.livesLost, tr(diff().name));
     $('won-best').textContent = G.score > best ? tr('YENİ REKOR!') : tf('En iyi: {0}', numFmt(Math.max(best, G.score)));
+    const opened = !nextWasOpen && isUnlocked(L.id + 1);   // bu bitişle ilk kez açıldı
+    $('won-unlock').hidden = !opened; $('won-unlock').textContent = opened ? tf('🔓 {0}. BÖLÜM AÇILDI!', L.id + 1) : '';
     const next = LEVELS[L.id + 1];
     $('next').hidden = !next; if (next) $('next').textContent = tf('{0}. BÖLÜME GEÇ', L.id + 1);
     $('won-soon').hidden = !!next;
@@ -606,11 +623,19 @@ function showHint() {
 
 // Menü: bölüm seçimi, zorluk, ses
 function renderLevels() {
+    if (!isUnlocked(selected)) selected = topUnlocked();   // kayıtlı seçim kilitliyse açık olan en yüksek bölüm
     $('levels').innerHTML = Object.values(LEVELS).map(L => {
-        const st = getNumRaw(`hirhiz3dStars${L.id}`);
-        return `<button class="chip lvl${L.id === selected ? ' on' : ''}" data-l="${L.id}">${tr(L.menuTitle)}${st ? ' ' + '⭐'.repeat(st) : ''}</button>`;
+        const st = getNumRaw(`hirhiz3dStars${L.id}`), lock = !isUnlocked(L.id);
+        return `<button class="chip lvl${L.id === selected ? ' on' : ''}${lock ? ' lock' : ''}" data-l="${L.id}">${lock ? '🔒 ' : ''}${tr(L.menuTitle)}${st ? ' ' + '⭐'.repeat(st) : ''}</button>`;
     }).join('');
-    $('levels').querySelectorAll('button').forEach(b => b.onclick = () => { if (isGuest()) return; selected = +b.dataset.l; setNum('hirhiz3dLevel', selected); renderLevels(); });
+    $('levels').querySelectorAll('button').forEach(b => b.onclick = () => {
+        if (isGuest()) return;
+        const n = +b.dataset.l;
+        if (!isUnlocked(n)) { toast(tf('Önce {0}. bölümü bitir!', n - 1)); return; }
+        selected = n; setNum('hirhiz3dLevel', selected); renderLevels();
+    });
+    const T3 = campaignTotals();
+    $('menu-total').textContent = tf('⭐ {0} / {1} · 💰 Toplam en iyi: {2}', T3.stars, T3.max, numFmt(T3.best)) + (T3.stars >= T3.max ? ' 🏆' : '');
     const L = LEVELS[selected], best = getNumRaw(`hirhiz3dBest${L.id}`);
     $('menu-sub').textContent = tf('{0}. BÖLÜM · {1}', L.id, tr(L.name));
     $('menu-desc').textContent = tr(L.desc);
@@ -641,7 +666,7 @@ initNet({
 });
 renderNet();
 document.querySelectorAll('.snd').forEach(b => b.onclick = () => { unlockAudio(); setMuted(!isMuted()); renderSound(); });
-$('start').onclick = () => { if (!isGuest()) startGame(selected); };
+$('start').onclick = () => { if (!isGuest() && isUnlocked(selected)) startGame(selected); };
 $('resume').onclick = resume;
 $('restart').onclick = () => startGame(G.level.id);
 $('retry').onclick = retry;
@@ -759,7 +784,7 @@ function frame(now) {
 const Q = new URLSearchParams(location.search), T = Q.get('test');
 // Telefon index.html'i ~10 dk önbellekte tutar; yeni sürüm yayındaysa sayfayı yeni adresle bir kez yeniden aç.
 // Dosyalar değişince buradaki VER, version.txt ve bütün ?v= numaraları birlikte artırılır.
-const VER = '33';
+const VER = '34';
 $('ver').textContent = tf('Sürüm {0}', VER);   // ana menüde: telefonda yeni sürümün yüklendiği buradan görülür
 if (!T) fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = v.trim();
@@ -769,8 +794,8 @@ loadLevel(T ? (+Q.get('bolum') || 1) : selected);
 resetLevel();
 showPanel('menu');
 requestAnimationFrame(frame);
-if (T) import('./test.js?v=33').then(m => m.runTest(T, { G, input, camera, startGame: (n) => startGame(n || G.level.id), loadLevel, retry, step, STEP, cam, updateCamera,
+if (T) import('./test.js?v=34').then(m => m.runTest(T, { G, input, camera, startGame: (n) => startGame(n || G.level.id), loadLevel, retry, step, STEP, cam, updateCamera,
     render: () => renderer.render(scene, camera),
-    setQuality: (q) => setQuality(q, false), quality: () => ({ q: quality, shadow: renderer.shadowMap.enabled, type: renderer.shadowMap.type, ratio: renderer.getPixelRatio(), fog: scene.fog && [scene.fog.near, scene.fog.far], map: sun && sun.shadow.mapSize.x }),
+    setQuality: (q) => setQuality(q, false), toMenu, renderLevels, selected: () => selected, quality: () => ({ q: quality, shadow: renderer.shadowMap.enabled, type: renderer.shadowMap.type, ratio: renderer.getPixelRatio(), fog: scene.fog && [scene.fog.near, scene.fog.far], map: sun && sun.shadow.mapSize.x }),
     callsAll: () => { cullFar(); const I = renderer.info; I.autoReset = false; I.reset(); renderer.render(scene, camera); I.autoReset = true; return I.render.calls; },   // gölge geçişi dahil
     calls: () => { cullFar(); renderer.render(scene, camera); return renderer.info.render.calls + ' çizim ' + renderer.info.render.triangles + ' üçgen'; } }));

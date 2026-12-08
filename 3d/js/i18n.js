@@ -44,6 +44,10 @@ const D = {
     'KOLAY': ['EASY', 'FACILE', 'MAKKELIJK', 'LEICHT', 'ЛЕГКО'],
     'NORMAL': ['NORMAL', 'NORMAL', 'NORMAAL', 'NORMAL', 'НОРМА'],
     'ZOR': ['HARD', 'DIFFICILE', 'MOEILIJK', 'SCHWER', 'СЛОЖНО'],
+    // bölüm kilidi ve toplamlar
+    'Önce {0}. bölümü bitir!': ['Finish level {0} first!', 'Termine d\'abord le niveau {0} !', 'Voltooi eerst level {0}!', 'Schaffe zuerst Level {0}!', 'Сначала пройди уровень {0}!'],
+    '🔓 {0}. BÖLÜM AÇILDI!': ['🔓 LEVEL {0} UNLOCKED!', '🔓 NIVEAU {0} DÉBLOQUÉ !', '🔓 LEVEL {0} ONTGRENDELD!', '🔓 LEVEL {0} FREIGESCHALTET!', '🔓 УРОВЕНЬ {0} ОТКРЫТ!'],
+    '⭐ {0} / {1} · 💰 Toplam en iyi: {2}': ['⭐ {0} / {1} · 💰 Best total: {2}', '⭐ {0} / {1} · 💰 Meilleur total : {2}', '⭐ {0} / {1} · 💰 Beste totaal: {2}', '⭐ {0} / {1} · 💰 Bestes Gesamt: {2}', '⭐ {0} / {1} · 💰 Лучший итог: {2}'],
     // grafik kalitesi
     'GRAFİK:': ['GRAPHICS:', 'GRAPHISMES :', 'GRAPHICS:', 'GRAFIK:', 'ГРАФИКА:'],
     'DÜŞÜK': ['LOW', 'BAS', 'LAAG', 'NIEDRIG', 'НИЗКАЯ'],
