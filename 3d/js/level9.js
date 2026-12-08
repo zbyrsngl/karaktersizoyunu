@@ -4,11 +4,11 @@
 // CANLI BOMBA bağırarak koşar, yola rastgele MAYINLAR gömülü (yaklaşınca bip bip, sonra patlar).
 // Kelepçeyle yakalanırlar. 11 terörist → kamp kapısı → canavar SELO (boss_human.js). Yenilince hücre parmaklığı iner.
 import * as THREE from 'three';
-import { box, mat, canvasTex, rand } from './util.js?v=32';
-import { T1, T2, HW, ARENA, signBoard, entrySign } from './world.js?v=32';
-import { spawnSelo, seloJail } from './boss_human.js?v=32';
-import { Batch, mat4 } from './decor.js?v=32';
-import { makeMines, sandbags } from './terrorists.js?v=32';
+import { box, mat, canvasTex, rand } from './util.js?v=33';
+import { T1, T2, HW, ARENA, signBoard, entrySign } from './world.js?v=33';
+import { spawnSelo, seloJail } from './boss_human.js?v=33';
+import { Batch, mat4 } from './decor.js?v=33';
+import { makeMines, sandbags } from './terrorists.js?v=33';
 
 const TOWERS = [-50, -120], TOWER_X = -4.5, DECK = 2.8;
 const SEGS = [[10, -36], [-39.5, -70], [-73.5, -106], [-109.5, -142], [-145.5, -184]];

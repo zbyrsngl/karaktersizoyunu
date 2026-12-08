@@ -5,16 +5,16 @@
 // 12 jet teslim olunca TANKER UÇAK gelir: füze yelpazesi (aralarında hep bir boşluk) ve nişanlı üçlü atış.
 // Tanker düşünce HIRHIZ: "Bunlar haşhaşi! Bunlar sülük!" (hashasi.mp3) — tankerden paraşütlü haşhaşiler ve sülükler dökülür.
 import * as THREE from 'three';
-import { G, diff, addScore, toast } from './state.js?v=32';
-import { input } from './input.js?v=32';
-import { resetPlayer, hurtPlayer, updateHearts } from './player.js?v=32';
-import { getHeadTex, makeShield } from './models.js?v=32';
-import { makeItem } from './world.js?v=32';
-import { burst, floatText, spawnFx, addTrauma } from './fx.js?v=32';
-import { playSfx } from './audio.js?v=32';
-import { showBossBar, setBossBar } from './boss_core.js?v=32';
-import { box, mat, canvasTex, fitText, textSprite, disposeSprite, clamp, damp, rand } from './util.js?v=32';
-import { initFlightLife, updateFlightLife, clearFlightLife } from './flight_fx.js?v=32';
+import { G, diff, addScore, toast } from './state.js?v=33';
+import { input } from './input.js?v=33';
+import { resetPlayer, hurtPlayer, updateHearts } from './player.js?v=33';
+import { getHeadTex, makeShield } from './models.js?v=33';
+import { makeItem } from './world.js?v=33';
+import { burst, floatText, spawnFx, addTrauma } from './fx.js?v=33';
+import { playSfx } from './audio.js?v=33';
+import { showBossBar, setBossBar } from './boss_core.js?v=33';
+import { box, mat, canvasTex, fitText, textSprite, disposeSprite, clamp, damp, rand } from './util.js?v=33';
+import { initFlightLife, updateFlightLife, clearFlightLife } from './flight_fx.js?v=33';
 
 const SPEED = 30;                       // dünyanın arkaya akma hızı (m/s)
 const XMAX = 11, YMIN = 3, YMAX = 17;   // uçağın gidebildiği kutu

@@ -2,11 +2,11 @@
 // Ağır ağır döner ve yaklaşır; namluyu çevirip (başında kırmızı !) mermi atar. Üstüne zıplanır, balyozla vurulur;
 // rüşvet atılınca TESLİM olur: kapaktan beyaz bayrak çıkar, geri geri gidip kaybolur.
 import * as THREE from 'three';
-import { G, diff } from './state.js?v=32';
-import { burst, addTrauma } from './fx.js?v=32';
-import { playSfx } from './audio.js?v=32';
-import { box, mat, canvasTex, dampAngle, angDiff } from './util.js?v=32';
-import { TYPES, patrol, stepToward, go, finish, handPos, shootStraight } from './enemies.js?v=32';
+import { G, diff } from './state.js?v=33';
+import { burst, addTrauma } from './fx.js?v=33';
+import { playSfx } from './audio.js?v=33';
+import { box, mat, canvasTex, dampAngle, angDiff } from './util.js?v=33';
+import { TYPES, patrol, stepToward, go, finish, handPos, shootStraight } from './enemies.js?v=33';
 
 let camoTex = null;
 export function tankCamo() {

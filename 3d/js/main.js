@@ -1,35 +1,35 @@
 // HIRHIZ 3D — ana döngü, kamera, ışık, bölüm yükleme, oyun akışı, menüler
 import * as THREE from 'three';
-import { G, DIFFS, diff, addScore, toast } from './state.js?v=32';
-import { initInput, pollInput, consumePresses, clearAll, input, releasePointer } from './input.js?v=32';
-import { buildWorld, updateWorld, ARENA, HW, makeBag, makeItem, START_Z } from './world.js?v=32';
-import { updatePowers, applyPower, POWER_MAKERS } from './powerups.js?v=32';
-import { updateStreets, resetStreets } from './streets.js?v=32';
-import { createPlayer, resetPlayer, updatePlayer, updateHearts, addCollected, faceCamera, hurtPlayer } from './player.js?v=32';
-import { spawnEnemies, clearEnemies, updateEnemies, hammerHit, throwAmmo } from './enemies.js?v=32';
-import { updateHazards, clearHazards } from './hazards.js?v=32';
-import { updateBoss, removeBoss } from './boss_core.js?v=32';
-import { updateNeckBombs, clearNeckBombs } from './abiler.js?v=32';
-import { toggleGorilla, setGorilla, updateGorilla, throwBanana } from './gorilla.js?v=32';
-import { initFx, updateFx, clearFx, spawnFx, burst, floatText, shake, addTrauma, punch, updateJuiceReal, updateRecoils } from './fx.js?v=32';
-import { unlockAudio, playSfx, playMusic, stopMusic, isMuted, setMuted } from './audio.js?v=32';
-import { damp, angDiff, clamp, canvasTex } from './util.js?v=32';
-import { initGrenades, updateGrenades, clearGrenades, resetGrenadeStock } from './grenade.js?v=32';
-import { groundAt } from './physics.js?v=32';
-import { playLevelStory, storyOpen } from './story3d.js?v=32';
-import { initNet, updateNet, netEvent, netOn, netSceneChanged, netBeforeDispose, partnerDead, partnerPos, partnerHere, closeNet } from './net.js?v=32';
-import { isGuest } from './enemies.js?v=32';
-import { tr, tf, lang, LANGS, LANG_NAMES, setLang, translateDom, numFmt } from './i18n.js?v=32';
-import { LEVEL1 } from './level1.js?v=32';
-import { LEVEL2 } from './level2.js?v=32';
-import { LEVEL3 } from './level3.js?v=32';
-import { LEVEL4 } from './level4.js?v=32';
-import { LEVEL5 } from './level5.js?v=32';
-import { LEVEL6 } from './level6.js?v=32';
-import { LEVEL7 } from './level7.js?v=32';
-import { LEVEL8 } from './level8.js?v=32';
-import { LEVEL9 } from './level9.js?v=32';
-import { LEVEL10 } from './level10.js?v=32';
+import { G, DIFFS, diff, addScore, toast } from './state.js?v=33';
+import { initInput, pollInput, consumePresses, clearAll, input, releasePointer } from './input.js?v=33';
+import { buildWorld, updateWorld, ARENA, HW, makeBag, makeItem, START_Z } from './world.js?v=33';
+import { updatePowers, applyPower, POWER_MAKERS } from './powerups.js?v=33';
+import { updateStreets, resetStreets } from './streets.js?v=33';
+import { createPlayer, resetPlayer, updatePlayer, updateHearts, addCollected, faceCamera, hurtPlayer } from './player.js?v=33';
+import { spawnEnemies, clearEnemies, updateEnemies, hammerHit, throwAmmo } from './enemies.js?v=33';
+import { updateHazards, clearHazards } from './hazards.js?v=33';
+import { updateBoss, removeBoss } from './boss_core.js?v=33';
+import { updateNeckBombs, clearNeckBombs } from './abiler.js?v=33';
+import { toggleGorilla, setGorilla, updateGorilla, throwBanana } from './gorilla.js?v=33';
+import { initFx, updateFx, clearFx, spawnFx, burst, floatText, shake, addTrauma, punch, updateJuiceReal, updateRecoils } from './fx.js?v=33';
+import { unlockAudio, playSfx, playMusic, stopMusic, isMuted, setMuted } from './audio.js?v=33';
+import { damp, angDiff, clamp, canvasTex } from './util.js?v=33';
+import { initGrenades, updateGrenades, clearGrenades, resetGrenadeStock } from './grenade.js?v=33';
+import { groundAt } from './physics.js?v=33';
+import { playLevelStory, storyOpen } from './story3d.js?v=33';
+import { initNet, updateNet, netEvent, netOn, netSceneChanged, netBeforeDispose, partnerDead, partnerPos, partnerHere, closeNet } from './net.js?v=33';
+import { isGuest } from './enemies.js?v=33';
+import { tr, tf, lang, LANGS, LANG_NAMES, setLang, translateDom, numFmt } from './i18n.js?v=33';
+import { LEVEL1 } from './level1.js?v=33';
+import { LEVEL2 } from './level2.js?v=33';
+import { LEVEL3 } from './level3.js?v=33';
+import { LEVEL4 } from './level4.js?v=33';
+import { LEVEL5 } from './level5.js?v=33';
+import { LEVEL6 } from './level6.js?v=33';
+import { LEVEL7 } from './level7.js?v=33';
+import { LEVEL8 } from './level8.js?v=33';
+import { LEVEL9 } from './level9.js?v=33';
+import { LEVEL10 } from './level10.js?v=33';
 
 const LEVELS = { 1: LEVEL1, 2: LEVEL2, 3: LEVEL3, 4: LEVEL4, 5: LEVEL5, 6: LEVEL6, 7: LEVEL7, 8: LEVEL8, 9: LEVEL9, 10: LEVEL10 };
 const MAX_LEVEL = 10;
@@ -40,12 +40,45 @@ const touchDevice = matchMedia('(pointer: coarse)').matches;
 // --- GÖRÜNTÜ ---
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: devicePixelRatio < 2, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, touchDevice ? 1.5 : 2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// Grafik kalitesi (menü: GRAFİK). Antialias renderer kurulurken verildiği için burada değişmez.
+const QUALITY = {
+    low: { name: 'DÜŞÜK', ratio: 1, shadow: 0, map: 0, fog: [30, 95], far: [36, 40, 45] },
+    mid: { name: 'ORTA', ratio: 1.5, shadow: THREE.PCFShadowMap, map: 1024, fog: [40, 130], far: [48, 55, 60] },
+    high: { name: 'YÜKSEK', ratio: 2, shadow: THREE.PCFSoftShadowMap, map: 2048, fog: [40, 130], far: [60, 70, 80] }
+};
+const qualityChosen = () => { try { return !!QUALITY[localStorage.getItem('hirhiz3dQuality')]; } catch (e) { return false; } };
+let quality = (() => { try { const q = localStorage.getItem('hirhiz3dQuality'); if (QUALITY[q]) return q; } catch (e) {} return touchDevice ? 'mid' : 'high'; })();
+const QL = () => QUALITY[quality];
+// Piksel oranı, gölge açık/kapalı ve türü; sahne varsa güneşin gölge haritası ve sis de
+function applyQuality() {
+    const q = QL(), sm = renderer.shadowMap, was = sm.enabled + ':' + sm.type;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, q.ratio));
+    sm.enabled = !!q.shadow;
+    if (q.shadow) sm.type = q.shadow;
+    if (!scene) return;
+    if (sun) {
+        sun.castShadow = !!q.shadow;
+        if (q.map && sun.shadow.mapSize.x !== q.map) {
+            sun.shadow.mapSize.set(q.map, q.map);
+            if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }   // yeni boyutta yeniden kurulur
+        }
+    }
+    if (!G.level.mode && scene.fog) { scene.fog.near = q.fog[0]; scene.fog.far = q.fog[1]; }   // uçuşun sisi kendine göre
+    if (was !== sm.enabled + ':' + sm.type) {   // gölge açılıp kapanınca / türü değişince shader yeniden derlenmeli
+        sm.needsUpdate = true;
+        scene.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.needsUpdate = true); });
+    }
+}
+function setQuality(q, save = true) {
+    if (!QUALITY[q]) return;
+    quality = q;
+    if (save) try { localStorage.setItem('hirhiz3dQuality', q); } catch (e) {}
+    applyQuality();
+}
 const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 150);
 G.camera = camera;
 let scene = null, sun = null;
+applyQuality();
 
 let baseFov = 60;
 function resize() {
@@ -71,11 +104,12 @@ function loadLevel(id) {
         gr.addColorStop(0, L.sky[0]); gr.addColorStop(0.55, L.sky[1]); gr.addColorStop(1, L.sky[2]);
         g.fillStyle = gr; g.fillRect(0, 0, w, h);
     });
-    scene.fog = new THREE.Fog(L.fog, 40, 130);
+    scene.fog = new THREE.Fog(L.fog, QL().fog[0], QL().fog[1]);
     scene.add(new THREE.HemisphereLight(L.hemi[0], L.hemi[1], L.hemi[2]));
     sun = new THREE.DirectionalLight(L.sun[0], L.sun[1]);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(touchDevice ? 1024 : 2048, touchDevice ? 1024 : 2048);
+    sun.castShadow = !!QL().shadow;
+    const shMap = QL().map || 1024;
+    sun.shadow.mapSize.set(shMap, shMap);
     Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 70 });
     sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
     scene.add(sun, sun.target);
@@ -594,8 +628,12 @@ function renderDiff() {
         renderDiff();
     });
 }
+function renderQuality() {
+    $('quality').innerHTML = `<span class="row-lbl">${tr('GRAFİK:')}</span>` + Object.keys(QUALITY).map(k => `<button class="chip${k === quality ? ' on' : ''}" data-q="${k}">${tr(QUALITY[k].name)}</button>`).join('');
+    $('quality').querySelectorAll('button').forEach(b => b.onclick = () => { setQuality(b.dataset.q); renderQuality(); });
+}
 function renderSound() { document.querySelectorAll('.snd').forEach(b => b.textContent = tr(isMuted() ? '🔇 SES KAPALI' : '🔊 SES AÇIK')); }
-translateDom(); renderLevels(); renderDiff(); renderSound(); renderLangs();
+translateDom(); renderLevels(); renderDiff(); renderQuality(); renderSound(); renderLangs();
 initNet({
     get version() { return VER; }, startGame: (id) => { selected = id; startGame(id); }, retry: () => retry(true), showWon: () => showWon(true), allDead: () => allDead(true),
     bossDefeated: () => G.onBossDefeated(true), spawnBoss, takeItem, breakBrickIdx: (i) => { const b = G.world.bricks && G.world.bricks[i]; if (b) breakBrick(b, true); },
@@ -638,10 +676,10 @@ function padMenu() {
     else if (!$('won').hidden) { if (!$('next').hidden) $('next').click(); else if (!$('again').hidden) $('again').click(); }
 }
 
-// Telefon performansı: uzaktaki karakterler ve eşyalar çizilmez (sis zaten örter)
-const FAR_ENEMY = 48, FAR_ITEM = 55, FAR_PROP = 60;   // siperler ve tuğlalar (streets.js W.cull)
+// Telefon performansı: uzaktaki karakterler ve eşyalar çizilmez (sis zaten örter). Mesafeler grafik kalitesinden:
+// [düşman, eşya, siper ve tuğla (streets.js W.cull)]
 function cullFar() {
-    const c = camera.position;
+    const c = camera.position, [FAR_ENEMY, FAR_ITEM, FAR_PROP] = QL().far;
     for (const e of G.enemies) {
         if (!e.m.root.parent) continue;
         e.m.root.visible = Math.hypot(e.pos.x - c.x, e.pos.z - c.z) < FAR_ENEMY;
@@ -681,6 +719,17 @@ function step(dt) {
     updateFx(dt);
     consumePresses();
 }
+// Oyunun ilk 10 saniyesinde ortalama FPS 35'in altındaysa (ayar elle seçilmediyse) bir kez öner; ayarı kendiliğinden değiştirmez
+const fpsWatch = { t: 0, n: 0, done: false };
+function watchFps(dt) {
+    if (fpsWatch.done || T) return;
+    fpsWatch.t += dt;
+    if (fpsWatch.t < 1.5) return;   // ilk kareler (shader derleme) sayılmaz
+    fpsWatch.n++;
+    if (fpsWatch.t < 10) return;
+    fpsWatch.done = true;
+    if (fpsWatch.n / (fpsWatch.t - 1.5) < 35 && quality !== 'low' && !qualityChosen()) toast('Oyun kasıyorsa menüden GRAFİK: DÜŞÜK seç', 3500);
+}
 function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -700,6 +749,7 @@ function frame(now) {
             if (n === 6) acc = 0;
         }
     } else if (G.state === 'menu') { if (G.level.mode) G.level.mode.idle && G.level.mode.idle(dt); else updateWorld(G.world, dt, G.time += dt); }
+    if (G.state === 'play') watchFps(dt);
     updateCamera(dt);
     cullFar(); faceCamera(player, cam.yaw);
     renderer.render(scene, camera);
@@ -709,7 +759,7 @@ function frame(now) {
 const Q = new URLSearchParams(location.search), T = Q.get('test');
 // Telefon index.html'i ~10 dk önbellekte tutar; yeni sürüm yayındaysa sayfayı yeni adresle bir kez yeniden aç.
 // Dosyalar değişince buradaki VER, version.txt ve bütün ?v= numaraları birlikte artırılır.
-const VER = '32';
+const VER = '33';
 $('ver').textContent = tf('Sürüm {0}', VER);   // ana menüde: telefonda yeni sürümün yüklendiği buradan görülür
 if (!T) fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = v.trim();
@@ -719,6 +769,8 @@ loadLevel(T ? (+Q.get('bolum') || 1) : selected);
 resetLevel();
 showPanel('menu');
 requestAnimationFrame(frame);
-if (T) import('./test.js?v=32').then(m => m.runTest(T, { G, input, camera, startGame: (n) => startGame(n || G.level.id), loadLevel, retry, step, STEP, cam, updateCamera,
+if (T) import('./test.js?v=33').then(m => m.runTest(T, { G, input, camera, startGame: (n) => startGame(n || G.level.id), loadLevel, retry, step, STEP, cam, updateCamera,
     render: () => renderer.render(scene, camera),
+    setQuality: (q) => setQuality(q, false), quality: () => ({ q: quality, shadow: renderer.shadowMap.enabled, type: renderer.shadowMap.type, ratio: renderer.getPixelRatio(), fog: scene.fog && [scene.fog.near, scene.fog.far], map: sun && sun.shadow.mapSize.x }),
+    callsAll: () => { cullFar(); const I = renderer.info; I.autoReset = false; I.reset(); renderer.render(scene, camera); I.autoReset = true; return I.render.calls; },   // gölge geçişi dahil
     calls: () => { cullFar(); renderer.render(scene, camera); return renderer.info.render.calls + ' çizim ' + renderer.info.render.triangles + ' üçgen'; } }));

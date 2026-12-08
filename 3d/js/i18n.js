@@ -44,6 +44,12 @@ const D = {
     'KOLAY': ['EASY', 'FACILE', 'MAKKELIJK', 'LEICHT', 'ЛЕГКО'],
     'NORMAL': ['NORMAL', 'NORMAL', 'NORMAAL', 'NORMAL', 'НОРМА'],
     'ZOR': ['HARD', 'DIFFICILE', 'MOEILIJK', 'SCHWER', 'СЛОЖНО'],
+    // grafik kalitesi
+    'GRAFİK:': ['GRAPHICS:', 'GRAPHISMES :', 'GRAPHICS:', 'GRAFIK:', 'ГРАФИКА:'],
+    'DÜŞÜK': ['LOW', 'BAS', 'LAAG', 'NIEDRIG', 'НИЗКАЯ'],
+    'ORTA': ['MEDIUM', 'MOYEN', 'MIDDEL', 'MITTEL', 'СРЕДНЯЯ'],
+    'YÜKSEK': ['HIGH', 'ÉLEVÉ', 'HOOG', 'HOCH', 'ВЫСОКАЯ'],
+    'Oyun kasıyorsa menüden GRAFİK: DÜŞÜK seç': ['Game lagging? Pick GRAPHICS: LOW in the menu', 'Le jeu rame ? Choisis GRAPHISMES : BAS dans le menu', 'Hapert het spel? Kies GRAPHICS: LAAG in het menu', 'Ruckelt das Spiel? Wähle im Menü GRAFIK: NIEDRIG', 'Игра тормозит? Выбери в меню ГРАФИКА: НИЗКАЯ'],
     'KALKAN': ['SHIELD', 'BOUCLIER', 'SCHILD', 'SCHILD', 'ЩИТ'],
     'BALYOZ': ['HAMMER', 'MARTEAU', 'HAMER', 'HAMMER', 'КУВАЛДА'],
     'ZIPLA': ['JUMP', 'SAUTER', 'SPRING', 'SPRINGEN', 'ПРЫЖОК'],

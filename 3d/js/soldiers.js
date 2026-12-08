@@ -6,11 +6,11 @@
 //   TANKIN ÜSTÜNDEKİ NİŞANCI: tankın kulesinde diz çöker, lazerle izler
 // Yenilen asker silahını bırakır, elleri arkadan kelepçelenir ve götürülür: "TUTUKLANDI!"
 import * as THREE from 'three';
-import { limb, labelTorso } from './models.js?v=32';
-import { tr } from './i18n.js?v=32';
-import { box, mat, canvasTex } from './util.js?v=32';
-import { TYPES } from './enemies.js?v=32';
-import { POLICE_AI } from './police.js?v=32';
+import { limb, labelTorso } from './models.js?v=33';
+import { tr } from './i18n.js?v=33';
+import { box, mat, canvasTex } from './util.js?v=33';
+import { TYPES } from './enemies.js?v=33';
+import { POLICE_AI } from './police.js?v=33';
 
 const OLIVE = '#4d5b2a', OLIVE_D = '#3a4520', SKIN = '#e8b48f';
 let camoTex = null, flagTex = null;
