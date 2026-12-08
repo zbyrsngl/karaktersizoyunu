@@ -3,13 +3,13 @@
 // "son dakika" ekranları, muhabirler, ayakkabı kutusu yığınları. Yolun üstünde iki asma köprü: üstlerinde SINAYPIRCI.
 // 17/25 polisleri (police.js) rüşvetle susturulur; ayakkabı kutuları toplanır; kapıdan geçince canavar SAYGILI (boss_saygili.js).
 import * as THREE from 'three';
-import { tr } from './i18n.js?v=34';
-import { G } from './state.js?v=34';
-import { box, mat, canvasTex, fitText, rand } from './util.js?v=34';
-import { T1, T2, HW, ARENA, signBoard, entrySign, TEX, tiled } from './world.js?v=34';
-import { spawnSaygili } from './boss_saygili.js?v=34';
-import { egemenOutro } from './outro.js?v=34';
-import './police.js?v=34';
+import { tr } from './i18n.js?v=35';
+import { G } from './state.js?v=35';
+import { box, mat, canvasTex, fitText, rand } from './util.js?v=35';
+import { T1, T2, HW, ARENA, signBoard, entrySign, TEX, tiled } from './world.js?v=35';
+import { spawnSaygili } from './boss_saygili.js?v=35';
+import { egemenOutro } from './outro.js?v=35';
+import './police.js?v=35';
 
 const BRIDGES = [-52, -122];                 // köprülerin z konumu; tabliye 2.3–2.6 m (altından yürünür, üstüne zıplanır)
 const DECK_LO = 2.3, DECK_HI = 2.6;

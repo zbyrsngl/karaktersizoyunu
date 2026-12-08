@@ -7,14 +7,14 @@
 //   Tencere Tava (3 can): kalkan hücumu ya da tencere fırlatır
 //   Duran Adam: hiç kıpırdamaz, hiçbir şey işlemez
 import * as THREE from 'three';
-import { buildHero, walkPose } from './models.js?v=34';
-import { G, diff } from './state.js?v=34';
-import { hurtPlayer, blockFx } from './player.js?v=34';
-import { burst, floatText, addTrauma } from './fx.js?v=34';
-import { playSfx, beep } from './audio.js?v=34';
-import { makeFire, makeBomb } from './hazards.js?v=34';
-import { angDiff, dampAngle, mat, rand } from './util.js?v=34';
-import { TYPES, patrol, keepRange, stepToward, go, finish, stun, shieldFacing, midPoint, handPos, throwLob, setBubble } from './enemies.js?v=34';
+import { buildHero, walkPose } from './models.js?v=35';
+import { G, diff } from './state.js?v=35';
+import { hurtPlayer, blockFx } from './player.js?v=35';
+import { burst, floatText, addTrauma } from './fx.js?v=35';
+import { playSfx, beep } from './audio.js?v=35';
+import { makeFire, makeBomb } from './hazards.js?v=35';
+import { angDiff, dampAngle, mat, rand } from './util.js?v=35';
+import { TYPES, patrol, keepRange, stepToward, go, finish, stun, shieldFacing, midPoint, handPos, throwLob, setBubble } from './enemies.js?v=35';
 
 const SLOGANS = ['HER YER TAKSİM!', 'DİRENİŞ!', 'ÇAPULCUYUZ!', 'HÜKÜMET İSTİFA!'];
 // Uyarınca ara sıra slogan atar (balon kafanın üstünde, can götürmez)

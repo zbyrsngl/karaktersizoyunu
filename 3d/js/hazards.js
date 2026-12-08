@@ -3,11 +3,11 @@
 // - ateş: meşalenin düştüğü yerde kısa süre yanar, basana can götürür
 // - ses dalgası: tencere tavadan yerde büyüyen halka; üstünden zıplanmazsa can götürür
 import * as THREE from 'three';
-import { G } from './state.js?v=34';
-import { hurtPlayer } from './player.js?v=34';
-import { floatText, burst, spawnFx, addTrauma } from './fx.js?v=34';
-import { playSfx } from './audio.js?v=34';
-import { rand } from './util.js?v=34';
+import { G } from './state.js?v=35';
+import { hurtPlayer } from './player.js?v=35';
+import { floatText, burst, spawnFx, addTrauma } from './fx.js?v=35';
+import { playSfx } from './audio.js?v=35';
+import { rand } from './util.js?v=35';
 
 let list = [];
 

@@ -4,12 +4,12 @@
 // titreyen floresanlar; pencerede gece İstanbul (Fatih ve Süleymaniye camileri).
 // 4 farklı rakamlı şifre: yeşil = doğru yer, sarı = var ama yeri yanlış, gri = yok. 8 hak; hak bitince şifre değişir.
 import * as THREE from 'three';
-import { G, addScore, toast } from './state.js?v=34';
-import { playSfx } from './audio.js?v=34';
-import { tr, tf } from './i18n.js?v=34';
-import { input } from './input.js?v=34';
-import { box, mat, canvasTex, fitText, rand } from './util.js?v=34';
-import { Batch, crowd, poseCycle, looks, HOLD, table, chair, mat4 } from './decor.js?v=34';
+import { G, addScore, toast } from './state.js?v=35';
+import { playSfx } from './audio.js?v=35';
+import { tr, tf } from './i18n.js?v=35';
+import { input } from './input.js?v=35';
+import { box, mat, canvasTex, fitText, rand } from './util.js?v=35';
+import { Batch, crowd, poseCycle, looks, HOLD, table, chair, mat4 } from './decor.js?v=35';
 
 const PZ_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✔'];   // tuş takımı (3 sütun)
 const LEN = 4, TRIES = 8, GOOD = 5;   // GOOD: 3. yıldız için en çok bu kadar tahmin

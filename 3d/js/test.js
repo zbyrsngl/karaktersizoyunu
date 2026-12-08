@@ -16,7 +16,7 @@ export function runTest(name, H) {
     try {
         if (name === 'hikaye') {   // bölümün giriş hikâyesi (2D oynatıcı); &sahne=N: N kez ilerlet
             const Q = new URLSearchParams(location.search), n = +(Q.get('sahne') || 0);
-            import('./story3d.js?v=34').then(S => {
+            import('./story3d.js?v=35').then(S => {
                 S.playLevelStory(G.level.id, () => say('hikaye bitti'));
                 for (let i = 0; i < n * 2; i++) window.storyNext();
                 setTimeout(() => say('hikaye açık=' + S.storyOpen() + ' kafa=' + !!window.headCanvas), 1500);
@@ -94,6 +94,25 @@ export function runTest(name, H) {
             H.renderLevels(); res.push(`hepsi 3: kilitli=${locks()} [${tot()}]`);
             say(res.join(' · '));
         }
+        if (name === 'basarim') {   // başarımlar: bölüm bitişi, 50 el bombası, goril modunda canavar, ByLock 3 yıldız; açılan kutular sırayla, testte kayıt yok
+            const res = [], seen = [];
+            const watch = setInterval(() => { const el = document.getElementById('ach-pop'); if (el && el.classList.contains('on')) { const t = el.querySelector('b').textContent; if (seen[seen.length - 1] !== t) seen.push(t); } }, 100);
+            const got = () => [...document.querySelectorAll('#ach .ach-item.got')].length;
+            H.startGame(1); G.state = 'play'; G.livesLost = 0; G.thrown = 0; G.collect = 10; G.time = 100; G.difficulty = 'hard'; G.showWon();
+            H.toMenu(); res.push(`1.bölüm sonrası açık=${got()}`);
+            H.startGame(2); G.state = 'play'; G.onThrow(p.pos.clone().setY(1.5), new THREE.Vector3(0, 0, -1)); G.livesLost = 2; G.time = 500; G.difficulty = 'normal'; G.collect = 3; G.showWon();
+            H.toMenu(); res.push(`çay atılınca açık=${got()}`);
+            for (let i = 0; i < 49; i++) G.onGrenadeThrown();
+            H.toMenu(); res.push(`49 bomba: ${document.querySelector('#ach .ach-item:not(.got) small') ? [...document.querySelectorAll('#ach small')].find(s => /50/.test(s.textContent)).textContent : '?'}`);
+            G.onGrenadeThrown(); H.toMenu(); res.push(`50 bomba açık=${got()}`);
+            H.startGame(2); G.state = 'play'; G.player.gorilla = true; G.onBossDefeated(); G.player.gorilla = false;
+            H.startGame(7); G.state = 'play'; G.level.stars = () => 3; G.showWon(); delete G.level.stars;
+            H.toMenu(); res.push(`son açık=${got()} düğme=${document.getElementById('ach-btn').textContent}`);
+            let saved = 'yok'; try { saved = localStorage.getItem('hirhiz3dAch') || 'yok'; } catch (e) {}
+            res.push(`kayıt=${saved}`);
+            document.getElementById('ach-btn').click();   // paneli aç (ekran görüntüsü için)
+            setTimeout(() => { clearInterval(watch); res.push(`kutular(${seen.length}): ${seen.join(' | ')}`); say(res.join(' · ')); }, 40000);
+        }
         if (name === 'mahalle') {   // her bölümde: güç tuğlaları (bombalar), siper sayısı, düşman sayısı, çizim çağrısı
             const res = [];
             for (const n of [1, 2, 3, 4, 5, 8, 9, 10]) {
@@ -106,7 +125,7 @@ export function runTest(name, H) {
         if (name === 'lobi') {   // menüde iki kişilik oyun paneli (telefon görünümü kontrolü)
             G.state = 'menu'; document.getElementById('menu').hidden = false; document.body.classList.add('in-menu');
             document.getElementById('net').hidden = false; document.getElementById('net-btn').scrollIntoView();
-            import('./net.js?v=34').then(N => N.hostRoom('LOBI')); setTimeout(() => say('lobi ' + document.getElementById('net-status').textContent), 6000);
+            import('./net.js?v=35').then(N => N.hostRoom('LOBI')); setTimeout(() => say('lobi ' + document.getElementById('net-status').textContent), 6000);
         }
         if (name === 'net') {   // iki kişilik oyun: &rol=host|guest &kod=XXXX — iki iframe'li bir sayfada (biri host, biri guest, aynı kod) gerçek zamanlı aç (sanal zaman WebRTC'yi beklemez). Sonuç başlıkta.
             const Q = new URLSearchParams(location.search), rol = Q.get('rol'), kod = Q.get('kod') || 'TEST', LV = +(Q.get('lv') || 2);
@@ -117,7 +136,7 @@ export function runTest(name, H) {
             G.freeze = false;   // gerçek döngü çalışsın (ağ mesajları gerçek zamanlı)
             const wait = (f, ms = 15000) => new Promise((ok, no) => { const t0 = performance.now(); const iv = setInterval(() => { if (f()) { clearInterval(iv); ok(); } else if (performance.now() - t0 > ms) { clearInterval(iv); no(new Error('zaman aşımı')); } }, 100); });
             const sleep = ms => new Promise(r => setTimeout(r, ms));
-            import('./net.js?v=34').then(async NET => {
+            import('./net.js?v=35').then(async NET => {
                 try {
                     if (rol === 'host') {
                         await NET.hostRoom(kod); say('host: oda açıldı');
@@ -126,12 +145,12 @@ export function runTest(name, H) {
                         G.enemies.forEach(e => { e.cd = 99; });
                         // ev sahibi 3 düşmanı yenik sayar (misafirde de ölmeli)
                         const victims = G.enemies.filter(e => !e.dead && e.kind !== 'duran').slice(0, 3);
-                        victims.forEach(e => { e.hurtT = 0; import('./enemies.js?v=34').then(E => E.damageEnemy(e, 99, 'hammer')); });
+                        victims.forEach(e => { e.hurtT = 0; import('./enemies.js?v=35').then(E => E.damageEnemy(e, 99, 'hammer')); });
                         await sleep(7000);
                         // ev sahibi bütün düşmanları yener ve meydana girer: canavar iki tarafta da gelmeli
-                        const E = await import('./enemies.js?v=34');
+                        const E = await import('./enemies.js?v=35');
                         G.enemies.forEach(e => { if (!e.dead && e.kind !== 'duran') { e.hurtT = 0; E.damageEnemy(e, 99, 'hammer'); } });
-                        const { ARENA } = await import('./world.js?v=34');
+                        const { ARENA } = await import('./world.js?v=35');
                         await sleep(2200); p.pos.set(0, 0, ARENA.z0 - 4); p.hp = 99; await sleep(2500);
                         p.pos.set(3, 0, ARENA.z0 - 1); await sleep(1500);   // misafir canavara daha yakın
                         if (G.boss) { G.boss.forceDefeat(); await wait(() => G.state === 'won', 40000).catch(() => {}); }
@@ -197,7 +216,7 @@ export function runTest(name, H) {
             }
             const P = p.power; res.push(`bomba=${G.grenades} kalkan=${P.shieldUp.toFixed(0)} hız=${P.speed.toFixed(0)} balyoz=${P.hammer.toFixed(0)}`);
             P.shieldUp = 5; const hp0 = p.hp; p.invuln = 0; G.onHammer && 0; const hurt = (await_ => 0);
-            import('./player.js?v=34').then(M => {
+            import('./player.js?v=35').then(M => {
                 M.hurtPlayer(p.pos.clone().setX(p.pos.x + 1)); res.push(`kalkanlıyken can ${hp0}->${p.hp}`);
                 P.hammer = 10; P.shieldUp = 10; run(0.4);
                 cam.yaw = 2.4; cam.pitch = 0.2; cam.dist = 4; updateCamera(0.0001); render();
@@ -245,7 +264,7 @@ export function runTest(name, H) {
             res.push(`${G.level.id}:pad${vis('pad')}`); say(res.join(' '));
         }
         if (name === 'ses') {   // konuşma seslerinin yükseltme katsayıları ve müziğin Web Audio'dan geçmesi
-            import('./audio.js?v=34').then(A => { A.unlockAudio(); setTimeout(() => {
+            import('./audio.js?v=35').then(A => { A.unlockAudio(); setTimeout(() => {
                 const D = A.audioDebug(), r = [];
                 for (const k of ['hasret', 'yaallah', 'savci', 'peygamber', 'cengiz', 'selo', 'saygili', 'ekrem']) r.push(k + '=' + (D.gains[k] ? D.gains[k][0].toFixed(2) : '-'));
                 say('müzik=' + D.music + ' ' + r.join(' '));
@@ -322,7 +341,7 @@ export function runTest(name, H) {
             say(`öldü=${e.dead} kills=${G.kills} skor=${G.score}`);
         }
         if (name === 'vurus') {   // vuruş hissi: parlama, geri sekme, ezil-uzan, donma, FOV darbesi hepsi yerine dönüyor mu; &an=sn: o anda resim
-            import('./fx.js?v=34').then(F => {
+            import('./fx.js?v=35').then(F => {
                 const Q = new URLSearchParams(location.search), an = Q.get('an');
                 const e = G.enemies.find(x => x.kind !== 'duran'); e.cd = 99; e.hp = 50;
                 p.pos.set(e.pos.x, e.pos.y, e.pos.z + 1.0); p.facing = Math.PI; cam.target.set(p.pos.x, 1.6, p.pos.z);
@@ -340,7 +359,7 @@ export function runTest(name, H) {
                 const s = e.m.body.scale, g = e.m.recoil;
                 r.push(`sonra beyaz=${still.length} ölçek=${s.x.toFixed(3)},${s.y.toFixed(3)} geri=${g.position.length().toFixed(3)}/${g.rotation.x.toFixed(3)} sarsıntı=${F.shake.trauma.toFixed(2)} fov=${F.punch.v.toFixed(2)}`);
                 // öldüren vuruş: büyük kademe
-                e.hp = 1; e.hurtT = 0; import('./enemies.js?v=34').then(E => {
+                e.hp = 1; e.hurtT = 0; import('./enemies.js?v=35').then(E => {
                     E.damageEnemy(e, 2, 'hammer');
                     r.push(`öldü=${e.dead} fovDarbe=${F.punch.v.toFixed(2)} donma=${G.hitStop.toFixed(2)}`);
                     for (let t = 0; t < 1; t += STEP) { F.updateJuiceReal(STEP); step(STEP); }
@@ -403,7 +422,7 @@ export function runTest(name, H) {
         }
         if (name === 'retry') {   // ölüp "Tekrar dene": duruş düzelmeli
             p.hp = 1; G.enemies.forEach(e => e.dead = true);
-            import('./player.js?v=34').then(() => {});
+            import('./player.js?v=35').then(() => {});
             p.pos.set(0, 0, -10); run(0.2);
             G.player.dead = false; p.invuln = 0; H.G.onPlayerDead = () => {};
             p.hp = 1; p.invuln = 0;
@@ -615,7 +634,7 @@ export function runTest(name, H) {
             render(); say('kasa');
         }
         if (name === 'headtex') {   // fotoğraf kafa kesimlerini ekrana koy
-            import('./outro.js?v=34').then(async o => {
+            import('./outro.js?v=35').then(async o => {
                 const t1 = o.photoHead('../resimler/sonpeygamber.png', [174, 78, 112, 158], [56, 80, 52, 77], { amt: 1.6, con: 1.15, blur: 4, tint: [0.97, 1.04, 0.9] });
                 const t2 = o.photoHead('../resimler/cengiz.png', [50, 22, 88, 112], [44, 53, 37, 51]);
                 await new Promise(r => setTimeout(r, 1500));
