@@ -75,6 +75,17 @@ const D = {
     "Bir bölümde 10/10 topla": ["Collect 10/10 in a level", "Ramasse 10/10 dans un niveau", "Verzamel 10/10 in een level", "Sammle 10/10 in einem Level", "Собери 10/10 на уровне"],
     "ŞİMŞEK": ["LIGHTNING", "ÉCLAIR", "BLIKSEM", "BLITZ", "МОЛНИЯ"],
     "Normal bir bölümü 4 dakikanın altında bitir": ["Finish a normal level in under 4 minutes", "Termine un niveau normal en moins de 4 minutes", "Voltooi een normaal level in minder dan 4 minuten", "Schaffe ein normales Level in unter 4 Minuten", "Пройди обычный уровень меньше чем за 4 минуты"],
+    // canavar koşusu
+    "👹 CANAVAR KOŞUSU": ["👹 BOSS RUSH", "👹 BOSS RUSH", "👹 BAASRACE", "👹 BOSS-RUSH", "👹 БОСС-РАШ"],
+    "CANAVAR {0} / {1}": ["BOSS {0} / {1}", "BOSS {0} / {1}", "BAAS {0} / {1}", "BOSS {0} / {1}", "БОСС {0} / {1}"],
+    "CANAVAR YENİLDİ!": ["BOSS DEFEATED!", "BOSS VAINCU !", "BAAS VERSLAGEN!", "BOSS BESIEGT!", "БОСС ПОВЕРЖЕН!"],
+    "HEPSİ YENİLDİ!": ["ALL DEFEATED!", "TOUS VAINCUS !", "ALLEMAAL VERSLAGEN!", "ALLE BESIEGT!", "ВСЕ ПОВЕРЖЕНЫ!"],
+    "CANAVAR KOŞUSU BİTTİ!": ["BOSS RUSH COMPLETE!", "BOSS RUSH TERMINÉ !", "BAASRACE VOLTOOID!", "BOSS-RUSH GESCHAFFT!", "БОСС-РАШ ПРОЙДЕН!"],
+    "KOŞU BİTTİ": ["RUN OVER", "COURSE TERMINÉE", "RACE VOORBIJ", "LAUF VORBEI", "ЗАБЕГ ОКОНЧЕН"],
+    "Yenilen canavar: {0} / {1}": ["Bosses defeated: {0} / {1}", "Boss vaincus : {0} / {1}", "Bazen verslagen: {0} / {1}", "Bosse besiegt: {0} / {1}", "Побеждено боссов: {0} / {1}"],
+    "Süre: {0} · Kaybedilen can: {1} · {2}": ["Time: {0} · Lives lost: {1} · {2}", "Temps : {0} · Vies perdues : {1} · {2}", "Tijd: {0} · Levens verloren: {1} · {2}", "Zeit: {0} · Verlorene Leben: {1} · {2}", "Время: {0} · Потеряно жизней: {1} · {2}"],
+    "En iyi süre: {0} · En çok canavar: {1}": ["Best time: {0} · Most bosses: {1}", "Meilleur temps : {0} · Plus de boss : {1}", "Beste tijd: {0} · Meeste bazen: {1}", "Bestzeit: {0} · Meiste Bosse: {1}", "Лучшее время: {0} · Больше всего боссов: {1}"],
+    "En çok canavar: {0}": ["Most bosses: {0}", "Plus de boss : {0}", "Meeste bazen: {0}", "Meiste Bosse: {0}", "Больше всего боссов: {0}"],
     // grafik kalitesi
     'GRAFİK:': ['GRAPHICS:', 'GRAPHISMES :', 'GRAPHICS:', 'GRAFIK:', 'ГРАФИКА:'],
     'DÜŞÜK': ['LOW', 'BAS', 'LAAG', 'NIEDRIG', 'НИЗКАЯ'],

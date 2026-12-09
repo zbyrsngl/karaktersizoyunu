@@ -11,15 +11,15 @@
 //  • Düşmanlar her iki cihazda da çalışır (saldırıları en yakın oyuncuya); misafirde konumları ev sahibinden gelenle düzeltilir.
 // Uçuş (6) ve BYLOCK (7) bölümlerinde herkes kendi oyununu oynar; ev sahibi sonraki bölüme geçince misafir de geçer.
 import * as THREE from 'three';
-import { G, toast } from './state.js?v=35';
-import { tr, tf } from './i18n.js?v=35';
-import { createPlayer, updatePuppet, puppetSwing, puppetThrow, hammerPoint } from './player.js?v=35';
-import { recolorHirhiz, P2_COLORS } from './models.js?v=35';
-import { throwGrenade } from './grenade.js?v=35';
-import { showFur } from './gorilla.js?v=35';
-import { damageEnemy } from './enemies.js?v=35';
-import { setBossBar } from './boss_core.js?v=35';
-import { textSprite } from './util.js?v=35';
+import { G, toast } from './state.js?v=36';
+import { tr, tf } from './i18n.js?v=36';
+import { createPlayer, updatePuppet, puppetSwing, puppetThrow, hammerPoint } from './player.js?v=36';
+import { recolorHirhiz, P2_COLORS } from './models.js?v=36';
+import { throwGrenade } from './grenade.js?v=36';
+import { showFur } from './gorilla.js?v=36';
+import { damageEnemy } from './enemies.js?v=36';
+import { setBossBar } from './boss_core.js?v=36';
+import { textSprite } from './util.js?v=36';
 
 // Taşıyıcı: herkese açık ücretsiz MQTT aracı sunucusu (WebSocket, wss). İki cihaz doğrudan bağlanmaz; mesajlar sunucudan geçer.
 // Böylece mobil operatör ağlarında da çalışır (önceki PeerJS/WebRTC doğrudan bağlantısı telefonlarda kurulamadı).

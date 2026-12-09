@@ -7,17 +7,17 @@
 // Hasar: balyoz 2, üstüne zıplama 2, kelepçe 1.
 // 8. bölüm FETÖ: SON (opts.son): "YA ALLAH!" diye gelir, daha hızlı kovalar, oyuncu rafa çıkınca zıplayıp peşinden gelir (moveBody fiziği).
 import * as THREE from 'three';
-import { G, diff, addScore, toast } from './state.js?v=35';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=35';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=35';
-import { playSfx } from './audio.js?v=35';
-import { makeRing } from './hazards.js?v=35';
-import { limb, walkPose } from './models.js?v=35';
-import { groundAt, moveBody } from './physics.js?v=35';
-import { box, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=35';
-import { ARENA } from './world.js?v=35';
-import { hitsPlayer, killProj } from './enemies.js?v=35';
-import { showBossBar, setBossBar } from './boss_core.js?v=35';
+import { G, diff, addScore, toast } from './state.js?v=36';
+import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=36';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=36';
+import { playSfx } from './audio.js?v=36';
+import { makeRing } from './hazards.js?v=36';
+import { limb, walkPose } from './models.js?v=36';
+import { groundAt, moveBody } from './physics.js?v=36';
+import { box, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=36';
+import { ARENA } from './world.js?v=36';
+import { hitsPlayer, killProj } from './enemies.js?v=36';
+import { showBossBar, setBossBar } from './boss_core.js?v=36';
 
 const TOP = 1.9, SKIN = '#e8c4a0';
 

@@ -217,3 +217,8 @@ body.mode-puzzle #hud { display: none; }
   background: linear-gradient(135deg, #facc15, #ca8a04); color: #111827; border: 3px solid #fef08a; box-shadow: 0 6px 24px rgba(0,0,0,.45); transition: transform .3s ease; }
 #ach-pop.on { transform: translate(-50%, 0); }
 #ach-pop b { font: 900 16px "Arial Black", Arial, sans-serif; } #ach-pop span { font: bold 12px Arial, sans-serif; }
+/* Canavar koşusu: üstte süre; düşman ve toplanan sayaçları gizli */
+#rush-time { display: none; font-weight: 900; color: #fca5a5; }
+body.rush #rush-time { display: block; }
+body.rush #hud .hud-r .hud-row:not(#rush-time) { display: none; }
+#rush-btn { border-color: #f87171; color: #fecaca; }
