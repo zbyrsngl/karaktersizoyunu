@@ -6,13 +6,13 @@
 // İki kişilik: şifreyi ev sahibi üretir (pz_code), sırayla tahmin edilir (ev sahibi, misafir, ...). Misafirin tahmini ev sahibine
 // gider, ev sahibi tahtaya yazıp geri yollar (pz_guess); çözülünce bölümü ev sahibi bitirir. Kaybolan mesajı S durumu (netState) düzeltir.
 import * as THREE from 'three';
-import { G, addScore, toast } from './state.js?v=37';
-import { playSfx } from './audio.js?v=37';
-import { tr, tf } from './i18n.js?v=37';
-import { input } from './input.js?v=37';
-import { box, mat, canvasTex, fitText, rand } from './util.js?v=37';
-import { Batch, crowd, poseCycle, looks, HOLD, table, chair, mat4 } from './decor.js?v=37';
-import { netEvent } from './net.js?v=37';
+import { G, addScore, toast } from './state.js?v=38';
+import { playSfx } from './audio.js?v=38';
+import { tr, tf } from './i18n.js?v=38';
+import { input } from './input.js?v=38';
+import { box, mat, canvasTex, fitText, rand } from './util.js?v=38';
+import { Batch, crowd, poseCycle, looks, HOLD, table, chair, mat4 } from './decor.js?v=38';
+import { netEvent } from './net.js?v=38';
 
 const PZ_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✔'];   // tuş takımı (3 sütun)
 const LEN = 4, TRIES = 8, GOOD = 5;   // GOOD: 3. yıldız için en çok bu kadar tahmin

@@ -20,6 +20,7 @@ let canvasEl = null, onAnyInput = null;
 export function initInput(canvas, anyInput) {
     canvasEl = canvas; onAnyInput = anyInput;
     addEventListener('keydown', e => {
+        if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;   // yazı kutusuna (isim, oda kodu) yazarken oyun tuşu sayılmaz
         if (e.repeat) { if (!['Space'].includes(e.code)) return; }
         keys.add(e.code); clearPad();
         if (isKey(e.code, 'jump') && !e.repeat) { input.jumpPressed = true; input.jumpHeld = true; }

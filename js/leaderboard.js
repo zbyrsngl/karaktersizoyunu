@@ -1,5 +1,5 @@
 // Dünya sıralaması: oyuncular isimleriyle en yüksek hazinelerini paylaşır.
-// Sunucu: Firebase Realtime Database (REST, anahtar gerekmez). LB_URL boşsa sıralama kapalıdır ("henüz açılmadı" yazar).
+// Sunucu: Firebase Realtime Database (REST, anahtar gerekmez). LB_URL (js/lb_url.js) boşsa sıralama kapalıdır ("henüz açılmadı" yazar).
 // Her tarayıcı kendine rastgele bir kimlik alır (hirhizPid); sunucuda kimlik başına tek satır tutulur, yalnızca rekor kırılınca güncellenir.
 // İsim (hirhizName) ilk bölüm sonunda karnenin altında sorulur; SIRALAMA panelinden değiştirilebilir.
 // Firebase kuralları (Realtime Database → Kurallar):
@@ -7,7 +7,7 @@
 //   ".validate": "newData.hasChildren(['n','s']) && newData.child('n').isString() && newData.child('n').val().length >= 1 && newData.child('n').val().length <= 16 && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() < 100000000 && (!data.exists() || newData.child('s').val() >= data.child('s').val())" } } } }
 // (index.html bu dosyaları sırayla yükler; tanımlar paylaşılır, yükleme anında çalışan kod main.js'tedir)
 
-const LB_URL = '';   // ör. 'https://hirhiz-12345-default-rtdb.europe-west1.firebasedatabase.app'
+// LB_URL: js/lb_url.js (3D ile ortak adres; index.html bu dosyadan önce yükler)
 const LB_TOP = 50;
 
 const LB_TEXT = {
@@ -40,7 +40,7 @@ if (!lbPid) { lbPid = 'p' + Date.now().toString(36) + Math.random().toString(36)
 let lbName = lbGet('hirhizName') || '';
 let lbBest = +(lbGet('hirhizLbBest') || 0);         // sunucuya gönderilen en yüksek skor
 let lbBestLevel = +(lbGet('hirhizLbLevel') || 0);
-const lbOn = () => !!LB_URL;
+const lbOn = () => typeof LB_URL === 'string' && !!LB_URL;
 
 // İsim: baştaki/sondaki boşluklar atılır, kontrol karakterleri ve < > silinir, en çok 16 harf
 function cleanName(s) {

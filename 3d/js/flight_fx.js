@@ -3,10 +3,10 @@
 //   - uçağın seyir ışıkları (sol kırmızı, sağ yeşil, beyaz flaş), sert dönüşte kanat ucu buhar izleri, hafif türbülans
 //   - hız çizgileri, yakında akan bulut kümeleri, uzakta yanıp sönen yolcu uçakları, yerden gökyüzünü tarayan projektörler
 import * as THREE from 'three';
-import { G } from './state.js?v=37';
-import { floatText, addTrauma } from './fx.js?v=37';
-import { jetPass, sonicBoom } from './audio.js?v=37';
-import { box, mat, canvasTex, rand } from './util.js?v=37';
+import { G } from './state.js?v=38';
+import { floatText, addTrauma } from './fx.js?v=38';
+import { jetPass, sonicBoom } from './audio.js?v=38';
+import { box, mat, canvasTex, rand } from './util.js?v=38';
 
 const SPEED = 30;
 

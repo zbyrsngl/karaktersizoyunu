@@ -227,3 +227,23 @@ body.rush #hud .hud-r .hud-row:not(#rush-time) { display: none; }
 .pz-turn.me { background: #065f46; color: #a7f3d0; animation: pzPop 0.4s; }
 .pz-keys.off { opacity: 0.35; pointer-events: none; }
 @media (pointer: coarse) and (max-height: 540px), (max-height: 460px) { .pz-turn { font-size: 12px; padding: 2px 8px; } }
+/* Dünya sıralaması (leaderboard.js): menüde panel, karnede isim kutusu */
+#ranks { z-index: 25; }
+#ranks-card { max-height: calc(100vh - 32px); overflow-y: auto; }
+#ranks-card h2 { margin: 0 0 8px; color: #fde047; }
+#rank-btn { border-color: #38bdf8; color: #bae6fd; }
+.lb-table { width: 100%; border-collapse: collapse; font: 14px Arial, sans-serif; margin: 6px 0; }
+.lb-table th { color: #fde047; font-size: 11px; text-transform: uppercase; padding: 4px 6px; border-bottom: 1px solid #334155; }
+.lb-table td { padding: 5px 6px; border-bottom: 1px solid #1e293b; }
+.lb-table td:nth-child(2) { text-align: left; word-break: break-word; }
+.lb-table td:nth-child(3) { color: #fde68a; font-weight: bold; text-align: right; }
+.lb-table tr.me td { background: rgba(253,224,71,0.18); }
+.lb-table small { color: #94a3b8; }
+.lb-msg { color: #cbd5e1; font-size: 14px; }
+.lb-ask { margin: 6px 0; font-size: 14px; }
+.lb-ask b { color: #fde68a; }
+.lb-change { margin-left: 8px; padding: 2px 10px !important; font-size: 12px !important; }
+.lb-box { margin: 6px 0; font-size: 14px; color: #e2e8f0; }
+.lb-box[hidden] { display: none; }
+.lb-form { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 4px 0 6px; }
+.lb-input { font: bold 16px Arial, sans-serif; padding: 6px 10px; border-radius: 999px; border: 2px solid #facc15; background: #0f172a; color: #fff; width: 170px; }
