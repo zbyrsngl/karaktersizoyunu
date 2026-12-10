@@ -9,17 +9,18 @@
 //  • Saldırılar (balyoz, atış, el bombası), kırılan tuğlalar ve alınan eşyalar olay olarak karşıya gider;
 //    karşı taraf aynısını arkadaşın karakteriyle (kukla) oynatır. Misafirde bu saldırılar yalnızca görüntüdür (enemies.js isGuest).
 //  • Düşmanlar her iki cihazda da çalışır (saldırıları en yakın oyuncuya); misafirde konumları ev sahibinden gelenle düzeltilir.
-// Uçuş (6) ve BYLOCK (7) bölümlerinde herkes kendi oyununu oynar; ev sahibi sonraki bölüme geçince misafir de geçer.
+// Uçuş (6) ve BYLOCK (7) bölümleri de iki kişilik (mode.coop): kukla yerine bölüm kendi eşitlemesini yapar
+//  (mode.netPos/netPartner: oyuncunun konumu, mode.netState/netApply: ev sahibinin durumu, mode.onNet: bölüme özel olaylar).
 import * as THREE from 'three';
-import { G, toast } from './state.js?v=36';
-import { tr, tf } from './i18n.js?v=36';
-import { createPlayer, updatePuppet, puppetSwing, puppetThrow, hammerPoint } from './player.js?v=36';
-import { recolorHirhiz, P2_COLORS } from './models.js?v=36';
-import { throwGrenade } from './grenade.js?v=36';
-import { showFur } from './gorilla.js?v=36';
-import { damageEnemy } from './enemies.js?v=36';
-import { setBossBar } from './boss_core.js?v=36';
-import { textSprite } from './util.js?v=36';
+import { G, toast } from './state.js?v=37';
+import { tr, tf } from './i18n.js?v=37';
+import { createPlayer, updatePuppet, puppetSwing, puppetThrow, hammerPoint } from './player.js?v=37';
+import { recolorHirhiz, P2_COLORS } from './models.js?v=37';
+import { throwGrenade } from './grenade.js?v=37';
+import { showFur } from './gorilla.js?v=37';
+import { damageEnemy } from './enemies.js?v=37';
+import { setBossBar } from './boss_core.js?v=37';
+import { textSprite } from './util.js?v=37';
 
 // Taşıyıcı: herkese açık ücretsiz MQTT aracı sunucusu (WebSocket, wss). İki cihaz doğrudan bağlanmaz; mesajlar sunucudan geçer.
 // Böylece mobil operatör ağlarında da çalışır (önceki PeerJS/WebRTC doğrudan bağlantısı telefonlarda kurulamadı).
@@ -36,7 +37,9 @@ let client = null, link = null, puppet = null, remote = null, sendT = 0, stateT 
 
 export function initNet(api) { API = api; buildLobby(); }
 export const netOn = () => !!(G.net && G.net.open);
-const coop = () => netOn() && G.level && !G.level.mode;   // uçuş/bulmaca bölümlerinde ortak sahne yok
+const coop = () => netOn() && G.level && !G.level.mode;   // yürünen bölümler: ortak sahne, arkadaş kukla olarak görünür
+const modeCoop = () => !!(netOn() && G.level && G.level.mode && G.level.mode.coop === true);   // uçuş/bulmaca: bölüm kendi eşitler
+export const coopNow = () => !!(coop() || modeCoop());
 
 // --- KÜTÜPHANE, SUNUCU ---
 function loadLib() {
@@ -195,6 +198,10 @@ export function updateNet(dt) {
         const fl = (p.shield ? 1 : 0) | (p.grounded ? 2 : 0) | (p.dead ? 4 : 0) | (p.invuln > 0 ? 8 : 0) | (p.power.hammer > 0 ? 16 : 0) | (p.power.shieldUp > 0 ? 32 : 0) | (p.gorilla ? 64 : 0);
         send({ t: 'P', p: [r2(p.pos.x), r2(p.pos.y), r2(p.pos.z)], v: [r2(p.vel.x), r2(p.vel.y), r2(p.vel.z)], f: r2(p.facing), fl, hp: p.hp, lv: G.level.id,
                ...(G.net.guest && (++stateN % 15) === 0 ? lists() : {}) });
+    } else if (sendT <= 0 && modeCoop()) {   // uçuş/bulmaca: 10/sn; konumu bölüm verir
+        sendT = 0.1;
+        const M = G.level.mode;
+        send({ t: 'P', lv: G.level.id, fl: p.dead ? 4 : 0, hp: p.hp, m: M.netPos ? M.netPos() : null });
     }
     // ev sahibi: oyunun durumu (15/sn)
     if (!G.net.guest) {
@@ -204,6 +211,7 @@ export function updateNet(dt) {
             const B = G.boss, full = (++stateN % 10) === 0;   // tuğla/eşya listesi saniyede bir
             send({ t: 'S', lv: G.level.id, sc: G.score, k: G.kills, c: G.collect, st: G.state, r: G.run || 0, d: G.difficulty,
                 bo: G.bossDone ? 1 : 0, o: G.outro ? 1 : 0, ...(full ? lists() : {}),
+                ms: modeCoop() && G.level.mode.netState ? G.level.mode.netState() : undefined,
                 e: coop() ? G.enemies.map(e => e.dead ? (e.how === 'ammo' ? 1 : 0) : [r2(e.pos.x), r2(e.pos.y), r2(e.pos.z)]) : null,
                 b: coop() && B ? [r2(B.pos.x), r2(B.pos.y), r2(B.pos.z), r2(B.root.rotation.y), r2(B.hp), B.dead ? 1 : 0] : null });
         }
@@ -250,8 +258,10 @@ function onData(m) {
     if (!m || !m.t) return;
     if (m.t === 'P') {
         if (!remote) remote = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), facing: 0, fl: 0, hp: 3 };
-        remote.pos.set(m.p[0], m.p[1], m.p[2]); remote.vel.set(m.v[0], m.v[1], m.v[2]); remote.facing = m.f; remote.fl = m.fl; remote.hp = m.hp; remote.lv = m.lv;
-        if (puppet && remote.lv === G.level.id && !puppet.seen) { puppet.seen = true; puppet.pos.copy(remote.pos); }
+        if (m.p) { remote.pos.set(m.p[0], m.p[1], m.p[2]); remote.vel.set(m.v[0], m.v[1], m.v[2]); remote.facing = m.f; }
+        remote.fl = m.fl; remote.hp = m.hp; remote.lv = m.lv;
+        if (m.m && modeCoop() && m.lv === G.level.id && G.level.mode.netPartner) G.level.mode.netPartner(m.m);
+        if (puppet && m.p && remote.lv === G.level.id && !puppet.seen) { puppet.seen = true; puppet.pos.copy(remote.pos); }
         if (!G.net.guest && m.br) applyLists(m);
         updatePartnerHud();
         return;
@@ -260,6 +270,7 @@ function onData(m) {
         lastS = m;
         syncGuest(m);
         if (m.lv !== G.level.id) return;
+        if (m.ms && modeCoop() && (!m.r || m.r === G.netRun) && G.level.mode.netApply) G.level.mode.netApply(m.ms);
         if (m.br) applyLists(m);
         if (G.score !== m.sc || G.kills !== m.k || G.collect !== m.c) {
             const killsChanged = G.kills !== m.k;
@@ -278,12 +289,12 @@ function syncGuest(m) {
         if (st === 'menu' && m.lv !== G.level.id && !m.r) return;
         G.netRun = m.r; if (m.d) G.difficulty = m.d; API.startGame(m.lv); return;
     }
-    if (m.lv !== G.level.id || !coop() || (m.r && m.r !== G.netRun)) return;
+    if (m.lv !== G.level.id || !coopNow() || (m.r && m.r !== G.netRun)) return;
     if (m.st === 'play' && st === 'dead') { API.retry(); return; }
     if (st !== 'play' && st !== 'pause') return;
     if (m.st === 'dead') { API.allDead(); return; }
     if (m.st === 'won') { API.showWon(); return; }
-    if (m.bo && !G.bossDone && !G.boss) API.spawnBoss();
+    if (m.bo && !G.bossDone && !G.boss && !G.level.mode) API.spawnBoss();   // uçuşun tankeri netApply ile gelir
     if (m.o && !G.outro && G.boss) API.bossDefeated();
 }
 function onEvent(m) {
@@ -315,10 +326,10 @@ function onEvent(m) {
             if (G.net.guest && here && !G.boss) API.spawnBoss();
             break;
         case 'outro':    // misafir: bölüm sonu sahnesi
-            if (G.net.guest && here && coop()) API.bossDefeated(true);
+            if (G.net.guest && here && coopNow()) API.bossDefeated(true);
             break;
         case 'won':
-            if (G.net.guest && here && coop()) API.showWon(true);   // uçuş/bulmaca: herkes kendi bitirir
+            if (G.net.guest && here && coopNow()) API.showWon(true);
             break;
         case 'alldead':
             if (G.net.guest && here) API.allDead(true);
@@ -326,6 +337,8 @@ function onEvent(m) {
         case 'retry':
             if (G.net.guest && here) API.retry(true);
             break;
+        default:   // uçuş/bulmacaya özel olaylar (pz_code, pz_guess, fl_bribe...)
+            if (here && modeCoop() && G.level.mode.onNet) G.level.mode.onNet(m.k, m);
     }
 }
 const v3 = a => new THREE.Vector3(a[0], a[1], a[2]);
@@ -336,7 +349,7 @@ export const partnerPos = () => (puppet ? puppet.pos : null);
 export const partnerHere = () => !!(remote && G.level && remote.lv === G.level.id);
 function updatePartnerHud() {
     const el = $('partner'); if (!el) return;
-    const show = coop() && remote;
+    const show = coopNow() && remote && !(G.level.mode && G.level.mode.kind === 'puzzle');
     el.hidden = !show; if (!show) return;
     const n = Math.max(0, remote.hp), s = (G.net.guest ? '1P ' : '2P ') + (remote.fl & 4 ? '💀' : '❤️'.repeat(Math.min(n, 5)));
     if (el.textContent !== s) el.textContent = s;

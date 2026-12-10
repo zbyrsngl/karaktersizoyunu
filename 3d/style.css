@@ -222,3 +222,8 @@ body.mode-puzzle #hud { display: none; }
 body.rush #rush-time { display: block; }
 body.rush #hud .hud-r .hud-row:not(#rush-time) { display: none; }
 #rush-btn { border-color: #f87171; color: #fecaca; }
+/* BYLOCK iki kişilik: sıra göstergesi, sırası olmayanın tuşları kapalı */
+.pz-turn { font-size: 15px; font-weight: bold; letter-spacing: 1px; padding: 4px 12px; border-radius: 8px; background: #7f1d1d; color: #fecaca; }
+.pz-turn.me { background: #065f46; color: #a7f3d0; animation: pzPop 0.4s; }
+.pz-keys.off { opacity: 0.35; pointer-events: none; }
+@media (pointer: coarse) and (max-height: 540px), (max-height: 460px) { .pz-turn { font-size: 12px; padding: 2px 8px; } }

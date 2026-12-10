@@ -3,13 +3,16 @@
 // duvarda yapılanma şeması (fotoğraflar, kırmızı ipler), İstanbul haritası, dosya dolapları, delil poşetleri, çalışan TEM polisleri,
 // titreyen floresanlar; pencerede gece İstanbul (Fatih ve Süleymaniye camileri).
 // 4 farklı rakamlı şifre: yeşil = doğru yer, sarı = var ama yeri yanlış, gri = yok. 8 hak; hak bitince şifre değişir.
+// İki kişilik: şifreyi ev sahibi üretir (pz_code), sırayla tahmin edilir (ev sahibi, misafir, ...). Misafirin tahmini ev sahibine
+// gider, ev sahibi tahtaya yazıp geri yollar (pz_guess); çözülünce bölümü ev sahibi bitirir. Kaybolan mesajı S durumu (netState) düzeltir.
 import * as THREE from 'three';
-import { G, addScore, toast } from './state.js?v=36';
-import { playSfx } from './audio.js?v=36';
-import { tr, tf } from './i18n.js?v=36';
-import { input } from './input.js?v=36';
-import { box, mat, canvasTex, fitText, rand } from './util.js?v=36';
-import { Batch, crowd, poseCycle, looks, HOLD, table, chair, mat4 } from './decor.js?v=36';
+import { G, addScore, toast } from './state.js?v=37';
+import { playSfx } from './audio.js?v=37';
+import { tr, tf } from './i18n.js?v=37';
+import { input } from './input.js?v=37';
+import { box, mat, canvasTex, fitText, rand } from './util.js?v=37';
+import { Batch, crowd, poseCycle, looks, HOLD, table, chair, mat4 } from './decor.js?v=37';
+import { netEvent } from './net.js?v=37';
 
 const PZ_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✔'];   // tuş takımı (3 sütun)
 const LEN = 4, TRIES = 8, GOOD = 5;   // GOOD: 3. yıldız için en çok bu kadar tahmin
@@ -23,8 +26,13 @@ function newCode() {
 const scoreGuess = (code, guess) => [...guess].map((c, i) => code[i] === c ? 'g' : code.includes(c) ? 'y' : 'x');
 
 export function makePuzzleMode() {
-    const mode = { kind: 'puzzle' };
+    const mode = { kind: 'puzzle', coop: true };
     let pz = null, el = null, R = null;
+    // iki kişilik oyun: açık mı, ben misafir miyim, sıra bende mi (tahmin sayısı çiftse ev sahibinin)
+    const NET = () => !!(G.net && G.net.open && G.level && G.level.mode === mode);
+    const GUEST = () => NET() && G.net.guest;
+    const waiting = () => pz.wait && performance.now() - pz.wait < 3000;   // misafir tahmini yolladı, ev sahibinden dönüş bekliyor
+    const myTurn = () => !NET() || ((pz.guesses % 2 === 0) !== G.net.guest && !waiting());
 
     // --- 3D ODA ---
     mode.build = (scene, L) => {
@@ -99,6 +107,7 @@ export function makePuzzleMode() {
         R.flicker && R.flicker(R.t);
         W_MOVE(R, dt);
         mode.padStep(dt);
+        if (G.state === 'won' && pz && pz.solved && el.style.display !== 'none') el.style.display = 'none';   // misafir: ev sahibi bitirdi
         R.code = (R.code || 0) + dt;
         if (R.code > 0.5) { R.code = 0; const c = R.scr.image.getContext('2d'); c.drawImage(c.canvas, 0, -12); c.fillStyle = '#022c22'; c.fillRect(0, 148, 256, 12); c.fillStyle = '#34d399'; c.font = '12px monospace'; c.fillText(Array.from({ length: 30 }, () => '0123456789ABCDEF'[Math.random() * 16 | 0]).join(''), 6, 158); R.scr.needsUpdate = true; }
     };
@@ -118,8 +127,9 @@ export function makePuzzleMode() {
     mode.reset = () => {
         ensureEl();
         G.player.m.root.visible = false;
-        pz = { code: newCode(), rows: [], cur: '', round: 1, guesses: 0, lastRound: 0, locked: false, solved: false, msg: '' };
+        pz = { code: GUEST() ? null : newCode(), rows: [], cur: '', round: 1, guesses: 0, lastRound: 0, locked: false, solved: false, msg: '', wait: 0 };
         el.style.display = 'flex';
+        if (NET() && !GUEST()) netEvent('pz_code', { c: pz.code, round: 1 });
         render();
     };
     mode.retry = () => mode.reset();
@@ -158,7 +168,8 @@ export function makePuzzleMode() {
               <div class="pz-side">
                 <p class="pz-sub">${tr("Şifre 4 farklı rakam. Kır, liste çıksın!")}</p>
                 <div class="pz-legend"><span><i class="g"></i>${tr("doğru yer")}</span><span><i class="y"></i>${tr("var, yeri yanlış")}</span><span><i class="x"></i>${tr("yok")}</span></div>
-                <div class="pz-keys">${keys}</div>
+                <div class="pz-keys${myTurn() ? '' : ' off'}">${keys}</div>
+                ${NET() && !pz.locked ? `<div class="pz-turn${myTurn() ? ' me' : ''}">${tr(myTurn() ? 'SIRA SENDE' : 'ARKADAŞININ SIRASI')}</div>` : ''}
                 <div class="pz-left">${tr("Kalan hak: ")}<b>${TRIES - pz.rows.length}</b></div>
                 <div class="pz-msg${pz.solved ? ' win' : pz.msg ? ' fail' : ''}">${tr(pz.msg)}</div>
               </div>
@@ -193,7 +204,7 @@ export function makePuzzleMode() {
         if (input.pad) padNav(dt);
     };
     function press(k) {
-        if (!pz || pz.locked || G.state !== 'play') return;
+        if (!pz || pz.locked || G.state !== 'play' || !myTurn()) return;
         if (/^\d$/.test(k)) {
             if (pz.cur.length >= LEN || pz.cur.includes(k)) return;   // rakamlar farklı
             pz.cur += k; pz.msg = '';
@@ -201,15 +212,22 @@ export function makePuzzleMode() {
         } else if (k === '⌫') pz.cur = pz.cur.slice(0, -1);
         else if (k === '✔') {
             if (pz.cur.length < LEN) { pz.msg = '4 rakam gir'; pz.shake = true; render(); return; }
-            submit(); return;
+            if (GUEST()) {   // misafir: tahmini ev sahibine yolla; tahtaya ev sahibi geri yollayınca yazılır
+                netEvent('pz_guess', { g: pz.cur, n: pz.guesses, round: pz.round });
+                pz.wait = performance.now(); render();
+                setTimeout(() => pz && render(), 3100);   // dönüş gelmezse tuşlar yeniden açılsın
+                return;
+            }
+            const g = pz.cur; pz.cur = ''; submit(g); return;
         }
         render();
     }
     mode.press = press;   // test için
     mode.code = () => pz && pz.code;
-    function submit() {
-        const guess = pz.cur, marks = scoreGuess(pz.code, guess);
-        pz.rows.push({ guess, marks }); pz.cur = ''; pz.guesses++; pz.msg = '';
+    function submit(guess) {
+        const marks = scoreGuess(pz.code, guess);
+        if (NET() && !GUEST()) netEvent('pz_guess', { g: guess, n: pz.guesses, round: pz.round });   // misafirin tahtasına da yazılsın
+        pz.rows.push({ guess, marks }); pz.guesses++; pz.msg = '';
         marks.forEach((m, i) => setTimeout(() => playSfx('hit', { rate: m === 'g' ? 1.8 : m === 'y' ? 1.4 : 0.9, vol: 0.3 }), i * 120));
         if (guess === pz.code) {
             pz.solved = true; pz.locked = true; pz.lastRound = pz.rows.length;
@@ -217,25 +235,61 @@ export function makePuzzleMode() {
             render(); playSfx('coin', { vol: 0.8 });
             toast('ŞİFRE ÇÖZÜLDÜ!', 2200, '#4ade80');
             const P = pz;
-            setTimeout(() => { if (pz === P && G.state === 'play') { addScore(50000); el.style.display = 'none'; G.showWon(); } }, 2400);
+            setTimeout(() => { if (pz === P && G.state === 'play' && !GUEST()) { addScore(50000); el.style.display = 'none'; G.showWon(); } }, 2400);   // misafirde bölümü ev sahibi bitirir
             return;
         }
         if (pz.rows.length >= TRIES) {   // hak bitti: şifre gösterilir, değişir, yeni tur
             pz.locked = true;
-            pz.msg = tf('İNDİRDİN Mİ?! Şifre {0} idi, değiştirildi!', pz.code);
+            pz.msg = tf('İNDİRDİN Mİ?! Şifre {0} idi, değiştirildi!', pz.code || '????');
             G.livesLost++;
             playSfx('ouch');
             render();
             const P = pz;
             setTimeout(() => {
-                if (pz !== P) return;
+                if (pz !== P || GUEST()) return;   // misafir yeni şifreyi ev sahibinden bekler (pz_code)
                 pz.code = newCode(); pz.rows = []; pz.round++; pz.locked = false; pz.msg = '';
+                if (NET()) netEvent('pz_code', { c: pz.code, round: pz.round });
                 render();
             }, 2800);
             return;
         }
         render();
     }
+    // --- İKİ KİŞİLİK ---
+    function newRound(code, round) { pz.code = code; pz.rows = []; pz.round = round; pz.locked = false; pz.msg = ''; render(); }
+    mode.onNet = (k, m) => {
+        if (!pz || (G.state !== 'play' && G.state !== 'pause')) return;
+        if (k === 'pz_code' && GUEST()) {
+            if (m.round > pz.round) newRound(m.c, m.round);
+            else if (m.round === pz.round) pz.code = m.c;
+        } else if (k === 'pz_guess') {
+            if (m.n !== pz.guesses || m.round !== pz.round || pz.locked || !/^\d{4}$/.test(m.g)) return;   // eski / sırasız tahmin
+            if (GUEST()) {   // ev sahibi tahtaya yazdı: burada da yaz
+                if (!pz.code) return;   // şifre henüz gelmedi: S durumu düzeltir
+                if (pz.wait) { pz.wait = 0; pz.cur = ''; }
+                submit(m.g);
+            } else if (pz.guesses % 2 === 1) submit(m.g);   // ev sahibi: misafirin sırasıysa kabul et
+        }
+    };
+    // Ev sahibi her durum mesajında tahtayı da yollar; misafirde tutmuyorsa (mesaj kaybolduysa) tahta buna göre kurulur
+    mode.netState = () => pz && { c: pz.code, r: pz.round, g: pz.rows.map(r => r.guess), n: pz.guesses, s: pz.solved ? 1 : 0 };
+    mode.netApply = (s) => {
+        if (!pz || !GUEST() || pz.solved || (G.state !== 'play' && G.state !== 'pause')) return;
+        if (!pz.code && s.r === pz.round) pz.code = s.c;
+        if (s.r === pz.round && s.n === pz.guesses) return;
+        if (s.r === pz.round && s.g.length > pz.rows.length && s.n - pz.guesses === s.g.length - pz.rows.length && pz.code === s.c) {   // tahmin(ler) kaybolmuş: sırayla ekle
+            if (pz.wait) { pz.wait = 0; pz.cur = ''; }
+            while (pz.rows.length < s.g.length && !pz.locked) submit(s.g[pz.rows.length]);
+            return;
+        }
+        pz.code = s.c; pz.round = s.r; pz.guesses = s.n; pz.wait = 0; pz.cur = ''; pz.msg = '';
+        pz.rows = s.g.map(g => ({ guess: g, marks: scoreGuess(s.c, g) }));
+        pz.solved = !!s.s; pz.locked = pz.solved || pz.rows.length >= TRIES;
+        if (pz.solved) { pz.lastRound = pz.rows.length; pz.msg = 'ŞİFRE ÇÖZÜLDÜ! Liste hazır: herkes ihraç!'; }
+        render();
+    };
+    mode.state = () => pz && { code: pz.code, rows: pz.rows.map(r => r.guess).join(','), guesses: pz.guesses, round: pz.round, solved: pz.solved, turn: myTurn() };   // test için
+
     // Karne: ⭐ çöz, ⭐ ilk turda çöz, ⭐ en çok 5 tahminde çöz
     mode.stars = () => 1 + (pz && pz.round === 1 ? 1 : 0) + (pz && pz.lastRound <= GOOD ? 1 : 0);
     mode.detail = () => tf('Tahmin: {0} · Tur: {1} · ⭐ çöz · ⭐ ilk turda · ⭐ en çok {2} tahmin', pz ? pz.guesses : 0, pz ? pz.round : 1, GOOD);

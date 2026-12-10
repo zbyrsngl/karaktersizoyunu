@@ -16,7 +16,7 @@ export function runTest(name, H) {
     try {
         if (name === 'hikaye') {   // bölümün giriş hikâyesi (2D oynatıcı); &sahne=N: N kez ilerlet
             const Q = new URLSearchParams(location.search), n = +(Q.get('sahne') || 0);
-            import('./story3d.js?v=36').then(S => {
+            import('./story3d.js?v=37').then(S => {
                 S.playLevelStory(G.level.id, () => say('hikaye bitti'));
                 for (let i = 0; i < n * 2; i++) window.storyNext();
                 setTimeout(() => say('hikaye açık=' + S.storyOpen() + ' kafa=' + !!window.headCanvas), 1500);
@@ -156,19 +156,93 @@ export function runTest(name, H) {
         if (name === 'lobi') {   // menüde iki kişilik oyun paneli (telefon görünümü kontrolü)
             G.state = 'menu'; document.getElementById('menu').hidden = false; document.body.classList.add('in-menu');
             document.getElementById('net').hidden = false; document.getElementById('net-btn').scrollIntoView();
-            import('./net.js?v=36').then(N => N.hostRoom('LOBI')); setTimeout(() => say('lobi ' + document.getElementById('net-status').textContent), 6000);
+            import('./net.js?v=37').then(N => N.hostRoom('LOBI')); setTimeout(() => say('lobi ' + document.getElementById('net-status').textContent), 6000);
         }
         if (name === 'net') {   // iki kişilik oyun: &rol=host|guest &kod=XXXX — iki iframe'li bir sayfada (biri host, biri guest, aynı kod) gerçek zamanlı aç (sanal zaman WebRTC'yi beklemez). Sonuç başlıkta.
             const Q = new URLSearchParams(location.search), rol = Q.get('rol'), kod = Q.get('kod') || 'TEST', LV = +(Q.get('lv') || 2);
-            if (Q.get('drop')) window.__dropEv = ['level', 'boss', 'outro', 'won', 'brick', 'item'];
+            if (Q.get('drop')) window.__dropEv = LV === 7 ? (rol === 'guest' ? ['pz_code', 'pz_guess', 'won'] : []) : ['level', 'boss', 'outro', 'won', 'brick', 'item'];   // 7: misafire giden bulmaca olayları kaybolur, S durumu düzeltmeli
             const watch = new Set(); setInterval(() => { if (G.boss) watch.add('boss' + (G.boss.root.parent === G.scene ? '' : '?')); if (G.outro) watch.add('o:' + G.outro.st + (G.outro.m ? (G.outro.m.root.parent === G.scene ? '+' : '?') : '')); if (G.outro && G.outro.m) od = Math.min(od, G.outro.m.root.position.distanceTo(p.pos)); }, 100);
             let od = 99;
             window.addEventListener('error', ev => watch.add('ERR ' + ev.message));
             G.freeze = false;   // gerçek döngü çalışsın (ağ mesajları gerçek zamanlı)
             const wait = (f, ms = 15000) => new Promise((ok, no) => { const t0 = performance.now(); const iv = setInterval(() => { if (f()) { clearInterval(iv); ok(); } else if (performance.now() - t0 > ms) { clearInterval(iv); no(new Error('zaman aşımı')); } }, 100); });
             const sleep = ms => new Promise(r => setTimeout(r, ms));
-            import('./net.js?v=36').then(async NET => {
+            // 7. bölüm: sırayla tahmin. Ev sahibi yanlış tahmin, misafir yanlış tahmin (ev sahibi sırası değilken basamaz), ev sahibi doğru şifre.
+            const puzzleNet = async (NET) => {
+                const M = () => G.level.mode, st = () => M().state(), wrong = c => c.slice(1) + c[0];   // farklı rakamlar: kaydırılmışı hiçbir zaman şifre değildir
+                const type = g => { [...g, '✔'].forEach(k => M().press(k)); };
+                if (rol === 'host') {
+                    await NET.hostRoom(kod); await wait(() => G.net && G.net.open, 20000); say('host: misafir bağlandı');
+                    H.startGame(LV); await wait(() => G.state === 'play' && G.level.id === LV); await sleep(2500);
+                    const code = st().code, sıra1 = st().turn;
+                    type(wrong(code));
+                    const sıra2 = st().turn;
+                    await wait(() => st().guesses >= 2, 20000).catch(() => {});
+                    type(code);   // 3. tahmin ev sahibinin: doğru şifre
+                    await wait(() => G.state === 'won', 15000).catch(() => {});
+                    say(`host: şifre=${code} sıra başta=${sıra1} tahminden sonra=${sıra2} tahta=${st().rows} tahmin=${st().guesses} çözüldü=${st().solved} durum=${G.state}`);
+                } else {
+                    await sleep(2500); await NET.joinRoom(kod); await wait(() => G.net && G.net.open, 20000); say('guest: bağlandı');
+                    await wait(() => G.level.id === LV && G.state === 'play', 20000);
+                    const sıra0 = st().turn;
+                    ['5', '6'].forEach(k => M().press(k));   // sırası değilken bas: yazılmamalı
+                    const yazılan = document.querySelectorAll('#puzzle .pz-row.active .typed').length, yazı = (document.querySelector('#puzzle .pz-turn') || {}).textContent;
+                    await wait(() => st().guesses >= 1 && st().code, 15000).catch(() => {});
+                    const sıra1 = st().turn, code = st().code;
+                    type(code.slice(2) + code.slice(0, 2));
+                    await wait(() => st().guesses >= 2, 8000).catch(() => {});
+                    const sıra2 = st().turn;
+                    await wait(() => G.state === 'won', 20000).catch(() => {}); await sleep(500);
+                    say(`guest: şifre=${code} sıra başta=${sıra0} (${yazı}, sırasızken yazılan=${yazılan}) ev sahibinden sonra=${sıra1} kendi tahmininden sonra=${sıra2} tahta=${st().rows} tahmin=${st().guesses} çözüldü=${st().solved} durum=${G.state} bulmaca gizli=${document.getElementById('puzzle').style.display === 'none'}`);
+                }
+            };
+            // 6. bölüm: iki uçak. Misafir kendi uçağını jetin önüne koyup zarf atar (jet ev sahibinde teslim olmalı), bir kez düşüp
+            // ev sahibinin yanında yeniden uçar, sonra tankere zarf atar; tanker ev sahibinde düşer, iki tarafta da bölüm biter.
+            const flightNet = async (NET) => {
+                const F = () => (G.level && G.level.mode && G.level.mode.debug ? G.level.mode.debug() : null);   // bölüm yüklenmeden null
+                const keepAlive = () => setInterval(() => { if (G.player && rol === 'host') { G.player.invuln = 99; G.player.hp = 9; } }, 100);
+                const aimAt = (o, ms) => new Promise(ok => { const t0 = performance.now(); const iv = setInterval(() => {
+                    const f = F(); if (!o() || performance.now() - t0 > ms) { clearInterval(iv); ok(); return; }
+                    f.pos.x = Math.max(-11, Math.min(11, o().pos.x)); f.pos.y = Math.max(3, Math.min(17, o().pos.y)); H.input.throwPressed = true; }, 120); });
+                const seen = { jets: 0, mis: 0, mate: false, tanker: false };
+                setInterval(() => { const f = F(); if (!f) return; seen.jets = Math.max(seen.jets, f.jets.length); seen.mis = Math.max(seen.mis, f.missiles.length); if (f.mate && f.mate.pl.root.visible) seen.mate = true; if (f.tanker) seen.tanker = true; }, 100);
+                if (rol === 'host') {
+                    await NET.hostRoom(kod); await wait(() => G.net && G.net.open, 20000); say('host: misafir bağlandı');
+                    H.startGame(LV); await wait(() => G.state === 'play' && G.level.id === LV); keepAlive();
+                    await sleep(4000);
+                    const k0 = G.kills;
+                    G.kills = G.target - 2;   // misafir iki jet düşürünce tanker gelsin
+                    await wait(() => G.kills >= G.target, 30000).catch(() => {});
+                    const byGuest = G.kills - (G.target - 2);
+                    await wait(() => F().tanker, 5000).catch(() => {});
+                    if (F().tanker) F().tanker.hp = 3;
+                    await wait(() => G.state === 'won', 45000).catch(() => {});
+                    say(`host: misafir uçağı görüldü=${seen.mate} misafirin düşürdüğü jet=${byGuest} (önce ${k0}) tanker=${seen.tanker} durum=${G.state} toplanan=${G.collect}`);
+                } else {
+                    await sleep(2500); await NET.joinRoom(kod); await wait(() => G.net && G.net.open, 20000); say('guest: bağlandı');
+                    await wait(() => G.level.id === LV && G.state === 'play', 20000);
+                    await wait(() => F().jets.some(j => !j.dead && j.pos.z > -150), 15000).catch(() => {});
+                    // kendini düşür: 4 sn sonra ev sahibinin yanında doğmalı
+                    const P = await import('./player.js?v=37');
+                    G.player.invuln = 0; G.player.hp = 1; P.hurtPlayer(null, { force: true });
+                    const öldü = G.player.dead;
+                    await sleep(5500);
+                    const doğdu = !G.player.dead, yan = F().mate ? Math.abs(F().pos.x - F().mate.pos.x).toFixed(1) : '-';
+                    G.player.invuln = 999;
+                    // jetlere zarf at (ev sahibinde teslim olmalı)
+                    for (let i = 0; i < 12 && !F().tanker; i++) await aimAt(() => F().jets.filter(j => !j.dead && j.pos.z < -20).sort((a, b) => b.pos.z - a.pos.z)[0], 1500);
+                    await wait(() => F().tanker, 15000).catch(() => {});
+                    const tankerGeldi = !!F().tanker, bar = !document.getElementById('boss-bar').hidden;
+                    await sleep(3000);
+                    await aimAt(() => F().tanker && !F().tanker.dead ? F().tanker : null, 20000);
+                    await wait(() => G.state === 'won', 30000).catch(() => {});
+                    say(`guest: ev sahibi uçağı görüldü=${seen.mate} jet görüldü=${seen.jets} füze görüldü=${seen.mis} öldü=${öldü} doğdu=${doğdu} x farkı=${yan} tanker=${tankerGeldi} çubuk=${bar} yenilen=${G.kills} durum=${G.state} outro=${!!G.outro}`);
+                }
+            };
+            import('./net.js?v=37').then(async NET => {
                 try {
+                    if (LV === 7) return await puzzleNet(NET);
+                    if (LV === 6) return await flightNet(NET);
                     if (rol === 'host') {
                         await NET.hostRoom(kod); say('host: oda açıldı');
                         await wait(() => G.net && G.net.open, 20000); say('host: misafir bağlandı');
@@ -176,12 +250,12 @@ export function runTest(name, H) {
                         G.enemies.forEach(e => { e.cd = 99; });
                         // ev sahibi 3 düşmanı yenik sayar (misafirde de ölmeli)
                         const victims = G.enemies.filter(e => !e.dead && e.kind !== 'duran').slice(0, 3);
-                        victims.forEach(e => { e.hurtT = 0; import('./enemies.js?v=36').then(E => E.damageEnemy(e, 99, 'hammer')); });
+                        victims.forEach(e => { e.hurtT = 0; import('./enemies.js?v=37').then(E => E.damageEnemy(e, 99, 'hammer')); });
                         await sleep(7000);
                         // ev sahibi bütün düşmanları yener ve meydana girer: canavar iki tarafta da gelmeli
-                        const E = await import('./enemies.js?v=36');
+                        const E = await import('./enemies.js?v=37');
                         G.enemies.forEach(e => { if (!e.dead && e.kind !== 'duran') { e.hurtT = 0; E.damageEnemy(e, 99, 'hammer'); } });
-                        const { ARENA } = await import('./world.js?v=36');
+                        const { ARENA } = await import('./world.js?v=37');
                         await sleep(2200); p.pos.set(0, 0, ARENA.z0 - 4); p.hp = 99; await sleep(2500);
                         p.pos.set(3, 0, ARENA.z0 - 1); await sleep(1500);   // misafir canavara daha yakın
                         if (G.boss) { G.boss.forceDefeat(); await wait(() => G.state === 'won', 40000).catch(() => {}); }
@@ -247,7 +321,7 @@ export function runTest(name, H) {
             }
             const P = p.power; res.push(`bomba=${G.grenades} kalkan=${P.shieldUp.toFixed(0)} hız=${P.speed.toFixed(0)} balyoz=${P.hammer.toFixed(0)}`);
             P.shieldUp = 5; const hp0 = p.hp; p.invuln = 0; G.onHammer && 0; const hurt = (await_ => 0);
-            import('./player.js?v=36').then(M => {
+            import('./player.js?v=37').then(M => {
                 M.hurtPlayer(p.pos.clone().setX(p.pos.x + 1)); res.push(`kalkanlıyken can ${hp0}->${p.hp}`);
                 P.hammer = 10; P.shieldUp = 10; run(0.4);
                 cam.yaw = 2.4; cam.pitch = 0.2; cam.dist = 4; updateCamera(0.0001); render();
@@ -295,7 +369,7 @@ export function runTest(name, H) {
             res.push(`${G.level.id}:pad${vis('pad')}`); say(res.join(' '));
         }
         if (name === 'ses') {   // konuşma seslerinin yükseltme katsayıları ve müziğin Web Audio'dan geçmesi
-            import('./audio.js?v=36').then(A => { A.unlockAudio(); setTimeout(() => {
+            import('./audio.js?v=37').then(A => { A.unlockAudio(); setTimeout(() => {
                 const D = A.audioDebug(), r = [];
                 for (const k of ['hasret', 'yaallah', 'savci', 'peygamber', 'cengiz', 'selo', 'saygili', 'ekrem']) r.push(k + '=' + (D.gains[k] ? D.gains[k][0].toFixed(2) : '-'));
                 say('müzik=' + D.music + ' ' + r.join(' '));
@@ -372,7 +446,7 @@ export function runTest(name, H) {
             say(`öldü=${e.dead} kills=${G.kills} skor=${G.score}`);
         }
         if (name === 'vurus') {   // vuruş hissi: parlama, geri sekme, ezil-uzan, donma, FOV darbesi hepsi yerine dönüyor mu; &an=sn: o anda resim
-            import('./fx.js?v=36').then(F => {
+            import('./fx.js?v=37').then(F => {
                 const Q = new URLSearchParams(location.search), an = Q.get('an');
                 const e = G.enemies.find(x => x.kind !== 'duran'); e.cd = 99; e.hp = 50;
                 p.pos.set(e.pos.x, e.pos.y, e.pos.z + 1.0); p.facing = Math.PI; cam.target.set(p.pos.x, 1.6, p.pos.z);
@@ -390,7 +464,7 @@ export function runTest(name, H) {
                 const s = e.m.body.scale, g = e.m.recoil;
                 r.push(`sonra beyaz=${still.length} ölçek=${s.x.toFixed(3)},${s.y.toFixed(3)} geri=${g.position.length().toFixed(3)}/${g.rotation.x.toFixed(3)} sarsıntı=${F.shake.trauma.toFixed(2)} fov=${F.punch.v.toFixed(2)}`);
                 // öldüren vuruş: büyük kademe
-                e.hp = 1; e.hurtT = 0; import('./enemies.js?v=36').then(E => {
+                e.hp = 1; e.hurtT = 0; import('./enemies.js?v=37').then(E => {
                     E.damageEnemy(e, 2, 'hammer');
                     r.push(`öldü=${e.dead} fovDarbe=${F.punch.v.toFixed(2)} donma=${G.hitStop.toFixed(2)}`);
                     for (let t = 0; t < 1; t += STEP) { F.updateJuiceReal(STEP); step(STEP); }
@@ -453,7 +527,7 @@ export function runTest(name, H) {
         }
         if (name === 'retry') {   // ölüp "Tekrar dene": duruş düzelmeli
             p.hp = 1; G.enemies.forEach(e => e.dead = true);
-            import('./player.js?v=36').then(() => {});
+            import('./player.js?v=37').then(() => {});
             p.pos.set(0, 0, -10); run(0.2);
             G.player.dead = false; p.invuln = 0; H.G.onPlayerDead = () => {};
             p.hp = 1; p.invuln = 0;
@@ -665,7 +739,7 @@ export function runTest(name, H) {
             render(); say('kasa');
         }
         if (name === 'headtex') {   // fotoğraf kafa kesimlerini ekrana koy
-            import('./outro.js?v=36').then(async o => {
+            import('./outro.js?v=37').then(async o => {
                 const t1 = o.photoHead('../resimler/sonpeygamber.png', [174, 78, 112, 158], [56, 80, 52, 77], { amt: 1.6, con: 1.15, blur: 4, tint: [0.97, 1.04, 0.9] });
                 const t2 = o.photoHead('../resimler/cengiz.png', [50, 22, 88, 112], [44, 53, 37, 51]);
                 await new Promise(r => setTimeout(r, 1500));

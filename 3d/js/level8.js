@@ -5,13 +5,13 @@
 // Çiftliğin kapısı açılınca bahçede FETÖ: SON — tümsekli, raflı meydanda kovalar, raflara kolayca zıplar.
 // Yenilince mezara girer (outro.js graveOutro): "FETÖ öldü ve mezara girdi!"
 import * as THREE from 'three';
-import { G } from './state.js?v=36';
-import { box, mat, canvasTex, fitText, rand } from './util.js?v=36';
-import { T1, T2, HW, ARENA, signBoard, entrySign } from './world.js?v=36';
-import { spawnFeto } from './boss_feto.js?v=36';
-import { graveOutro } from './outro.js?v=36';
-import { Batch, crowd, poseCycle, bubbleTalk, looks, HOLD, mat4, pick } from './decor.js?v=36';
-import './abiler.js?v=36';
+import { G } from './state.js?v=37';
+import { box, mat, canvasTex, fitText, rand } from './util.js?v=37';
+import { T1, T2, HW, ARENA, signBoard, entrySign } from './world.js?v=37';
+import { spawnFeto } from './boss_feto.js?v=37';
+import { graveOutro } from './outro.js?v=37';
+import { Batch, crowd, poseCycle, bubbleTalk, looks, HOLD, mat4, pick } from './decor.js?v=37';
+import './abiler.js?v=37';
 
 const STANDS = [-48, -118], STAND_X = 4.5, DECK = 2.6;
 // Meydanda tümsekler (engebe): [x, z, en, boy, yükseklik]; üstlerine çıkılır, FETÖ de zıplar

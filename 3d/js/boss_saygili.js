@@ -6,17 +6,17 @@
 //   SIÇRAMA: üstüne sıçrar, inince yerde şok dalgası yayılır (zıpla!); inişte sersemler → kafasına zıpla!
 // Hasar: kafasına zıplamak ya da balyoz (1 can). Rüşvet işlemez. Canı yarıya inince öfkelenir.
 import * as THREE from 'three';
-import { G, diff, addScore, toast } from './state.js?v=36';
-import { hurtPlayer, blockFx, bouncePlayer, HAMMER_REACH } from './player.js?v=36';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=36';
-import { playSfx, beep } from './audio.js?v=36';
-import { makeRing } from './hazards.js?v=36';
-import { walkPose } from './models.js?v=36';
-import { angDiff, dampAngle, clamp, rand, mat } from './util.js?v=36';
-import { ARENA } from './world.js?v=36';
-import { buildPolice } from './police.js?v=36';
-import { throwLob } from './enemies.js?v=36';
-import { showBossBar, setBossBar } from './boss_core.js?v=36';
+import { G, diff, addScore, toast } from './state.js?v=37';
+import { hurtPlayer, blockFx, bouncePlayer, HAMMER_REACH } from './player.js?v=37';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=37';
+import { playSfx, beep } from './audio.js?v=37';
+import { makeRing } from './hazards.js?v=37';
+import { walkPose } from './models.js?v=37';
+import { angDiff, dampAngle, clamp, rand, mat } from './util.js?v=37';
+import { ARENA } from './world.js?v=37';
+import { buildPolice } from './police.js?v=37';
+import { throwLob } from './enemies.js?v=37';
+import { showBossBar, setBossBar } from './boss_core.js?v=37';
 
 const K = 1.35, TOP = 2.65, REACH = 2.9, LEAP_G = 26;
 const CUFF_GEO = new THREE.TorusGeometry(0.13, 0.035, 6, 12);

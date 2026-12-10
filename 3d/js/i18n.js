@@ -588,6 +588,8 @@ const D = {
     'EV SAHİBİ BAŞLATACAK': ['THE HOST WILL START', 'L\'HÔTE VA LANCER', 'DE HOST START', 'DER GASTGEBER STARTET', 'ЗАПУСТИТ ХОЗЯИН'],
     'Ev sahibi sonraki bölümü seçecek.': ['The host will pick the next level.', 'L\'hôte choisira le niveau suivant.', 'De host kiest het volgende level.', 'Der Gastgeber wählt das nächste Level.', 'Следующий уровень выберет хозяин.'],
     'YAKALANDIN! ARKADAŞININ YANINDA DOĞACAKSIN...': ['BUSTED! YOU\'LL RESPAWN NEXT TO YOUR FRIEND...', 'ATTRAPÉ ! TU VAS RÉAPPARAÎTRE PRÈS DE TON AMI...', 'BETRAPT! JE KOMT TERUG NAAST JE VRIEND...', 'ERWISCHT! DU KOMMST NEBEN DEINEM FREUND ZURÜCK...', 'ПОПАЛСЯ! ВОЗРОДИШЬСЯ РЯДОМ С ДРУГОМ...'],
+    'SIRA SENDE': ['YOUR TURN', 'À TOI', 'JIJ BENT AAN DE BEURT', 'DU BIST DRAN', 'ТВОЙ ХОД'],
+    'ARKADAŞININ SIRASI': ["YOUR FRIEND'S TURN", 'AU TOUR DE TON AMI', 'JE VRIEND IS AAN DE BEURT', 'DEIN FREUND IST DRAN', 'ХОД ДРУГА'],
     'ARKADAŞININ YANINDA DOĞDUN!': ['BACK NEXT TO YOUR FRIEND!', 'DE RETOUR PRÈS DE TON AMI !', 'TERUG NAAST JE VRIEND!', 'ZURÜCK NEBEN DEINEM FREUND!', 'ТЫ СНОВА РЯДОМ С ДРУГОМ!'],
     'İkiniz de yakalandınız. Ev sahibi yeniden başlatacak.': ['You were both caught. The host will restart.', 'Vous êtes tous les deux attrapés. L\'hôte va recommencer.', 'Jullie zijn allebei betrapt. De host start opnieuw.', 'Ihr wurdet beide erwischt. Der Gastgeber startet neu.', 'Вас обоих поймали. Хозяин начнёт заново.'],
     'İkiniz de yakalandınız!': ['You were both caught!', 'Vous êtes tous les deux attrapés !', 'Jullie zijn allebei betrapt!', 'Ihr wurdet beide erwischt!', 'Вас обоих поймали!']

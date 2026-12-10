@@ -4,12 +4,12 @@
 //   3. bölüm: Cengiz (../resimler/cengiz.png) "Bu milletin a. koyacağız"
 //   4. bölüm: HIRHIZ "Bir savcı 2 polisle hepinizi bitiririm!", sonra sonpeygamber resmindeki adam parmağını sallayarak konuşur
 import * as THREE from 'three';
-import { G, toast } from './state.js?v=36';
-import { burst } from './fx.js?v=36';
-import { limb, walkPose, sharpen } from './models.js?v=36';
-import { playSfx } from './audio.js?v=36';
-import { box, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp } from './util.js?v=36';
-import { ARENA } from './world.js?v=36';
+import { G, toast } from './state.js?v=37';
+import { burst } from './fx.js?v=37';
+import { limb, walkPose, sharpen } from './models.js?v=37';
+import { playSfx } from './audio.js?v=37';
+import { box, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp } from './util.js?v=37';
+import { ARENA } from './world.js?v=37';
 
 // Fotoğraftan elips kesimli kafa dokusu: src içindeki [sx, sy, sw, sh] kutusu, elips [cx, cy, rx, ry] (kutuya göre).
 // İsteğe bağlı [.., rxB, ryB]: alt yarı ayrı ölçülerle (yumurta biçimi: çeneye doğru daralır, yaka/arka plan girmez)
