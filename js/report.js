@@ -25,6 +25,9 @@ function saveStars(n, s) {
     try { localStorage.setItem('hirhizStars2', JSON.stringify(bestStars)); } catch (e) {}
 }
 const starText = s => '★'.repeat(s) + '☆'.repeat(3 - s);
+// Bütün bölümlerin en iyi yıldızlarının toplamı: "⭐ 17 / 30" (hepsi 3 yıldızsa sonuna 🏆)
+function totalStars() { let n = 0; for (let i = 1; i <= MAX_LEVEL; i++) n += bestStars[i] || 0; return n; }
+const starsLine = () => { const n = totalStars(), all = MAX_LEVEL * 3; return `⭐ ${n} / ${all}${n >= all ? ' 🏆' : ''}`; };
 
 function fmtTime(frames) {
     const sec = Math.round(frames / 60);

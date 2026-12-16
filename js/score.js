@@ -9,7 +9,11 @@ function saveBest() {
 }
 function updateBestUi() {
     $('best-hud').textContent = bestScore > 0 ? ` · 🏆 ${bestScore}` : '';
-    $('best-line').textContent = bestScore > 0 ? `🏆 ${t('best')}: ${bestScore}` : '';
+    // Rekor ve toplam yıldız (report.js yüklenmeden çağrılırsa yalnızca rekor)
+    const parts = [];
+    if (bestScore > 0) parts.push(`🏆 ${t('best')}: ${bestScore}`);
+    if (typeof totalStars === 'function' && totalStars() > 0) parts.push(starsLine());
+    $('best-line').textContent = parts.join(' · ');
 }
 // Her karede: skor rekoru geçerse rekor güncellenir, oyunda bir kez "YENİ REKOR!" yazar
 function checkBest() {

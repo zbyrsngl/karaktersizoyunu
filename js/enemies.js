@@ -149,6 +149,7 @@ function killEnemy(en) {
     if(chapterKill(en)) return;   // sivil: ihraç edilir, hedefe sayılmaz
     en.dead = true;
     killedEnemies++;
+    achEvent('kill');   // başarım sayacı (js/achievements.js)
     const isPolice = true;   // düşman (1. bölümde Gezi kahramanı, sonra 17/25 polisi)
     // Devrilme animasyonu: oyuncudan uzağa doğru yere yığılır
     en.deathT = 0; en.lastSpeed = 0;

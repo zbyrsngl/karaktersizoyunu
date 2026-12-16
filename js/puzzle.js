@@ -97,6 +97,7 @@ function renderPuzzle() {
       </div>`;
     $('puzzle').querySelectorAll('.pz-key').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); puzzleInput(b.dataset.k); }));
     pz.shake = false;
+    markPuzzleSel();   // oyun kolu seçim çerçevesi (js/gamepad.js)
 }
 
 function puzzleInput(k) {

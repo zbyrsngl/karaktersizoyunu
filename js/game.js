@@ -4,6 +4,7 @@
 function update() {
     if(!gameStarted || paused || userPaused) return;
     if(!levelCompleted && !levelEnding && !player.isDying) levelStats.frames++;   // karnedeki süre
+    if(rush) rushTick();   // canavar koşusunun süresi (js/rush.js)
     if(isPuzzle()) return;   // 7. bölüm: bulmaca HTML'de, oyun döngüsü beklemede
     if(isFlight()) { updateFlight(); return; }
     if(camShake > 0) camShake--;
@@ -183,6 +184,7 @@ function loop(now) {
     const frameMs = now - lastTime;
     accumulator += Math.min(frameMs, 250);
     lastTime = now;
+    qualityWatch(frameMs);   // ilk 10 sn kasıyorsa grafik ayarı önerisi
     const t0 = fpsMeter ? performance.now() : 0;
     while(accumulator >= STEP) { update(); accumulator -= STEP; }
     const t1 = fpsMeter ? performance.now() : 0;
@@ -226,6 +228,7 @@ function setUserPause(on) {
 function restartFromPause() {
     if(!userPaused || player.isDying || levelEnding || levelCompleted) return;   // ölüm sonrası kendi yeniden başlatması var
     setUserPause(false);
+    if(rush) { rush.lost += levelStats.lost; rushLoad(); return; }   // canavar koşusu: aynı canavar baştan
     score = levelStartScore; $('score').innerText = score;
     goToLevel(currentLevel);   // hikâye zaten görüldü: doğrudan bölüm kurulur, karne sıfırlanır
 }
@@ -253,7 +256,7 @@ function startGame(n = startLevelChoice) {
 const MIN_VIEW_H = 620, MIN_VIEW_W = 960;
 let viewScale = 1;
 function resizeCanvas() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);   // 3x ekranda 9 kat piksel çizilirdi; 2 ile sınırla (telefonda akıcılık)
+    const dpr = qualityDpr();   // grafik ayarına göre 1 / 1,5 / 2 ile sınırlı (3x ekranda 9 kat piksel çizilirdi; js/quality.js)
     const cssW = window.innerWidth, cssH = window.innerHeight;
     viewScale = Math.min(1, cssH / MIN_VIEW_H, cssW / MIN_VIEW_W);
     width = cssW / viewScale;

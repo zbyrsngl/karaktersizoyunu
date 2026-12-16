@@ -204,6 +204,7 @@ function drawCheckpointFlag(ctx) {
 }
 
 function restartLevel() {
+    if (rush) { rushEnd(false); return; }   // canavar koşusunda ölünce koşu biter (js/rush.js)
     // Kapıya ya da canavara ulaşıldıysa polisleri tekrar öldürmek gerekmez: oradan devam
     const cp = bossCheckpoint, mid = midCheckpoint, start = levelStartScore;
     score = cp ? cp.score : mid ? mid.score : start;
@@ -231,6 +232,7 @@ function completeLevel() {
     if(levelCompleted) return;
     saveBest(); updateBestUi();
     levelCompleted = true;
+    const newlyOpen = currentLevel < MAX_LEVEL && unlockedLevel < currentLevel + 1;   // karnede "AÇILDI" yazısı için
     unlockLevel(currentLevel + 1);   // bölüm seçme ekranında sonraki bölüm açılır
     $('lang-picker').hidden = true;
     $('diff-picker').hidden = true; $('overlay-desc').hidden = true; // Dil ve zorluk sadece başlangıç ekranında seçilir; bölüm sonunda BÖLÜM SEÇ açık kalır
@@ -250,6 +252,10 @@ function completeLevel() {
         $('start-button').onclick = () => location.reload();
     }
     showReport(currentLevel);   // 1-3 yıldızlı bölüm karnesi
+    if (newlyOpen) $('report').insertAdjacentHTML('beforeend', `<div class="rp-unlock">${lsT('unlocked').replace('{n}', currentLevel + 1)}</div>`);
+    updateBestUi();             // toplam yıldız satırı
+    achEvent('won');            // başarımlar (js/achievements.js)
+    renderRushBtn();            // 10. bölüm bitince canavar koşusu açılır
     lbAfterLevel();             // dünya sıralaması: isim sorulur ya da skor gönderilir (js/leaderboard.js)
     $('overlay-screen').style.display = 'flex';
 }
@@ -309,7 +315,7 @@ function goToLevel(n) {
     stopGrannyChant();   // teyzeler sonraki bölüme geçince susar
     if (!storyDone[n]) { $('overlay-screen').style.display = 'none'; playStory(n, () => goToLevel(n)); return; }
     unlockLevel(n);
-    hideReport(); resetLevelStats();   // karne yeni bölümde sıfırdan
+    hideReport(); resetLevelStats(); levelBribes = 0;   // karne ve başarım sayacı yeni bölümde sıfırdan
     currentLevel = n; targetKills = LEVELS[n].target;
     $('current-level').innerText = n; $('target-kills').innerText = targetKills;
     $('overlay-screen').style.display = 'none'; paused = false;

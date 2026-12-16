@@ -102,8 +102,8 @@ function renderHowto() {
     $('howto-panel').innerHTML = `
         <h2>${H.title}</h2>
         <h3>${H.hControls}</h3>
-        <table><tr><th>${H.cAction}</th><th>${H.cKeys}</th><th>${H.cTouch}</th></tr>
-        ${H.controls.map(([a, k, tch]) => `<tr><td>${a}</td><td><kbd>${k}</kbd></td><td>${tch}</td></tr>`).join('')}</table>
+        <table><tr><th>${H.cAction}</th><th>${H.cKeys}</th><th>${H.cTouch}</th><th>🎮 ${gpT('col')}</th></tr>
+        ${H.controls.map(([a, k, tch], i) => `<tr><td>${a}</td><td><kbd>${k}</kbd></td><td>${tch}</td><td>${PAD_SYMS[i] || ''}</td></tr>`).join('')}</table>
         <h3>${H.hGoal}</h3>
         <ol>${H.goal.map(g => `<li>${g}</li>`).join('')}</ol>
         <p class="howto-note">${H.goalNote}</p>

@@ -72,6 +72,7 @@ function brickChip(b, s) {
              size: 6 + Math.random() * 8 * s, life: 50, color: Math.random() < 0.7 ? "#9a3412" : "#d6d3d1" };
 }
 function breakBrick(b) {
+    achEvent('brick');   // başarım sayacı
     bricks = bricks.filter(o => o !== b);
     for (let i = 0; i < 14; i++) debris.push(brickChip(b, 1.2));
     playSfx('hit', { rate: 0.8, vol: 0.7 });

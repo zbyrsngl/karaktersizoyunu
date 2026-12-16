@@ -45,6 +45,7 @@ function updateJumpAssist() {
 function shoot() {
     if(!gameStarted || player.isDying || paused || userPaused || levelCompleted || player.shield) return;
     if(isFlight()) { playerProjectiles.push({ x: player.x + player.w, y: player.y + player.h * 0.6, vx: 16, vy: 0, angle: 0, life: 120, active: true }); return; }
+    achEvent('bribe');   // SADECE BALYOZ başarımı için sayılır
     playerProjectiles.push({
         x: player.x + (player.dir === 1 ? player.w : 0),
         y: player.y + player.h / 2,

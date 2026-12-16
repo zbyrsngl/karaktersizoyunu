@@ -50,6 +50,7 @@ function renderDiffPicker() {
     sb.textContent = (shakeOn ? '📳 ' : '📴 ') + dfT('shake');
     sb.addEventListener('click', () => { setShake(!shakeOn); renderDiffPicker(); });
     el.appendChild(sb);
+    if (typeof qualityButton === 'function') el.appendChild(qualityButton());   // grafik kalitesi (js/quality.js)
 }
 // Canavarın zorluğa göre canı (en az 1)
 const bossMaxHp = b => Math.max(1, Math.round(b.T.hp * diff().boss));

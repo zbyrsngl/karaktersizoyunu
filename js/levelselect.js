@@ -2,12 +2,12 @@
 // (index.html bu dosyaları sırayla yükler; tanımlar paylaşılır, yükleme anında çalışan kod main.js'tedir)
 
 const LS_TEXT = {
-    tr: { btn: "🗺 BÖLÜM SEÇ", title: "BÖLÜM SEÇ", locked: "Önceki bölümü bitir", boss: "Canavar", close: "KAPAT" },
-    en: { btn: "🗺 SELECT LEVEL", title: "SELECT LEVEL", locked: "Finish the previous level", boss: "Boss", close: "CLOSE" },
-    fr: { btn: "🗺 CHOISIR UN NIVEAU", title: "CHOISIR UN NIVEAU", locked: "Termine le niveau précédent", boss: "Boss", close: "FERMER" },
-    nl: { btn: "🗺 KIES LEVEL", title: "KIES LEVEL", locked: "Voltooi eerst het vorige level", boss: "Eindbaas", close: "SLUITEN" },
-    de: { btn: "🗺 LEVEL WÄHLEN", title: "LEVEL WÄHLEN", locked: "Schaffe zuerst das vorige Level", boss: "Endgegner", close: "SCHLIESSEN" },
-    ru: { btn: "🗺 ВЫБОР УРОВНЯ", title: "ВЫБОР УРОВНЯ", locked: "Пройди предыдущий уровень", boss: "Босс", close: "ЗАКРЫТЬ" }
+    tr: { btn: "🗺 BÖLÜM SEÇ", title: "BÖLÜM SEÇ", locked: "Önceki bölümü bitir", boss: "Canavar", close: "KAPAT", unlocked: "🔓 {n}. BÖLÜM AÇILDI!" },
+    en: { btn: "🗺 SELECT LEVEL", title: "SELECT LEVEL", locked: "Finish the previous level", boss: "Boss", close: "CLOSE", unlocked: "🔓 LEVEL {n} UNLOCKED!" },
+    fr: { btn: "🗺 CHOISIR UN NIVEAU", title: "CHOISIR UN NIVEAU", locked: "Termine le niveau précédent", boss: "Boss", close: "FERMER", unlocked: "🔓 NIVEAU {n} DÉBLOQUÉ !" },
+    nl: { btn: "🗺 KIES LEVEL", title: "KIES LEVEL", locked: "Voltooi eerst het vorige level", boss: "Eindbaas", close: "SLUITEN", unlocked: "🔓 LEVEL {n} ONTGRENDELD!" },
+    de: { btn: "🗺 LEVEL WÄHLEN", title: "LEVEL WÄHLEN", locked: "Schaffe zuerst das vorige Level", boss: "Endgegner", close: "SCHLIESSEN", unlocked: "🔓 LEVEL {n} FREIGESCHALTET!" },
+    ru: { btn: "🗺 ВЫБОР УРОВНЯ", title: "ВЫБОР УРОВНЯ", locked: "Пройди предыдущий уровень", boss: "Босс", close: "ЗАКРЫТЬ", unlocked: "🔓 УРОВЕНЬ {n} ОТКРЫТ!" }
 };
 const lsT = k => (LS_TEXT[lang] || LS_TEXT.en)[k];
 
@@ -53,7 +53,7 @@ function renderLevelSelect() {
             ${open && bestStars[n] ? `<span class="lvl-stars">${starText(bestStars[n])}</span>` : ''}
         </button>`;
     }
-    $('levels-panel').innerHTML = `<h2>${lsT('title')}</h2><div class="lvl-grid">${cards}</div>
+    $('levels-panel').innerHTML = `<h2>${lsT('title')} <small class="lvl-total">${starsLine()}</small></h2><div class="lvl-grid">${cards}</div>
         <button id="levels-close" class="lang-btn" type="button">${lsT('close')}</button>`;
     $('levels-panel').querySelectorAll('.lvl-card:not(.locked)').forEach(b =>
         b.addEventListener('click', () => pickLevel(+b.dataset.level)));

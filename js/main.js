@@ -1,6 +1,21 @@
 // Başlangıç: bütün dosyalar yüklendikten sonra olay dinleyicileri kurulur, açılış sahnesi başlar
 // (index.html bu dosyaları sırayla yükler; tanımlar paylaşılır, yükleme anında çalışan kod main.js'tedir)
 
+// Sürüm kontrolü: telefon index.html'i bir süre önbellekte tutar; yeni sürüm yayındaysa sayfayı yeni adresle bir kez
+// yeniden aç (3D'deki gibi). Sürüm bu dosyanın ?v= numarasıdır; dosyalar değişince version.txt ve bütün ?v= birlikte artırılır.
+const VER = ((document.currentScript && document.currentScript.src.match(/[?&]v=(\d+)/)) || [])[1] || '';
+(() => {
+    const el = document.createElement('div');
+    el.id = 'ver'; el.textContent = VER ? 'v' + VER : '';
+    $('overlay-screen').appendChild(el);   // açılış ekranının köşesinde: telefonda yeni sürümün yüklendiği buradan görülür
+    const Q = new URLSearchParams(location.search);
+    if (!VER || location.protocol === 'file:') return;
+    fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
+        v = v.trim();
+        if (/^\d+$/.test(v) && v !== VER && Q.get('r') !== v) { Q.set('r', v); location.replace(location.pathname + '?' + Q); }
+    }).catch(() => {});
+})();
+
 document.querySelectorAll('.lang-btn[data-lang]').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
 applyLang(lang);
 updateBestUi();
@@ -13,6 +28,7 @@ window.onkeydown = e => {
     if(e.target && e.target.tagName === 'INPUT') return;   // sıralamaya isim yazılırken oyun tuşları çalışmaz
     let k = e.key.toLowerCase();
     if(rankingOpen()) { if(e.key === 'Escape') closeRanking(); return; }
+    if(achOpen()) { if(e.key === 'Escape' || e.key === 'Enter') closeAch(); return; }
     if(story) { storyKey(e); return; }
     if(levelSelectOpen()) { if(e.key === 'Escape') closeLevelSelect(); return; }
     if($('howto').style.display === 'flex') { if(e.key === 'Escape' || e.key === 'Enter') closeHowto(); return; }
@@ -49,6 +65,12 @@ $('levels').addEventListener('click', e => { if (e.target === $('levels')) close
 $('rank-btn').addEventListener('click', openRanking);   // dünya sıralaması (js/leaderboard.js)
 $('ranks').addEventListener('click', e => { if (e.target === $('ranks')) closeRanking(); });
 renderRankBtn();
+$('ach-btn').addEventListener('click', openAch);   // başarımlar (js/achievements.js)
+$('ach').addEventListener('click', e => { if (e.target === $('ach')) closeAch(); });
+renderAchBtn();
+$('rush-btn').addEventListener('click', () => { initAudio(); startRush(); });   // canavar koşusu (js/rush.js)
+renderRushBtn();
+document.querySelectorAll('.lang-btn[data-lang]').forEach(b => b.addEventListener('click', () => { renderAchBtn(); renderRushBtn(); }));
 renderLevelSelect();
 $('help-btn').addEventListener('click', () => openHowto(false));
 $('howto').addEventListener('click', e => { if (e.target === $('howto')) closeHowto(); });   // panelin dışına tıklayınca kapanır

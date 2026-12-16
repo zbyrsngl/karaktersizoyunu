@@ -16,6 +16,7 @@ let power = { speed: 0, double: 0, hammer: 0, star: 0 }, usedDouble = false;
 const hammerReach = () => HAMMER_REACH * (power.hammer > 0 ? 1.6 : 1) * (LEVELS[currentLevel].stamp ? 1.3 : 1);   // KHK damgası daha geniş vurur
 
 function grantPower(kind, x, y) {
+    achEvent('power');   // başarım sayacı
     const P = POWERS[kind];
     if (kind === 'heart') {
         if (player.hp < player.maxHp) { player.hp++; updateHearts(); }
