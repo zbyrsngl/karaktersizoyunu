@@ -8,11 +8,11 @@ const STORY_W = 960, STORY_H = 540, STORY_GROUND = 440, PX = 4;   // sahne birim
 
 // --- YÜZLER ---
 const STORY_FACES = {
-    g1: { src: 'resimler/4lucete.png', box: [24, 16, 58, 66] },
-    g2: { src: 'resimler/4lucete.png', box: [149, 38, 62, 70] },
-    g3: { src: 'resimler/4lucete.png', box: [235, 26, 62, 70] },
-    g4: { src: 'resimler/4lucete.png', box: [409, 46, 62, 70] },
-    sarraf: { src: 'resimler/sarraf.png', box: [50, 25, 190, 255] }   // saç, yüz ve sakal; omuzlar dışarıda
+    g1: { src: '../resimler/4lucete.png', box: [24, 16, 58, 66] },
+    g2: { src: '../resimler/4lucete.png', box: [149, 38, 62, 70] },
+    g3: { src: '../resimler/4lucete.png', box: [235, 26, 62, 70] },
+    g4: { src: '../resimler/4lucete.png', box: [409, 46, 62, 70] },
+    sarraf: { src: '../resimler/sarraf.png', box: [50, 25, 190, 255] }   // saç, yüz ve sakal; omuzlar dışarıda
 };
 const FACE_GRID = 24;   // fotoğraf yüzleri kaç blok genişliğinde
 const storyImgs = {}, storyFaceCache = {};
@@ -410,6 +410,9 @@ function resizeStory() {
     storyCanvas.width = Math.round(w * dpr); storyCanvas.height = Math.round(h * dpr);
     const s = Math.min(w / STORY_W, h / STORY_H);
     storyView = { s, ox: (w - STORY_W * s) / 2, oy: (h - STORY_H * s) / 2, w, h, dpr };
+    // GEÇ düğmesi konuşma kutusunun (drawStoryBox: sağ kenar STORY_W - 40, alt 148) üstüne biniyorsa kutunun altına iner
+    const b = $('story-skip'); b.style.top = '';
+    if (b.offsetLeft < storyView.ox + (STORY_W - 40) * s) b.style.top = Math.max(b.offsetTop, storyView.oy + 158 * s) + 'px';
 }
 
 function storyLoop(now) {

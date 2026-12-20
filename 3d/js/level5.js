@@ -3,16 +3,16 @@
 // Telefonun şarjı azalır (bitince 1 can gider), yoldaki şarj aletleri doldurur. Mini tanklar (tanks.js) ve polisler rüşvetle teslim alınır;
 // cankurtaran kulelerinde nişancılar. Kum torbalı kontrol noktası açılınca canavar DARBE TANKI (boss_darbetank.js);
 // yenilince HIRHIZ: "15 Temmuz Allah'ın bir lütfü!", sonra yalarım amca gelir (outro.js yalarimOutro).
-import * as THREE from 'three';
-import { tr } from './i18n.js?v=38';
-import { box, mat, canvasTex, fitText, rand } from './util.js?v=38';
-import { T1, T2, HW, ARENA, signBoard, entrySign } from './world.js?v=38';
-import { getHeadTex } from './models.js?v=38';
-import { spawnDarbeTank } from './boss_darbetank.js?v=38';
-import { yalarimOutro } from './outro.js?v=38';
-import { crowd, poseCycle, bubbleTalk, looks, HOLD, Batch, table, chair } from './decor.js?v=38';
-import './police.js?v=38';
-import './tanks.js?v=38';
+import * as THREE from '../vendor/three.module.min.js';
+import { tr } from './i18n.js?v=39';
+import { box, mat, canvasTex, fitText, rand } from './util.js?v=39';
+import { T1, T2, HW, ARENA, signBoard, entrySign } from './world.js?v=39';
+import { getHeadTex } from './models.js?v=39';
+import { spawnDarbeTank } from './boss_darbetank.js?v=39';
+import { yalarimOutro } from './outro.js?v=39';
+import { crowd, poseCycle, bubbleTalk, looks, HOLD, Batch, table, chair } from './decor.js?v=39';
+import './police.js?v=39';
+import './tanks.js?v=39';
 
 const TOWERS = [-52, -122], TOWER_X = -4, DECK = 2.6;
 const NEWS = ['CANLI: CUMHURBAŞKANI FACETIME İLE BAĞLANDI', "BOĞAZ KÖPRÜSÜ'NDE TANKLAR", "TRT'DE DARBE BİLDİRİSİ OKUNDU"];

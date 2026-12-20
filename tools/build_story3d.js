@@ -20,6 +20,8 @@ for (const [f, name] of [['render.js', 'drawBribe'], ['chapters.js', 'drawCasset
     if (a < 0 || b < 0) throw new Error(`${f}: ${name} yok`);
     parts.push(`// ===== js/${f} (${name}) =====\n${s.slice(a, b + 2)}`);
 }
+// 3D sayfası bir alt klasörde: resim yolları ../resimler/
+for (let i = 0; i < parts.length; i++) parts[i] = parts[i].replace(/(['"`])resimler\//g, '$1../resimler/');
 const out =`// OTOMATİK ÜRETİLDİ: node tools/build_story3d.js (elle değiştirme; kaynak 2D js/ klasörü)\n${parts.join('\n')}\n// 3D modülleri için (const tanımları window'a düşmez)\nwindow.__story = { faces: STORY_FACES, T: storyT };\n`;
 fs.writeFileSync(path.join(root, '3d', 'js', 'story2d.js'), out);
 console.log('3d/js/story2d.js', out.length, 'bayt');

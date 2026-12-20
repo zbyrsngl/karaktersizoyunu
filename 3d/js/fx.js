@@ -1,9 +1,9 @@
 // HIRHIZ 3D: efektler
 // - pixelfx resim dizileri (../resimler/fx, MIT) kameraya dönük düz levha olarak oynatılır
 // - köşeli piksel parçacıklar (küçük küpler), uçan yazılar, kamera sarsıntısı
-import * as THREE from 'three';
-import { textSprite, disposeSprite, rand } from './util.js?v=38';
-import { G } from './state.js?v=38';
+import * as THREE from '../vendor/three.module.min.js';
+import { textSprite, disposeSprite, rand } from './util.js?v=39';
+import { G } from './state.js?v=39';
 
 let scene = null;
 const SHEETS = window.FX_SHEETS || {};

@@ -6,12 +6,12 @@
 //  • Pusu: ara sokaklarda bekleyen düşmanlar, kavşağa gelince "PUSU!" diye hep birlikte saldırıya geçer.
 //  • Güç tuğlaları (mavi ★): içinden el bombası (her bölümde 3 sabit yerde), can, kalkan gücü, hız, dev balyoz çıkar (powerups.js).
 // Yerleşim bölüm numarasıyla tohumlanmış rastgele sayılarla yapılır: her açılışta aynı.
-import * as THREE from 'three';
-import { G, toast } from './state.js?v=38';
-import { box, mat, canvasTex, AABB } from './util.js?v=38';
-import { HW, ARENA, EXT_Z0, START_Z, BRICK_Y, signBoard, TEX } from './world.js?v=38';
-import { powerBrickTex, POWER_KINDS } from './powerups.js?v=38';
-import { groundAt } from './physics.js?v=38';
+import * as THREE from '../vendor/three.module.min.js';
+import { G, toast } from './state.js?v=39';
+import { box, mat, canvasTex, AABB } from './util.js?v=39';
+import { HW, ARENA, EXT_Z0, START_Z, BRICK_Y, signBoard, TEX } from './world.js?v=39';
+import { powerBrickTex, POWER_KINDS } from './powerups.js?v=39';
+import { groundAt } from './physics.js?v=39';
 
 // --- TEMALAR (bölüme göre) ---
 const THEMES = {

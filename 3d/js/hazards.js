@@ -2,12 +2,12 @@
 // - gaz bulutu: içindekini yavaşlatır (baret + maske korur)
 // - ateş: meşalenin düştüğü yerde kısa süre yanar, basana can götürür
 // - ses dalgası: tencere tavadan yerde büyüyen halka; üstünden zıplanmazsa can götürür
-import * as THREE from 'three';
-import { G } from './state.js?v=38';
-import { hurtPlayer } from './player.js?v=38';
-import { floatText, burst, spawnFx, addTrauma } from './fx.js?v=38';
-import { playSfx } from './audio.js?v=38';
-import { rand } from './util.js?v=38';
+import * as THREE from '../vendor/three.module.min.js';
+import { G } from './state.js?v=39';
+import { hurtPlayer } from './player.js?v=39';
+import { floatText, burst, spawnFx, addTrauma } from './fx.js?v=39';
+import { playSfx } from './audio.js?v=39';
+import { rand } from './util.js?v=39';
 
 let list = [];
 

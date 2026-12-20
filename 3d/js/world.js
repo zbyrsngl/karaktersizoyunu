@@ -2,11 +2,11 @@
 // Yol -Z yönünde ilerler: zemin parçaları arasındaki boşluklar çukur (düşen 1 can kaybeder).
 // Tuğla raflar (T1 = 1.8 m, T2 = 3.2 m), kafayla kırılan tuğlalar, toplanacaklar, yarı yolda kontrol noktası,
 // sonunda kapı/barikat (hedef sayıda düşman yenilince iner) ve canavar meydanı.
-import * as THREE from 'three';
-import { box, mat, canvasTex, fitText, AABB } from './util.js?v=38';
-import { tr, tf, lang } from './i18n.js?v=38';
-import { buildStreets } from './streets.js?v=38';
-import { extraScenes } from './levelscenes.js?v=38';
+import * as THREE from '../vendor/three.module.min.js';
+import { box, mat, canvasTex, fitText, AABB } from './util.js?v=39';
+import { tr, tf, lang } from './i18n.js?v=39';
+import { buildStreets } from './streets.js?v=39';
+import { extraScenes } from './levelscenes.js?v=39';
 
 export const T1 = 1.8, T2 = 3.2;
 export const HW = 8;                                            // yolun yarı genişliği

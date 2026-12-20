@@ -79,12 +79,24 @@ const SFX_FILES = {
     voice_ouch: ['sfx/ahh.mp3']                                         // vurulunca ve ölünce
 };
 let audioCtx = null;
+// Arka plandan dönünce ya da iPhone sesi kesince (durum 'interrupted') sesi yeniden aç
+function wakeAudio() { if (audioCtx && audioCtx.state !== 'running' && !document.hidden) audioCtx.resume().catch(() => {}); }
+// iPhone'da <audio>.volume çalışmaz, müzik hep tam seste kalır: orada müzik Web Audio'dan geçirilip kısılır
+function routeMusic() {
+    const probe = new Audio(); probe.volume = 0.5;
+    if (probe.volume === 0.5) return;
+    try {
+        const g = audioCtx.createGain(); g.gain.value = 0.1;
+        audioCtx.createMediaElementSource($('bg-music')).connect(g); g.connect(audioCtx.destination);
+    } catch (e) {}
+}
 const sfxBuffers = Object.fromEntries(Object.keys(SFX_FILES).map(k => [k, []])), sfxLast = {};
 function initAudio() {
-    if (audioCtx) { if (audioCtx.resume) audioCtx.resume(); return; }
+    if (audioCtx) { wakeAudio(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     audioCtx = new AC();
+    routeMusic();
     for (const [kind, list] of Object.entries(SFX_FILES)) list.forEach((url, i) =>
         fetch(url).then(r => r.arrayBuffer()).then(b => audioCtx.decodeAudioData(b))
             .then(buf => { sfxBuffers[kind][i] = buf; }).catch(() => {}));

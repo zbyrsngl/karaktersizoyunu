@@ -1,7 +1,8 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #0f172a; color: #f8fafc;
-    font-family: 'Arial Black', Arial, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
-#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    font-family: 'Arial Black', Arial, sans-serif; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; touch-action: manipulation; }
+input { user-select: text; -webkit-user-select: text; }   /* Safari: seçilemeyen kutuya yazı yazılamıyor */
+#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
 /* HUD */
 #hud { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right));
@@ -247,3 +248,22 @@ body.rush #hud .hud-r .hud-row:not(#rush-time) { display: none; }
 .lb-box[hidden] { display: none; }
 .lb-form { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 4px 0 6px; }
 .lb-input { font: bold 16px Arial, sans-serif; padding: 6px 10px; border-radius: 999px; border: 2px solid #facc15; background: #0f172a; color: #fff; width: 170px; }
+
+/* Menüde BAŞLAT hep görünür: kart kayarken altta asılı kalır */
+#install-btn[hidden] { display: none; }
+#menu #start { position: sticky; bottom: 4px; z-index: 2; }
+#menu #start:disabled { opacity: 1; filter: grayscale(0.7); }   /* altından kayan yazılar görünmesin */
+/* Yan tutulan telefon: geniş kart, küçük başlık ve düğmeler */
+@media (max-height: 460px) {
+    .panel { padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+    .card { max-width: 760px; padding: 10px 16px; border-width: 2px; }
+    h1 { font-size: 30px; }
+    .row { gap: 6px; margin: 5px 0; }
+    .chip { padding: 6px 10px; font-size: 12px; }
+    #levels .chip { font-size: 11px; }
+    .desc { margin: 4px 0 6px; font-size: 14px; }
+    .big { padding: 10px; margin: 6px 0; font-size: 19px; }
+    .mid { padding: 7px; }
+    .stars { font-size: 28px; margin: 2px 0; }
+    .score-big { font-size: 22px; }
+}

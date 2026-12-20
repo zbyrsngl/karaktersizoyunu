@@ -1,0 +1,24 @@
+{
+    "id": "./",
+    "name": "HIRHIZ",
+    "short_name": "HIRHIZ",
+    "description": "HIRHIZ: 10 bölümlük hiciv platform oyunu. 2D ve 3D, 6 dilde, telefonda ve tarayıcıda.",
+    "lang": "tr",
+    "start_url": "./",
+    "scope": "./",
+    "display": "fullscreen",
+    "display_override": ["fullscreen", "standalone"],
+    "orientation": "landscape",
+    "background_color": "#1e1b4b",
+    "theme_color": "#1e1b4b",
+    "categories": ["games"],
+    "icons": [
+        { "src": "resimler/ikon/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "resimler/ikon/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "resimler/ikon/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ],
+    "shortcuts": [
+        { "name": "HIRHIZ 2D", "url": "./", "icons": [{ "src": "resimler/ikon/icon-192.png", "sizes": "192x192" }] },
+        { "name": "HIRHIZ 3D", "url": "3d/", "icons": [{ "src": "resimler/ikon/icon-192.png", "sizes": "192x192" }] }
+    ]
+}

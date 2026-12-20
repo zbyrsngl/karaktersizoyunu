@@ -2,14 +2,14 @@
 // Gün batımında Boğaz kıyısı: solda deniz ve Boğaz Köprüsü, sağda tepedeki villalar ve servi ağaçları, Arnavut kaldırımı sahil yolu.
 // Kasetler toplanır (hepsi "MONTAJ!"), polisler rüşvetle susturulur; villa balkonlarındaki SINAYPIRCILAR'a ancak rüşvet atarak ulaşılır.
 // Demir kapıdan geçince canavar DEV ÇELİK KASA (boss_kasa.js); yenilince Cengiz gelir (outro.js).
-import * as THREE from 'three';
-import { tr } from './i18n.js?v=38';
-import { box, mat, canvasTex, fitText, rand } from './util.js?v=38';
-import { T1, T2, HW, ARENA, signBoard, entrySign, tiled } from './world.js?v=38';
-import { spawnKasa } from './boss_kasa.js?v=38';
-import { cengizOutro } from './outro.js?v=38';
-import './police.js?v=38';
-import { Batch, person, crowd, poseCycle, bubbleTalk, looks, HOLD, table, chair, mat4 } from './decor.js?v=38';
+import * as THREE from '../vendor/three.module.min.js';
+import { tr } from './i18n.js?v=39';
+import { box, mat, canvasTex, fitText, rand } from './util.js?v=39';
+import { T1, T2, HW, ARENA, signBoard, entrySign, tiled } from './world.js?v=39';
+import { spawnKasa } from './boss_kasa.js?v=39';
+import { cengizOutro } from './outro.js?v=39';
+import './police.js?v=39';
+import { Batch, person, crowd, poseCycle, bubbleTalk, looks, HOLD, table, chair, mat4 } from './decor.js?v=39';
 
 const NEWS = ["'SIFIRLA' SES KAYDI İNTERNETE DÜŞTÜ", "KAYITLARA 'MONTAJ' DEDİ", "KAYITTA: '30 MİLYON AVRO DAHA VAR'"];
 // Sağdaki boş alanda olaylar: polis dinleme odası, siyah minibüste gizli dinleme, Bilal'in basın toplantısı (villalar buralarda açılır)

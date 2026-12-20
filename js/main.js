@@ -19,10 +19,20 @@ const VER = ((document.currentScript && document.currentScript.src.match(/[?&]v=
 document.querySelectorAll('.lang-btn[data-lang]').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
 applyLang(lang);
 updateBestUi();
-$('pause-btn').addEventListener('click', () => setUserPause(!userPaused));
+$('pause-btn').addEventListener('click', () => { if(userPaused) goFullscreenLandscape(); setUserPause(!userPaused); });
 $('restart-btn').addEventListener('click', restartFromPause);
 // Başka sekmeye geçince oyun kendiliğinden durur
-document.addEventListener('visibilitychange', () => { if(document.hidden) { setUserPause(true); saveBest(); } });
+document.addEventListener('visibilitychange', () => {
+    if(document.hidden) { setUserPause(true); saveBest(); releaseKeys(); $('intro-music').pause(); if(audioCtx) audioCtx.suspend(); }
+    else { wakeAudio(); if(introRAF && $('sound-btn') && $('sound-btn').dataset.on) $('intro-music').play().catch(() => {}); }
+});
+// iPhone sesi telefon görüşmesi / uygulama değişimi sonrası kapatır ve ancak dokunuşla açtırır
+window.addEventListener('pointerdown', wakeAudio, true);
+// Pencere odağını kaybedince tuşun bırakıldığı haberi gelmez: karakter kendi kendine yürümesin
+function releaseKeys() { keys.a = keys.d = keys.s = keys.w = false; releaseJump(); }
+window.addEventListener('blur', releaseKeys);
+// Tıklanan düğme odakta kalmasın: yoksa Boşluk (zıpla) o düğmeye yeniden basar
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if(b && gameStarted) b.blur(); });
 
 window.onkeydown = e => {
     if(e.target && e.target.tagName === 'INPUT') return;   // sıralamaya isim yazılırken oyun tuşları çalışmaz
@@ -111,3 +121,5 @@ window.onresize = () => {
     player.y += dy;
     if(boss) boss.y += dy;
 };
+// iPhone ekran dönünce yeni ölçüyü geç verir: dönüş bittikten sonra bir kez daha ölç
+window.addEventListener('orientationchange', () => setTimeout(() => window.dispatchEvent(new Event('resize')), 350));

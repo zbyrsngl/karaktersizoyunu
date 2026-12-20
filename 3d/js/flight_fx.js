@@ -2,11 +2,11 @@
 //   - Türk F-16'ları arkadan gelip ses duvarını aşarak yanından geçer: buhar konisi, art yakıcı, çift BUM, ekran sallanır
 //   - uçağın seyir ışıkları (sol kırmızı, sağ yeşil, beyaz flaş), sert dönüşte kanat ucu buhar izleri, hafif türbülans
 //   - hız çizgileri, yakında akan bulut kümeleri, uzakta yanıp sönen yolcu uçakları, yerden gökyüzünü tarayan projektörler
-import * as THREE from 'three';
-import { G } from './state.js?v=38';
-import { floatText, addTrauma } from './fx.js?v=38';
-import { jetPass, sonicBoom } from './audio.js?v=38';
-import { box, mat, canvasTex, rand } from './util.js?v=38';
+import * as THREE from '../vendor/three.module.min.js';
+import { G } from './state.js?v=39';
+import { floatText, addTrauma } from './fx.js?v=39';
+import { jetPass, sonicBoom } from './audio.js?v=39';
+import { box, mat, canvasTex, rand } from './util.js?v=39';
 
 const SPEED = 30;
 

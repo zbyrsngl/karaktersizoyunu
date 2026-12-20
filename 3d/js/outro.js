@@ -3,13 +3,13 @@
 // Kafalar 2D'deki gibi fotoğraftan kesilir ve hep kameraya döner.
 //   3. bölüm: Cengiz (../resimler/cengiz.png) "Bu milletin a. koyacağız"
 //   4. bölüm: HIRHIZ "Bir savcı 2 polisle hepinizi bitiririm!", sonra sonpeygamber resmindeki adam parmağını sallayarak konuşur
-import * as THREE from 'three';
-import { G, toast } from './state.js?v=38';
-import { burst } from './fx.js?v=38';
-import { limb, walkPose, sharpen } from './models.js?v=38';
-import { playSfx } from './audio.js?v=38';
-import { box, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp } from './util.js?v=38';
-import { ARENA } from './world.js?v=38';
+import * as THREE from '../vendor/three.module.min.js';
+import { G, toast } from './state.js?v=39';
+import { burst } from './fx.js?v=39';
+import { limb, walkPose, sharpen } from './models.js?v=39';
+import { playSfx } from './audio.js?v=39';
+import { box, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp } from './util.js?v=39';
+import { ARENA } from './world.js?v=39';
 
 // Fotoğraftan elips kesimli kafa dokusu: src içindeki [sx, sy, sw, sh] kutusu, elips [cx, cy, rx, ry] (kutuya göre).
 // İsteğe bağlı [.., rxB, ryB]: alt yarı ayrı ölçülerle (yumurta biçimi: çeneye doğru daralır, yaka/arka plan girmez)

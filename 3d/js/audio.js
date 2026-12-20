@@ -53,8 +53,13 @@ try { muted = localStorage.getItem('hirhizMute') === '1'; } catch (e) {}
 const music = new Audio();
 music.loop = true; music.volume = 0.35;
 
+// Sekme arkadayken sus, dönünce aç. iPhone telefon görüşmesi / uygulama değişimi sonrası sesi ancak dokunuşla açtırır
+const wake = () => { if (ac && ac.state !== 'running' && !document.hidden) ac.resume().catch(() => {}); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); else if (ac) ac.suspend(); });
+addEventListener('pointerdown', wake, true);
+
 export function unlockAudio() {
-    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    if (ac) { wake(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ac = new AC();

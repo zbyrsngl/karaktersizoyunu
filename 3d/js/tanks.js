@@ -1,12 +1,12 @@
 // HIRHIZ 3D — 5. bölüm düşmanı: MİNİ TANK. Kapağından miğferli bir asker başı çıkar.
 // Ağır ağır döner ve yaklaşır; namluyu çevirip (başında kırmızı !) mermi atar. Üstüne zıplanır, balyozla vurulur;
 // rüşvet atılınca TESLİM olur: kapaktan beyaz bayrak çıkar, geri geri gidip kaybolur.
-import * as THREE from 'three';
-import { G, diff } from './state.js?v=38';
-import { burst, addTrauma } from './fx.js?v=38';
-import { playSfx } from './audio.js?v=38';
-import { box, mat, canvasTex, dampAngle, angDiff } from './util.js?v=38';
-import { TYPES, patrol, stepToward, go, finish, handPos, shootStraight } from './enemies.js?v=38';
+import * as THREE from '../vendor/three.module.min.js';
+import { G, diff } from './state.js?v=39';
+import { burst, addTrauma } from './fx.js?v=39';
+import { playSfx } from './audio.js?v=39';
+import { box, mat, canvasTex, dampAngle, angDiff } from './util.js?v=39';
+import { TYPES, patrol, stepToward, go, finish, handPos, shootStraight } from './enemies.js?v=39';
 
 let camoTex = null;
 export function tankCamo() {

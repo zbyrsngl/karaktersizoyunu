@@ -2,9 +2,9 @@
 // İnsanlar kutulardan yapılır ve bir grup tek bir ağa (vertex renkli) birleştirilir: 30 kişi = 1 çizim (telefon performansı).
 // Pozlar: stand, sit (yere oturmuş, piknik), chair (sandalyede), ruku, secde, kneel (tahiyyat), cheer (kollar havada), point (vaaz).
 // Hareket: bir grubun farklı pozlu kopyaları sırayla gösterilir (namaz, alkış, vaaz), ya da ağ topluca sallanır.
-import * as THREE from 'three';
-import { G } from './state.js?v=38';
-import { textSprite, disposeSprite, rand } from './util.js?v=38';
+import * as THREE from '../vendor/three.module.min.js';
+import { G } from './state.js?v=39';
+import { textSprite, disposeSprite, rand } from './util.js?v=39';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
 const BP = BOX.attributes.position.array, BN = BOX.attributes.normal.array;

@@ -4,19 +4,19 @@
 //   SELO: ♪ bağlamadan notalar (süzülerek düşer) · AİHM KARARI (gökten kâğıt yağar, kalkanı kaldır) · "SENİ BAŞKAN... YAPTIRMAYACAĞIZ!" (çift şok dalgası)
 //   EKREM: ♥ kalpler · ✔ oy pusulası yağmuru; yenilince "YSK: SEÇİM İPTAL!" → SEÇİM TEKRARI (daha büyük, 22 can, + şok dalgası, + maraton koşusu)
 // Yenilince yukarıdan hücre parmaklığı iner (jailOutro): SELO içeride bağlama çalar, EKREM el sallar.
-import * as THREE from 'three';
-import { tr, tf } from './i18n.js?v=38';
-import { G, diff, addScore, toast } from './state.js?v=38';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=38';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=38';
-import { playSfx } from './audio.js?v=38';
-import { makeRing } from './hazards.js?v=38';
-import { limb, walkPose } from './models.js?v=38';
-import { groundAt } from './physics.js?v=38';
-import { box, mat, canvasTex, fitText, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=38';
-import { ARENA } from './world.js?v=38';
-import { hitsPlayer, killProj } from './enemies.js?v=38';
-import { showBossBar, setBossBar } from './boss_core.js?v=38';
+import * as THREE from '../vendor/three.module.min.js';
+import { tr, tf } from './i18n.js?v=39';
+import { G, diff, addScore, toast } from './state.js?v=39';
+import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=39';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=39';
+import { playSfx } from './audio.js?v=39';
+import { makeRing } from './hazards.js?v=39';
+import { limb, walkPose } from './models.js?v=39';
+import { groundAt } from './physics.js?v=39';
+import { box, mat, canvasTex, fitText, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=39';
+import { ARENA } from './world.js?v=39';
+import { hitsPlayer, killProj } from './enemies.js?v=39';
+import { showBossBar, setBossBar } from './boss_core.js?v=39';
 
 // --- ORTAK KAFA ---
 // Ten rengi kafa, kulaklar, kaşlar, gözler, burun, geniş gülüş (dişler); saçı modele göre eklenir

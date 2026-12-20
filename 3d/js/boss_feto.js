@@ -6,18 +6,18 @@
 // Canı yarıya inince "YA ALLAH!" diye öfkelenir (sfx/feto2_greet.mp3), hızlanır.
 // Hasar: balyoz 2, üstüne zıplama 2, kelepçe 1.
 // 8. bölüm FETÖ: SON (opts.son): "YA ALLAH!" diye gelir, daha hızlı kovalar, oyuncu rafa çıkınca zıplayıp peşinden gelir (moveBody fiziği).
-import * as THREE from 'three';
-import { G, diff, addScore, toast } from './state.js?v=38';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=38';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=38';
-import { playSfx } from './audio.js?v=38';
-import { makeRing } from './hazards.js?v=38';
-import { limb, walkPose } from './models.js?v=38';
-import { groundAt, moveBody } from './physics.js?v=38';
-import { box, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=38';
-import { ARENA } from './world.js?v=38';
-import { hitsPlayer, killProj } from './enemies.js?v=38';
-import { showBossBar, setBossBar } from './boss_core.js?v=38';
+import * as THREE from '../vendor/three.module.min.js';
+import { G, diff, addScore, toast } from './state.js?v=39';
+import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=39';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=39';
+import { playSfx } from './audio.js?v=39';
+import { makeRing } from './hazards.js?v=39';
+import { limb, walkPose } from './models.js?v=39';
+import { groundAt, moveBody } from './physics.js?v=39';
+import { box, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=39';
+import { ARENA } from './world.js?v=39';
+import { hitsPlayer, killProj } from './enemies.js?v=39';
+import { showBossBar, setBossBar } from './boss_core.js?v=39';
 
 const TOP = 1.9, SKIN = '#e8c4a0';
 
