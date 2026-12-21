@@ -1,38 +1,38 @@
 // HIRHIZ 3D — ana döngü, kamera, ışık, bölüm yükleme, oyun akışı, menüler
 import * as THREE from '../vendor/three.module.min.js';
-import { G, DIFFS, diff, addScore, toast } from './state.js?v=39';
-import { initInput, pollInput, consumePresses, clearAll, input, releasePointer } from './input.js?v=39';
-import { buildWorld, updateWorld, ARENA, HW, makeBag, makeItem, START_Z } from './world.js?v=39';
-import { updatePowers, applyPower, POWER_MAKERS } from './powerups.js?v=39';
-import { updateStreets, resetStreets } from './streets.js?v=39';
-import { createPlayer, resetPlayer, updatePlayer, updateHearts, addCollected, faceCamera, hurtPlayer } from './player.js?v=39';
-import { spawnEnemies, clearEnemies, updateEnemies, hammerHit, throwAmmo } from './enemies.js?v=39';
-import { updateHazards, clearHazards } from './hazards.js?v=39';
-import { updateBoss, removeBoss } from './boss_core.js?v=39';
-import { updateNeckBombs, clearNeckBombs } from './abiler.js?v=39';
-import { toggleGorilla, setGorilla, updateGorilla, throwBanana } from './gorilla.js?v=39';
-import { initFx, updateFx, clearFx, spawnFx, burst, floatText, shake, addTrauma, punch, updateJuiceReal, updateRecoils } from './fx.js?v=39';
-import { unlockAudio, playSfx, playMusic, stopMusic, isMuted, setMuted } from './audio.js?v=39';
-import { damp, angDiff, clamp, canvasTex } from './util.js?v=39';
-import { initGrenades, updateGrenades, clearGrenades, resetGrenadeStock } from './grenade.js?v=39';
-import { groundAt } from './physics.js?v=39';
-import { playLevelStory, storyOpen } from './story3d.js?v=39';
-import { initNet, updateNet, netEvent, netOn, netSceneChanged, netBeforeDispose, partnerDead, partnerPos, partnerHere, closeNet, coopNow } from './net.js?v=39';
-import { isGuest } from './enemies.js?v=39';
-import { achEvent, achList } from './achievements.js?v=39';
-import { makeRush, rushRecord, mmss } from './bossrush.js?v=39';
-import { lbAfterWon, openRanking, closeRanking, rankingOpen } from './leaderboard.js?v=39';
-import { tr, tf, lang, LANGS, LANG_NAMES, setLang, translateDom, numFmt } from './i18n.js?v=39';
-import { LEVEL1 } from './level1.js?v=39';
-import { LEVEL2 } from './level2.js?v=39';
-import { LEVEL3 } from './level3.js?v=39';
-import { LEVEL4 } from './level4.js?v=39';
-import { LEVEL5 } from './level5.js?v=39';
-import { LEVEL6 } from './level6.js?v=39';
-import { LEVEL7 } from './level7.js?v=39';
-import { LEVEL8 } from './level8.js?v=39';
-import { LEVEL9 } from './level9.js?v=39';
-import { LEVEL10 } from './level10.js?v=39';
+import { G, DIFFS, diff, addScore, toast } from './state.js?v=40';
+import { initInput, pollInput, consumePresses, clearAll, input, releasePointer } from './input.js?v=40';
+import { buildWorld, updateWorld, ARENA, HW, makeBag, makeItem, START_Z } from './world.js?v=40';
+import { updatePowers, applyPower, POWER_MAKERS } from './powerups.js?v=40';
+import { updateStreets, resetStreets } from './streets.js?v=40';
+import { createPlayer, resetPlayer, updatePlayer, updateHearts, addCollected, faceCamera, hurtPlayer } from './player.js?v=40';
+import { spawnEnemies, clearEnemies, updateEnemies, hammerHit, throwAmmo } from './enemies.js?v=40';
+import { updateHazards, clearHazards } from './hazards.js?v=40';
+import { updateBoss, removeBoss } from './boss_core.js?v=40';
+import { updateNeckBombs, clearNeckBombs } from './abiler.js?v=40';
+import { toggleGorilla, setGorilla, updateGorilla, throwBanana } from './gorilla.js?v=40';
+import { initFx, updateFx, clearFx, spawnFx, burst, floatText, shake, addTrauma, punch, updateJuiceReal, updateRecoils } from './fx.js?v=40';
+import { unlockAudio, playSfx, playMusic, stopMusic, isMuted, setMuted } from './audio.js?v=40';
+import { damp, angDiff, clamp, canvasTex } from './util.js?v=40';
+import { initGrenades, updateGrenades, clearGrenades, resetGrenadeStock } from './grenade.js?v=40';
+import { groundAt } from './physics.js?v=40';
+import { playLevelStory, storyOpen } from './story3d.js?v=40';
+import { initNet, updateNet, netEvent, netOn, netSceneChanged, netBeforeDispose, partnerDead, partnerPos, partnerHere, closeNet, coopNow } from './net.js?v=40';
+import { isGuest } from './enemies.js?v=40';
+import { achEvent, achList } from './achievements.js?v=40';
+import { makeRush, rushRecord, mmss } from './bossrush.js?v=40';
+import { lbAfterWon, openRanking, closeRanking, rankingOpen } from './leaderboard.js?v=40';
+import { tr, tf, lang, LANGS, LANG_NAMES, setLang, translateDom, numFmt } from './i18n.js?v=40';
+import { LEVEL1 } from './level1.js?v=40';
+import { LEVEL2 } from './level2.js?v=40';
+import { LEVEL3 } from './level3.js?v=40';
+import { LEVEL4 } from './level4.js?v=40';
+import { LEVEL5 } from './level5.js?v=40';
+import { LEVEL6 } from './level6.js?v=40';
+import { LEVEL7 } from './level7.js?v=40';
+import { LEVEL8 } from './level8.js?v=40';
+import { LEVEL9 } from './level9.js?v=40';
+import { LEVEL10 } from './level10.js?v=40';
 
 const LEVELS = { 1: LEVEL1, 2: LEVEL2, 3: LEVEL3, 4: LEVEL4, 5: LEVEL5, 6: LEVEL6, 7: LEVEL7, 8: LEVEL8, 9: LEVEL9, 10: LEVEL10 };
 const MAX_LEVEL = 10;
@@ -864,7 +864,7 @@ function frame(now) {
 const Q = new URLSearchParams(location.search), T = Q.get('test');
 // Telefon index.html'i ~10 dk önbellekte tutar; yeni sürüm yayındaysa sayfayı yeni adresle bir kez yeniden aç.
 // Dosyalar değişince buradaki VER, version.txt ve bütün ?v= numaraları birlikte artırılır.
-const VER = '39';
+const VER = '40';
 $('ver').textContent = tf('Sürüm {0}', VER);   // ana menüde: telefonda yeni sürümün yüklendiği buradan görülür
 if (!T) fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = v.trim();
@@ -875,7 +875,7 @@ resetLevel();
 showPanel('menu');
 window.bootReady = true;   // boot.js: açılış tamam
 requestAnimationFrame(frame);
-if (T) import('./test.js?v=39').then(m => m.runTest(T, { G, input, camera, startGame: (n) => startGame(n || G.level.id), loadLevel, retry, step, STEP, cam, updateCamera,
+if (T) import('./test.js?v=40').then(m => m.runTest(T, { G, input, camera, startGame: (n) => startGame(n || G.level.id), loadLevel, retry, step, STEP, cam, updateCamera,
     render: () => renderer.render(scene, camera),
     setQuality: (q) => setQuality(q, false), startRush, toMenu, renderLevels, selected: () => selected, quality: () => ({ q: quality, shadow: renderer.shadowMap.enabled, type: renderer.shadowMap.type, ratio: renderer.getPixelRatio(), fog: scene.fog && [scene.fog.near, scene.fog.far], map: sun && sun.shadow.mapSize.x }),
     callsAll: () => { cullFar(); const I = renderer.info; I.autoReset = false; I.reset(); renderer.render(scene, camera); I.autoReset = true; return I.render.calls; },   // gölge geçişi dahil

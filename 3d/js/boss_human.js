@@ -5,18 +5,18 @@
 //   EKREM: ♥ kalpler · ✔ oy pusulası yağmuru; yenilince "YSK: SEÇİM İPTAL!" → SEÇİM TEKRARI (daha büyük, 22 can, + şok dalgası, + maraton koşusu)
 // Yenilince yukarıdan hücre parmaklığı iner (jailOutro): SELO içeride bağlama çalar, EKREM el sallar.
 import * as THREE from '../vendor/three.module.min.js';
-import { tr, tf } from './i18n.js?v=39';
-import { G, diff, addScore, toast } from './state.js?v=39';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=39';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=39';
-import { playSfx } from './audio.js?v=39';
-import { makeRing } from './hazards.js?v=39';
-import { limb, walkPose } from './models.js?v=39';
-import { groundAt } from './physics.js?v=39';
-import { box, mat, canvasTex, fitText, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=39';
-import { ARENA } from './world.js?v=39';
-import { hitsPlayer, killProj } from './enemies.js?v=39';
-import { showBossBar, setBossBar } from './boss_core.js?v=39';
+import { tr, tf } from './i18n.js?v=40';
+import { G, diff, addScore, toast } from './state.js?v=40';
+import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=40';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=40';
+import { playSfx } from './audio.js?v=40';
+import { makeRing } from './hazards.js?v=40';
+import { limb, walkPose } from './models.js?v=40';
+import { groundAt } from './physics.js?v=40';
+import { box, mat, canvasTex, fitText, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=40';
+import { ARENA } from './world.js?v=40';
+import { hitsPlayer, killProj } from './enemies.js?v=40';
+import { showBossBar, setBossBar } from './boss_core.js?v=40';
 
 // --- ORTAK KAFA ---
 // Ten rengi kafa, kulaklar, kaşlar, gözler, burun, geniş gülüş (dişler); saçı modele göre eklenir
