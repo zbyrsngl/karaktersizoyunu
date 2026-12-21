@@ -8,17 +8,17 @@
 // tanker yalnızca ev sahibinde çalışır; misafir ev sahibinin listesini (netState → netApply) çizer. Misafir kendi uçağına değeni
 // kendisi hesaplar ve olay yollar (fl_mhit, fl_jhit, fl_bag); attığı rüşvet ev sahibinde gerçek zarf olur (fl_bribe).
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff, addScore, toast } from './state.js?v=40';
-import { input } from './input.js?v=40';
-import { resetPlayer, hurtPlayer, updateHearts } from './player.js?v=40';
-import { getHeadTex, makeShield } from './models.js?v=40';
-import { makeItem } from './world.js?v=40';
-import { burst, floatText, spawnFx, addTrauma } from './fx.js?v=40';
-import { playSfx } from './audio.js?v=40';
-import { showBossBar, setBossBar } from './boss_core.js?v=40';
-import { box, mat, canvasTex, fitText, textSprite, disposeSprite, clamp, damp, rand } from './util.js?v=40';
-import { initFlightLife, updateFlightLife, clearFlightLife } from './flight_fx.js?v=40';
-import { netEvent } from './net.js?v=40';
+import { G, diff, addScore, toast } from './state.js?v=41';
+import { input } from './input.js?v=41';
+import { resetPlayer, hurtPlayer, updateHearts } from './player.js?v=41';
+import { getHeadTex, makeShield } from './models.js?v=41';
+import { makeItem } from './world.js?v=41';
+import { burst, floatText, spawnFx, addTrauma } from './fx.js?v=41';
+import { playSfx } from './audio.js?v=41';
+import { showBossBar, setBossBar } from './boss_core.js?v=41';
+import { box, mat, canvasTex, fitText, textSprite, disposeSprite, clamp, damp, rand } from './util.js?v=41';
+import { initFlightLife, updateFlightLife, clearFlightLife } from './flight_fx.js?v=41';
+import { netEvent } from './net.js?v=41';
 
 const SPEED = 30;                       // dünyanın arkaya akma hızı (m/s)
 const XMAX = 11, YMIN = 3, YMAX = 17;   // uçağın gidebildiği kutu
