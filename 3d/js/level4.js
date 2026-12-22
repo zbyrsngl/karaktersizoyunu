@@ -4,15 +4,15 @@
 // bayraklı kalabalık. Darbeci askerler (soldiers.js) kelepçe atılarak tutuklanır. Tank barikatı açılınca canavar FETÖ (boss_feto.js);
 // yenilince HIRHIZ konuşur, ardından "son peygamber" adamı gelir (outro.js).
 import * as THREE from '../vendor/three.module.min.js';
-import { tr } from './i18n.js?v=44';
-import { G } from './state.js?v=44';
-import { box, mat, canvasTex, fitText, rand } from './util.js?v=44';
-import { T1, T2, HW, ARENA, signBoard, entrySign } from './world.js?v=44';
-import { spawnFeto } from './boss_feto.js?v=44';
-import { peygamberOutro } from './outro.js?v=44';
-import { playSfx } from './audio.js?v=44';
-import { limb, walkPose } from './models.js?v=44';
-import './soldiers.js?v=44';
+import { tr } from './i18n.js?v=45';
+import { G } from './state.js?v=45';
+import { box, mat, canvasTex, fitText, rand } from './util.js?v=45';
+import { T1, T2, HW, ARENA, signBoard, entrySign } from './world.js?v=45';
+import { spawnFeto } from './boss_feto.js?v=45';
+import { peygamberOutro } from './outro.js?v=45';
+import { playSfx } from './audio.js?v=45';
+import { limb, walkPose } from './models.js?v=45';
+import './soldiers.js?v=45';
 
 const TANKS = [[3.5, -46], [-3.5, -84], [3.5, -120], [-3.5, -158]];   // yoldaki tanklar (kulelerine çıkılır)
 const HULL = 1.5, TURRET = 2.3;

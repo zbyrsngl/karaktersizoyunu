@@ -5,15 +5,15 @@
 //   SIFIRLA!: üstteki sayaç sıfırlanır (sıfırlama sesi), oyuncunun çevresine gökten dolar yağar (kalkan yukarıdan da korur)
 // Saldırıdan sonra kapak bir süre AÇIK kalır: o sırada balyoz (1), kapaktan içeri rüşvet (1) ya da üstüne zıplamak (2) işler.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff, addScore, toast } from './state.js?v=44';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=44';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=44';
-import { playSfx } from './audio.js?v=44';
-import { groundAt } from './physics.js?v=44';
-import { box, mat, canvasTex, angDiff, dampAngle, clamp, rand } from './util.js?v=44';
-import { ARENA } from './world.js?v=44';
-import { throwLob, hitsPlayer, killProj } from './enemies.js?v=44';
-import { showBossBar, setBossBar } from './boss_core.js?v=44';
+import { G, diff, addScore, toast } from './state.js?v=45';
+import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=45';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=45';
+import { playSfx } from './audio.js?v=45';
+import { groundAt } from './physics.js?v=45';
+import { box, mat, canvasTex, angDiff, dampAngle, clamp, rand } from './util.js?v=45';
+import { ARENA } from './world.js?v=45';
+import { throwLob, hitsPlayer, killProj } from './enemies.js?v=45';
+import { showBossBar, setBossBar } from './boss_core.js?v=45';
 
 const HX = 1.1, HZ = 0.8, TOP = 2.4;          // gövdenin yarı eni, yarı derinliği, tepe yüksekliği
 const OPEN_T = 0.57, EXPOSED_T = 1.9, RESET_T = 0.85;

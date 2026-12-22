@@ -2,7 +2,7 @@
 // Sculpt parçaları (küre, kapsül, yumuşak kutu…) biriktirir, mesh() hepsini TEK ağ yapar: ayrıntı artar, çizim sayısı artmaz.
 // Hepsi tek malzeme ve tek doku atlası kullanır: kamuflaj, poşu (kareli), çuval bezi, ahşap, düz renk.
 import * as THREE from '../vendor/three.module.min.js';
-import { canvasTex } from './util.js?v=44';
+import { canvasTex } from './util.js?v=45';
 
 // Atlas bölgeleri [u, v, en, boy] (v alttan); kenarlarda pay var ki uzaktan renkler karışmasın
 const REG = { camo: [0.01, 0.51, 0.48, 0.48], scarf: [0.51, 0.51, 0.48, 0.48], burlap: [0.01, 0.01, 0.48, 0.48], wood: [0.51, 0.01, 0.23, 0.48], stone: [0.765, 0.01, 0.185, 0.48], plain: [0.985, 0.25, 0, 0] };

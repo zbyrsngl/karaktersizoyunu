@@ -1,7 +1,7 @@
 // HIRHIZ 3D — 9. bölümün barikatları: kum torbası mevzileri, taş-kütük-lastik barikatları, cephane sandıkları, dikenli tel.
 // Her barikat tek ağdır (sculpt.js). DAG_PROPS: streets.js'in yola dağıttığı siperler; bags/barrier: terrorists.js siperleri.
 import * as THREE from '../vendor/three.module.min.js';
-import { Sculpt } from './sculpt.js?v=44';
+import { Sculpt } from './sculpt.js?v=45';
 
 const SAND = ['#b39b6b', '#a48c5e', '#c2ac7c', '#95805a'], WOOD = ['#8a5a30', '#744823', '#9b6a3b'], STONE = ['#8d877f', '#79736c', '#a09a91', '#6b655f'];
 const TAU = Math.PI * 2;
