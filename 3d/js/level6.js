@@ -1,5 +1,5 @@
 // HIRHIZ 3D — 6. BÖLÜM: DARBE PLANINI ENİŞTEDEN ÖĞREN! (uçuş; bütün oyun flight.js'te)
-import { makeFlightMode } from './flight.js?v=41';
+import { makeFlightMode } from './flight.js?v=43';
 
 const mode = makeFlightMode();
 export const LEVEL6 = {
@@ -7,7 +7,7 @@ export const LEVEL6 = {
     desc: 'Uçakla İstanbul\'a uç! Darbeci jetlere rüşvet at, füzeleri kalkanla durdur, TANKER UÇAK\'ı düşür!',
     mission: 'DARBECİ JETLERİ RÜŞVETLE TESLİM AL!',
     music: '../intro_title.mp3',
-    sky: ['#020617', '#1e1b4b', '#4c1d95'], fog: '#2e1f63', hemi: ['#c7d2fe', '#1e1b4b', 1.3], sun: ['#e0e7ff', 1.3],
+    sky: ['#3f78d8', '#8fb8ee', '#c9d9ee'], fog: '#a9bfdf', hemi: ['#bcd4ff', '#a8673f', 1.1], sun: ['#fff0d8', 3.2], far: 1300,
     target: 12, ammo: 'bribe', ammoName: 'RÜŞVET',
     collect: { kind: 'bag', icon: '💰', name: 'Kul hakkı torbası', word: 'KUL HAKKI!' },
     mode, hint: mode.hint,

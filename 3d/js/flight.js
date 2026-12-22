@@ -1,4 +1,5 @@
-// HIRHIZ 3D — 6. bölüm: UÇUŞ. HIRHIZ'ın uçağı Marmaris'ten İstanbul'a uçar (gece, bulutların üstü).
+// HIRHIZ 3D — 6. bölüm: UÇUŞ. HIRHIZ'ın savaş uçağı Marmaris'ten İstanbul'a kanyonun içinden, radara yakalanmadan uçar.
+// Dünya canyon.js'te (kanyon, nehir, gök), uçaklar ve duman jets.js'te.
 // Oyun "uçağa göre" koordinatta oynanır: uçak yalnızca sağa-sola / yukarı-aşağı gider, bulutlar ve yer arkaya akar.
 // Darbeci jetler önden gelir ve füze atar; rüşvet zarfı (sol tık / Enter / □) düz ileri gider, değdiği jetin pilotu
 // zarfı kapıp paraşütle atlar ("TESLİM!"). Kalkan (E / sağ tık / △) önden gelen füzeyi durdurur.
@@ -8,70 +9,43 @@
 // tanker yalnızca ev sahibinde çalışır; misafir ev sahibinin listesini (netState → netApply) çizer. Misafir kendi uçağına değeni
 // kendisi hesaplar ve olay yollar (fl_mhit, fl_jhit, fl_bag); attığı rüşvet ev sahibinde gerçek zarf olur (fl_bribe).
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff, addScore, toast } from './state.js?v=41';
-import { input } from './input.js?v=41';
-import { resetPlayer, hurtPlayer, updateHearts } from './player.js?v=41';
-import { getHeadTex, makeShield } from './models.js?v=41';
-import { makeItem } from './world.js?v=41';
-import { burst, floatText, spawnFx, addTrauma } from './fx.js?v=41';
-import { playSfx } from './audio.js?v=41';
-import { showBossBar, setBossBar } from './boss_core.js?v=41';
-import { box, mat, canvasTex, fitText, textSprite, disposeSprite, clamp, damp, rand } from './util.js?v=41';
-import { initFlightLife, updateFlightLife, clearFlightLife } from './flight_fx.js?v=41';
-import { netEvent } from './net.js?v=41';
+import { G, diff, addScore, toast } from './state.js?v=43';
+import { input } from './input.js?v=43';
+import { resetPlayer, hurtPlayer, updateHearts } from './player.js?v=43';
+import { getHeadTex, makeShield } from './models.js?v=43';
+import { makeItem } from './world.js?v=43';
+import { burst, floatText, spawnFx, addTrauma } from './fx.js?v=43';
+import { playSfx } from './audio.js?v=43';
+import { showBossBar, setBossBar } from './boss_core.js?v=43';
+import { box, mat, canvasTex, fitText, textSprite, disposeSprite, clamp, damp, rand } from './util.js?v=43';
+import { initFlightLife, updateFlightLife, clearFlightLife } from './flight_fx.js?v=43';
+import { netEvent } from './net.js?v=43';
+import { addCanyon, moveCanyon, canyonCamera, WATER_Y } from './canyon.js?v=43';
+import { buildFighter, buildTankerBody, makeFlame, makeSmoke } from './jets.js?v=43';
 
-const SPEED = 30;                       // dünyanın arkaya akma hızı (m/s)
+const SPEED = 30;                       // havadaki şeylerin (torba, duman) arkaya akma hızı (m/s)
+const GROUND = 78;                      // kanyonun akma hızı (m/s): alçak uçuşun hız hissi
 const XMAX = 11, YMIN = 3, YMAX = 17;   // uçağın gidebildiği kutu
 const HOME = new THREE.Vector3(0, 9, 0);
 const BAGS = 10;
 const r2 = v => Math.round(v * 100) / 100, r1 = v => Math.round(v * 10) / 10;
 
 // --- MODELLER ---
-// HIRHIZ'ın uçağı (-Z yönüne uçar): beyaz gövde, kırmızı şerit ve kuyruk, kokpitte HIRHIZ'ın yüzü (hep kameraya döner)
+// HIRHIZ'ın uçağı (-Z yönüne uçar): çift motorlu, kamuflajlı savaş jeti; kokpitte HIRHIZ'ın yüzü (hep kameraya döner)
 function buildPlane() {
-    const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
-    const fus = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.45, 6, 12), mat('#f8fafc')); fus.rotation.x = Math.PI / 2; fus.castShadow = true; body.add(fus);
-    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 8), mat('#f8fafc')); nose.scale.set(1, 1, 1.6); nose.position.z = -3; body.add(nose);
-    body.add(box(1.12, 0.14, 4.6, '#b91c1c', 0, -0.18, 0.1, false));                      // kırmızı şerit
-    for (let i = 0; i < 6; i++) [-1, 1].forEach(s => body.add(box(0.02, 0.16, 0.2, '#1e3a8a', s * 0.55, 0.12, -1.6 + i * 0.55, false)));   // pencereler
-    const wing = box(7.2, 0.12, 1.5, '#cbd5e1', 0, -0.15, 0.3); body.add(wing);
-    [-1, 1].forEach(s => {
-        const w = box(0.5, 0.12, 0.9, '#e30a17', s * 3.5, -0.15, 0.55, false); body.add(w);   // kanat ucu
-        const eng = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 1.1, 8), mat('#64748b')); eng.rotation.x = Math.PI / 2; eng.position.set(s * 1.7, -0.45, 0.1); body.add(eng);
-    });
-    body.add(box(2.6, 0.1, 0.9, '#cbd5e1', 0, 0.05, 2.6));                                // yatay kuyruk
-    const fin = box(0.12, 1.4, 1.1, '#e30a17', 0, 0.85, 2.55); body.add(fin);              // dikey kuyruk (bayrak kırmızısı)
-    const moon = new THREE.Mesh(new THREE.CircleGeometry(0.28, 14), new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide })); moon.rotation.y = Math.PI / 2; moon.position.set(0.07, 0.95, 2.55); body.add(moon);
-    const moon2 = new THREE.Mesh(new THREE.CircleGeometry(0.23, 14), new THREE.MeshBasicMaterial({ color: '#e30a17', side: THREE.DoubleSide })); moon2.rotation.y = Math.PI / 2; moon2.position.set(0.08, 0.95, 2.5); body.add(moon2);
-    // kokpit camı ve yüz
-    const glass = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#93c5fd', transparent: true, opacity: 0.45, depthWrite: false }));
-    glass.scale.set(1, 1.1, 1.7); glass.position.set(0, 0.32, -1.9); body.add(glass);
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.53), new THREE.MeshBasicMaterial({ map: getHeadTex(), transparent: true, alphaTest: 0.4, side: THREE.DoubleSide }));
-    face.position.set(0, 1.05, -1.85); root.add(face);
-    // motor alevleri
-    const flames = [-1.7, 1.7].map(x => {
-        const f = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.9, 8), new THREE.MeshBasicMaterial({ color: '#fb923c', transparent: true, opacity: 0.85 }));
-        f.rotation.x = -Math.PI / 2; f.position.set(x, -0.45, 1.1); body.add(f); return f;
-    });
+    const { root, body, flames } = buildFighter('mine');
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.2), new THREE.MeshBasicMaterial({ map: getHeadTex(), transparent: true, alphaTest: 0.4, side: THREE.DoubleSide }));
+    face.position.set(0, 0.97, -2.4); face.renderOrder = 1; body.add(face);   // cam fanusun içinde
     // kalkan: uçağın önünde büyük "DİN" kalkanı
-    const shield = makeShield(4.2); shield.position.set(0, 0.3, -4.4); shield.visible = false; root.add(shield);
+    const shield = makeShield(4.2); shield.position.set(0, 0.3, -6.2); shield.visible = false; root.add(shield);
     return { root, body, face, flames, shield };
 }
 
 // Darbeci jet (+Z yönüne, oyuncuya doğru uçar)
 function buildJet() {
-    const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
-    const fus = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 4.6, 8), mat('#64748b')); fus.rotation.x = Math.PI / 2; body.add(fus);
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.3, 8), mat('#475569')); nose.rotation.x = Math.PI / 2; nose.position.z = 2.9; body.add(nose);
-    const wingGeo = new THREE.BufferGeometry();
-    wingGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 1.2, -2.6, 0, -1.4, 0, 0, -1.6, 0, 0, 1.2, 0, 0, -1.6, 2.6, 0, -1.4], 3));
-    wingGeo.computeVertexNormals();
-    const wing = new THREE.Mesh(wingGeo, new THREE.MeshLambertMaterial({ color: '#475569', side: THREE.DoubleSide })); body.add(wing);
-    const fin = box(0.08, 1.1, 0.9, '#475569', 0, 0.6, -1.7); body.add(fin);
-    body.add(box(1.6, 0.06, 0.6, '#475569', 0, 0, -2));
-    const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.26, 8, 6), new THREE.MeshLambertMaterial({ color: '#0ea5e9', emissive: '#0c4a6e' })); canopy.scale.set(1, 0.8, 2.2); canopy.position.set(0, 0.3, 1.3); body.add(canopy);
-    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.25, 1, 8), new THREE.MeshBasicMaterial({ color: '#fb923c', transparent: true, opacity: 0.85 }));
-    flame.rotation.x = Math.PI / 2; flame.position.z = -2.8; body.add(flame);
+    const f = buildFighter('foe'), root = new THREE.Group(), body = f.root; root.add(body);
+    body.rotation.y = Math.PI; body.scale.setScalar(0.72);
+    const flame = { scale: { set: (x, y, z) => f.flames.forEach(m => m.scale.set(x, y, z)) } };
     return { root, body, flame };
 }
 
@@ -91,20 +65,7 @@ function buildPilot(withBribe) {
 // TANKER UÇAK: dev gri gövde, dört motor, burnunda kızgın gözler (+Z yönüne, oyuncuya bakar)
 function buildTanker() {
     const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
-    const fus = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.3, 18, 14), mat('#94a3b8')); fus.rotation.x = Math.PI / 2; body.add(fus);
-    const nose = new THREE.Mesh(new THREE.SphereGeometry(1.6, 14, 10), mat('#94a3b8')); nose.scale.set(1, 0.95, 1.5); nose.position.z = 9; body.add(nose);
-    const wing = box(26, 0.35, 4, '#64748b', 0, -0.3, -1); wing.rotation.y = 0; body.add(wing);
-    [-1, 1].forEach(s => {
-        const tip = box(4, 0.35, 3, '#64748b', s * 12, -0.3, -2.6); tip.rotation.y = -s * 0.35; body.add(tip);
-        [4.5, 8.5].forEach(x => {
-            const e = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 2.6, 10), mat('#334155')); e.rotation.x = Math.PI / 2; e.position.set(s * x, -1.1, 0.2); body.add(e);
-            const f = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.6, 8), new THREE.MeshBasicMaterial({ color: '#fb923c', transparent: true, opacity: 0.8 }));
-            f.rotation.x = -Math.PI / 2; f.position.set(s * x, -1.1, -1.9); body.add(f);
-        });
-    });
-    body.add(box(9, 0.3, 2.4, '#64748b', 0, 0.4, -8.2));               // yatay kuyruk
-    body.add(box(0.35, 4.2, 3, '#475569', 0, 2.6, -8));               // dikey kuyruk
-    const boom = box(0.25, 0.25, 6, '#334155', 0, -1.5, -10); boom.rotation.x = -0.35; body.add(boom);   // yakıt borusu
+    buildTankerBody(body);
     // burunda kızgın yüz
     const eyes = [], brows = [];
     [-1, 1].forEach(s => {
@@ -166,7 +127,7 @@ function missileMesh() {
     const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner);
     const b = new THREE.Mesh(MIS_GEO, mat('#f8fafc')); b.rotation.x = Math.PI / 2; inner.add(b);
     const n = new THREE.Mesh(MIS_NOSE, mat('#dc2626')); n.rotation.x = Math.PI / 2; n.position.z = 0.72; inner.add(n);
-    const f = new THREE.Mesh(MIS_NOSE, new THREE.MeshBasicMaterial({ color: '#f97316' })); f.rotation.x = -Math.PI / 2; f.position.z = -0.7; inner.add(f);
+    const f = makeFlame(0.45, 1.3).g; f.rotation.y = Math.PI; f.position.z = -0.55; inner.add(f);
     const glow = new THREE.Sprite(GLOW_MAT); glow.scale.set(1.6, 1.6, 1); g.add(glow);
     return { g, inner };
 }
@@ -191,62 +152,25 @@ export function makeFlightMode() {
     const GUEST = () => NET() && G.net.guest;
 
     mode.build = (scene, L) => {
-        scene.fog = new THREE.Fog(L.fog, 70, 230);
+        scene.fog = new THREE.Fog(L.fog, 160, 1300);
         const W = { L, solids: [], items: [], bricks: [], movers: [] };
-        F = { scene, W, jets: [], missiles: [], bribes: [], bags: [], fxObjs: [], clouds: [], tanker: null, nid: 0, gone: new Set(), mate: null };
-        // Yıldızlar ve ay
-        const starG = new THREE.BufferGeometry(), sp = [];
-        for (let i = 0; i < 600; i++) { const a = rand(-1.6, 1.6), e = rand(0.05, 1.3), r = 200; sp.push(Math.sin(a) * Math.cos(e) * r, Math.sin(e) * r, -Math.cos(a) * Math.cos(e) * r); }
-        starG.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
-        F.stars = new THREE.Points(starG, new THREE.PointsMaterial({ color: '#e0e7ff', size: 0.7, fog: false })); scene.add(F.stars);
-        const moon = new THREE.Mesh(new THREE.CircleGeometry(8, 28), new THREE.MeshBasicMaterial({ color: '#fef9c3', fog: false })); moon.position.set(60, 70, -180); moon.lookAt(0, 9, 0); scene.add(moon);
-        F.moon = moon;
-        // Aşağıda gece: deniz ve şehir ışıkları (doku akar)
-        const ground = canvasTex(256, 256, (g) => {
-            g.fillStyle = '#0b1433'; g.fillRect(0, 0, 256, 256);
-            g.fillStyle = '#111827'; g.fillRect(128, 0, 128, 256);
-            for (let i = 0; i < 500; i++) { g.fillStyle = ['#fde68a', '#fbbf24', '#fef3c7'][i % 3]; g.fillRect(128 + Math.random() * 128 | 0, Math.random() * 256 | 0, 2, 2); }
-            for (let i = 0; i < 80; i++) { g.fillStyle = '#1e3a8a'; g.fillRect(Math.random() * 120 | 0, Math.random() * 256 | 0, 10, 1); }
-        }, { repeat: [3, 6], pixel: true });
-        F.groundTex = ground;
-        const gm = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), new THREE.MeshBasicMaterial({ map: ground }));
-        gm.rotation.x = -Math.PI / 2; gm.position.set(0, -60, -200); scene.add(gm);
-        // Bulutlar: oyun kutusunun dışında (görüşü kapatmasın), arkaya akar
-        const puff = new THREE.IcosahedronGeometry(1, 1);
-        const cm = [new THREE.MeshLambertMaterial({ color: '#cbd5e1', flatShading: true }), new THREE.MeshLambertMaterial({ color: '#94a3b8', flatShading: true })];
-        for (let i = 0; i < 34; i++) {
-            const c = new THREE.Group();
-            const n = 3 + (i % 3);
-            for (let k = 0; k < n; k++) { const m = new THREE.Mesh(puff, cm[k % 2]); const s = rand(2.5, 5); m.scale.set(s * 1.4, s * 0.7, s); m.position.set(rand(-4, 4), rand(-0.6, 0.8), rand(-3, 3)); c.add(m); }
-            placeCloud(c, rand(-320, 20));
-            scene.add(c); F.clouds.push(c);
-        }
-        // Pankartlı uçaklar (uzakta, yavaşça arkaya kalır)
-        F.banners = [["DARBE GİRİŞİMİ! KÖPRÜLER KAPATILDI", -60, 14, -140], ["UÇAK İSTANBUL'A İNECEK Mİ?", 70, 22, -260]].map(([t, x, y, z]) => {
-            const b = bannerPlane(t); b.position.set(x, y, z); scene.add(b); return b;
+        F = { scene, W, jets: [], missiles: [], bribes: [], bags: [], fxObjs: [], tanker: null, nid: 0, gone: new Set(), mate: null };
+        F.canyon = addCanyon(scene);
+        F.smoke = makeSmoke(scene);
+        // Pankartlı uçaklar (kanyonun ağzının üstünde, yavaşça arkaya kalır)
+        F.banners = [["DARBE GİRİŞİMİ! KÖPRÜLER KAPATILDI", -30, 40, -170], ["UÇAK İSTANBUL'A İNECEK Mİ?", 32, 46, -340]].map(([t, x, y, z]) => {
+            const b = bannerPlane(t); b.position.set(x, y, z); b.rotation.y = x < 0 ? 0.55 : -0.55; b.scale.setScalar(1.3); scene.add(b); return b;
         });
         // HIRHIZ'ın uçağı
         F.plane = buildPlane(); scene.add(F.plane.root);
         F.pos = F.plane.root.position; F.vel = new THREE.Vector3();
-        // daha dolu gök: yakından geçen alçak bulut kümeleri
-        for (let i = 0; i < 16; i++) {
-            const c = new THREE.Group();
-            for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(puff, cm[k % 2]); const s = rand(4, 8); m.scale.set(s * 1.6, s * 0.5, s); m.position.set(rand(-8, 8), rand(-1, 1), rand(-6, 6)); c.add(m); }
-            c.position.set(rand(-120, 120), rand(-22, -12), rand(-320, 20)); scene.add(c); F.clouds.push(c);
-        }
         initFlightLife(F, scene);
         return W;
     };
-    function placeCloud(c, z) {
-        let x = rand(-90, 90), y = rand(-25, 40);
-        if (Math.abs(x) < 20 && y > -8 && y < 26) y = Math.random() < 0.5 ? rand(-25, -10) : rand(28, 40);
-        c.position.set(x, y, z);
-    }
-
     function clearAll() {
         const sc = F.scene;
         [...F.jets, ...F.missiles, ...F.bribes, ...F.bags, ...F.fxObjs].forEach(o => sc.remove(o.mesh || o.g || o.root));
-        F.jets = []; F.missiles = []; F.bribes = []; F.bags = []; F.fxObjs = []; F.gone.clear();
+        F.jets = []; F.missiles = []; F.bribes = []; F.bags = []; F.fxObjs = []; F.gone.clear(); F.smoke.clear();
         if (F.tanker) { sc.remove(F.tanker.m.root); F.tanker = null; G.boss = null; }
         document.getElementById('boss-bar').hidden = true;
     }
@@ -254,14 +178,14 @@ export function makeFlightMode() {
         clearAll();
         G.player.m.root.visible = false;
         F.pos.copy(HOME); F.vel.set(0, 0, 0); F.plane.root.rotation.set(0, 0, 0); F.plane.root.visible = true;
-        F.spawnT = 2; F.bagT = 3; F.bagsMade = 0; F.bossPhase = false; F.deadT = 0; F.t = 0;
+        F.spawnT = 2; F.bagT = 3; F.bagsMade = 0; F.bossPhase = false; F.deadT = 0; F.sunk = false; F.t = 0;
         F.throwCd = 0; F.sawTanker = false; clearFlightLife(F);
     };
     mode.retry = () => {
         const boss = F.bossPhase;
         clearAll();
         resetPlayer(G.player, G.player.pos.clone()); G.player.m.root.visible = false;
-        F.pos.copy(HOME); F.vel.set(0, 0, 0); F.plane.root.rotation.set(0, 0, 0); F.deadT = 0;
+        F.pos.copy(HOME); F.vel.set(0, 0, 0); F.plane.root.rotation.set(0, 0, 0); F.deadT = 0; F.sunk = false;
         F.spawnT = 2; clearFlightLife(F);
         if (boss && !GUEST()) spawnTanker(true);   // misafirde tanker ev sahibinin listesinden gelir
     };
@@ -272,25 +196,35 @@ export function makeFlightMode() {
         : 'WASD / oklar: uç (W yukarı, S aşağı)<br>Sol tık / Enter: rüşvet at · E / sağ tık: kalkan · P duraklat';
     mode.idle = (dt) => { if (F.mate) F.mate.pl.root.visible = false; scroll(dt); F.t = (F.t || 0) + dt; F.pos.y = HOME.y + Math.sin(F.t) * 0.4; F.plane.root.rotation.z = Math.sin(F.t * 0.7) * 0.1; };
 
-    // Kamera: uçağın sağ-arkasında (yüzü görünsün), biraz yukarıda; ileriye bakar
+    // Kamera: uçağın arkasında, biraz sağda ve yukarıda (yüzü görünsün); kanyonun içine bakar
     const look = new THREE.Vector3(), camPos = new THREE.Vector3();
     mode.camera = (camera, dt) => {
         if (!F) return;
-        camPos.set(F.pos.x * 0.6 + 3.2, F.pos.y * 0.75 + 4.6, 14.5);
+        camPos.set(F.pos.x * 0.72 + 1.7, F.pos.y * 0.82 + 4.9, 14.2);
         camera.position.lerp(camPos, 1 - Math.exp(-6 * dt));
-        look.set(F.pos.x * 0.75, F.pos.y * 0.8 + 2.2, -24);
+        look.set(F.pos.x * 0.82, F.pos.y * 0.86 + 0.9, -30);
         camera.lookAt(look);
         F.plane.face.lookAt(camera.position);
         if (F.mate) F.mate.pl.face.lookAt(camera.position);
         updateFlightLife(F, dt, camera);
+        canyonCamera(camera);
     };
 
     function scroll(dt) {
-        const d = SPEED * dt;
-        F.groundTex.offset.y += d / 700 * 6 * 0.5;
-        F.clouds.forEach(c => { c.position.z += d; if (c.position.z > 30) placeCloud(c, rand(-330, -300)); });
-        F.banners.forEach(b => { b.position.z += d * 0.25; if (b.position.z > 40) b.position.z -= 380; });
+        moveCanyon(GROUND * dt, F.pos, dt);
+        F.banners.forEach(b => { b.position.z += SPEED * dt * 0.35; if (b.position.z > 40) b.position.z -= 480; });
+        F.smoke.update(dt);
     }
+    // Duman ve alev kısaltmaları
+    const DARK = [0.05, 0.043, 0.04], FIRE = [2.6, 0.9, 0.18], WHITE = [0.8, 0.82, 0.86], sv = new THREE.Vector3();
+    const smokeTrail = (at, k = 1) => {   // düşen uçağın kara dumanı ve alevi
+        F.smoke.emit(at, sv.set(rand(-1, 1), rand(0, 2), 14), 0.9 * k, 4.2 * k, rand(1, 1.7), DARK, 0.75, 0, 1.2);
+        if (Math.random() < 0.7) F.smoke.emit(at, sv.set(rand(-1, 1), rand(-1, 1), 8), 0.8 * k, 1.7 * k, 0.35, FIRE, 0.9, 0.9);
+    };
+    const splash = (at, k = 1) => {   // nehre düşünce su sütunu
+        for (let i = 0; i < 16; i++) F.smoke.emit(at, sv.set(rand(-6, 6) * k, rand(8, 24) * k, rand(-4, 4) + 30), 1.2 * k, 5 * k, rand(0.7, 1.3), WHITE, 0.6, 0, 1.6);
+        playSfx('boom', { rate: 0.7, vol: 0.35 });
+    };
 
     // --- HER KARE ---
     mode.update = (dt) => {
@@ -305,18 +239,19 @@ export function makeFlightMode() {
             const ax = input.mx, ay = input.my;
             F.vel.x = damp(F.vel.x, ax * 13, 6, dt); F.vel.y = damp(F.vel.y, ay * 10, 6, dt);
             F.pos.x = clamp(F.pos.x + F.vel.x * dt, -XMAX, XMAX); F.pos.y = clamp(F.pos.y + F.vel.y * dt, YMIN, YMAX);
-            pm.root.rotation.z = damp(pm.root.rotation.z, -F.vel.x * 0.05, 8, dt);
+            pm.root.rotation.z = damp(pm.root.rotation.z, -F.vel.x * 0.085, 7, dt);
             pm.root.rotation.x = damp(pm.root.rotation.x, F.vel.y * 0.03, 8, dt);
             pm.shield.visible = input.shieldHeld;
             pm.root.visible = !(p.invuln > 0 && Math.floor(p.invuln * 12) % 2 === 0);
-            pm.flames.forEach(f => f.scale.set(1, 0.8 + Math.random() * 0.5, 1));
+            pm.flames.forEach(f => f.scale.set(1, 0.85 + Math.random() * 0.25 + Math.max(0, F.vel.y) * 0.03, 1));
             F.throwCd -= dt;
             if (input.throwPressed && F.throwCd <= 0 && G.state === 'play') throwBribe();
         } else {   // vurulan uçak sarmal çizerek düşer
             F.deadT += dt; pm.shield.visible = false; pm.root.visible = true;
             pm.root.rotation.z += dt * 4; pm.root.rotation.x = Math.min(0.8, pm.root.rotation.x + dt);
             F.pos.y -= dt * (4 + F.deadT * 8); F.pos.z += dt * 6;
-            if (Math.random() < 0.5) burst(F.pos.clone(), { n: 1, color: ['#57534e', '#f97316'], speed: 1, up: 1, size: 0.4, life: 0.8, gravity: 0 });
+            if (F.pos.y > WATER_Y) smokeTrail(F.pos); else if (!F.sunk) { F.sunk = true; splash(F.pos); }
+            pm.root.visible = F.pos.y > WATER_Y;
         }
         // Darbeci jetler gelir (canavar yokken)
         if (!F.bossPhase && G.state === 'play' && !GUEST()) {
@@ -390,11 +325,14 @@ export function makeFlightMode() {
     function jetDownFx(j, bribed) {
         floatText(bribed ? 'TESLİM!' : 'ÇARPIŞTI!', j.pos.clone().setY(j.pos.y + 2), '#f8fafc', 0.9, 1.2);
         burst(j.pos.clone(), { n: 10, color: ['#22c55e', '#bbf7d0', '#f8fafc'], speed: 4, up: 2, size: 0.25, gravity: 0 });
+        F.smoke.boom(j.pos, bribed ? 0.55 : 0.9);
         playSfx('hit', { rate: 0.9, vol: 0.6 });
         // pilot zarfı kapıp paraşütle atlar
         const pil = buildPilot(bribed); pil.position.copy(j.pos).setY(j.pos.y + 1); F.scene.add(pil);
         F.fxObjs.push({ g: pil, vel: new THREE.Vector3(rand(-1, 1), 3, 0), kind: 'pilot', t: 0 });
     }
+    // Düşen jet suya / yere değince söner
+    function jetSinks(j) { if (j.pos.y > WATER_Y + 1) return false; splash(j.pos); F.smoke.boom(j.pos, 0.7); return true; }
     function updateJets(dt) {
         const p = G.player;
         F.jets = F.jets.filter(j => {
@@ -402,7 +340,8 @@ export function makeFlightMode() {
             if (j.dead) {   // duman salarak dönerek düşer
                 j.deadT += dt; j.pos.y -= dt * (3 + j.deadT * 9); j.pos.z += SPEED * 0.4 * dt;
                 j.m.root.rotation.z += dt * 5; j.m.root.rotation.x = Math.min(1, j.m.root.rotation.x + dt);
-                if (Math.random() < 0.6) burst(j.pos.clone(), { n: 1, color: ['#57534e', '#44403c', '#f97316'], speed: 1, up: 1, size: 0.5, life: 0.9, gravity: 0 });
+                if (jetSinks(j)) return gone2(j);
+                smokeTrail(j.pos);
                 if (j.deadT > 3) return gone2(j);
                 return true;
             }
@@ -439,7 +378,8 @@ export function makeFlightMode() {
             if (j.dead) {
                 j.deadT += dt; j.pos.y -= dt * (3 + j.deadT * 9); j.pos.z += SPEED * 0.4 * dt;
                 j.m.root.rotation.z += dt * 5; j.m.root.rotation.x = Math.min(1, j.m.root.rotation.x + dt);
-                if (Math.random() < 0.6) burst(j.pos.clone(), { n: 1, color: ['#57534e', '#44403c', '#f97316'], speed: 1, up: 1, size: 0.5, life: 0.9, gravity: 0 });
+                if (jetSinks(j)) return gone2(j);
+                smokeTrail(j.pos);
                 return j.deadT > 3 ? gone2(j) : true;
             }
             j.tgt.z += j.vz * dt;
@@ -475,7 +415,7 @@ export function makeFlightMode() {
             ms.life -= dt;
             ms.pos.addScaledVector(ms.vel, dt);
             ms.inner.rotation.z += dt * 10;
-            if (Math.random() < 0.35) burst(ms.pos.clone(), { n: 1, color: ['#e5e7eb', '#9ca3af'], speed: 0.4, up: 0.3, size: 0.18, life: 0.4, gravity: 0 });
+            F.smoke.emit(ms.pos, sv.set(rand(-0.4, 0.4), rand(-0.2, 0.6), 6), 0.28, 1.5, 0.8, WHITE, 0.26);   // füzenin izi
             // kalkan önden durdurur (uçağın önündeki büyük kalkan)
             if (!p.dead && input.shieldHeld && ms.pos.z > F.pos.z - 6 && ms.pos.z < F.pos.z - 2 && Math.abs(ms.pos.x - F.pos.x) < 2.6 && Math.abs(ms.pos.y - F.pos.y) < 2.2) {
                 spawnFx('block', ms.pos.clone(), 1.4); playSfx('hit', { rate: 1.8, vol: 0.4 });
@@ -484,7 +424,7 @@ export function makeFlightMode() {
             }
             if (!p.dead && Math.abs(ms.pos.z - F.pos.z) < 2.2) {
                 if (Math.abs(ms.pos.x - F.pos.x) < 1.9 && Math.abs(ms.pos.y - F.pos.y) < 0.9) {
-                    spawnFx('boom', ms.pos.clone(), 1); hurtPlayer(null);
+                    F.smoke.boom(ms.pos, 0.6); hurtPlayer(null);
                     if (GUEST()) misGone(ms, 0);
                     return gone(ms);
                 }
@@ -577,7 +517,8 @@ export function makeFlightMode() {
             T.deadT += dt;
             T.pos.y -= dt * (2 + T.deadT * 5); T.pos.z -= dt * 6;
             m.root.rotation.x = Math.min(0.9, T.deadT * 0.5); m.root.rotation.z += dt * 0.6;
-            if (Math.random() < 0.7) burst(T.pos.clone().add(new THREE.Vector3(rand(-8, 8), 0, rand(-4, 4))), { n: 2, color: ['#57534e', '#f97316', '#facc15'], speed: 2, up: 2, size: 0.8, life: 1, gravity: 0 });
+            smokeTrail(T.pos.clone().add(new THREE.Vector3(rand(-8, 8), 0, rand(-4, 4))), 1.8);
+            if (Math.random() < 0.05) F.smoke.boom(T.pos.clone().add(new THREE.Vector3(rand(-9, 9), rand(-1, 1), rand(-5, 5))), 0.9);
             if (T.deadT > 2.2 && !T.reported) { T.reported = true; G.onBossDefeated && G.onBossDefeated(); }
             return;
         }
@@ -624,7 +565,7 @@ export function makeFlightMode() {
         T.dead = true; T.deadT = 0;
         if (!T.mirror) addScore(20000);
         F.missiles.forEach(ms => F.scene.remove(ms.mesh)); F.missiles = [];
-        spawnFx('boom', T.pos.clone(), 5);
+        [[0, 0, 0], [-6, 0, -2], [6, 0, -2]].forEach(([x, y, z]) => F.smoke.boom(T.pos.clone().add(new THREE.Vector3(x, y, z)), 1.6));
         spawnFx('confetti', T.pos.clone().add(new THREE.Vector3(-5, 3, 0)), 3, 0.3); spawnFx('confetti', T.pos.clone().add(new THREE.Vector3(5, 3, 0)), 3, 0.6);
         playSfx('boom', { vol: 1 }); addTrauma(0.9);
         floatText('TANKER DÜŞTÜ!', T.pos.clone().setY(T.pos.y + 5), '#fde047', 1.4, 2.5);
@@ -766,7 +707,7 @@ export function makeFlightMode() {
     mode.respawn = () => {
         const p = G.player, M = F.mate;
         resetPlayer(p, p.pos.clone()); p.m.root.visible = false; p.invuln = 2.5;
-        F.deadT = 0; F.vel.set(0, 0, 0); F.plane.root.rotation.set(0, 0, 0); F.plane.root.visible = true;
+        F.deadT = 0; F.sunk = false; F.vel.set(0, 0, 0); F.plane.root.rotation.set(0, 0, 0); F.plane.root.visible = true;
         const mx = M ? M.pos.x : 0, my = M ? M.pos.y : HOME.y;
         F.pos.set(clamp(mx + (mx > 0 ? -4.5 : 4.5), -XMAX, XMAX), clamp(my, YMIN, YMAX), 0);
         updateHearts(); toast('ARKADAŞININ YANINDA DOĞDUN!', 1600, '#86efac');

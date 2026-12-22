@@ -3,13 +3,13 @@
 // Kasetler toplanır (hepsi "MONTAJ!"), polisler rüşvetle susturulur; villa balkonlarındaki SINAYPIRCILAR'a ancak rüşvet atarak ulaşılır.
 // Demir kapıdan geçince canavar DEV ÇELİK KASA (boss_kasa.js); yenilince Cengiz gelir (outro.js).
 import * as THREE from '../vendor/three.module.min.js';
-import { tr } from './i18n.js?v=41';
-import { box, mat, canvasTex, fitText, rand } from './util.js?v=41';
-import { T1, T2, HW, ARENA, signBoard, entrySign, tiled } from './world.js?v=41';
-import { spawnKasa } from './boss_kasa.js?v=41';
-import { cengizOutro } from './outro.js?v=41';
-import './police.js?v=41';
-import { Batch, person, crowd, poseCycle, bubbleTalk, looks, HOLD, table, chair, mat4 } from './decor.js?v=41';
+import { tr } from './i18n.js?v=43';
+import { box, mat, canvasTex, fitText, rand } from './util.js?v=43';
+import { T1, T2, HW, ARENA, signBoard, entrySign, tiled } from './world.js?v=43';
+import { spawnKasa } from './boss_kasa.js?v=43';
+import { cengizOutro } from './outro.js?v=43';
+import './police.js?v=43';
+import { Batch, person, crowd, poseCycle, bubbleTalk, looks, HOLD, table, chair, mat4 } from './decor.js?v=43';
 
 const NEWS = ["'SIFIRLA' SES KAYDI İNTERNETE DÜŞTÜ", "KAYITLARA 'MONTAJ' DEDİ", "KAYITTA: '30 MİLYON AVRO DAHA VAR'"];
 // Sağdaki boş alanda olaylar: polis dinleme odası, siyah minibüste gizli dinleme, Bilal'in basın toplantısı (villalar buralarda açılır)

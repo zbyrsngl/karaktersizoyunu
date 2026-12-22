@@ -4,15 +4,15 @@
 //   CANLI BOMBA: seni görünce bağırarak koşar; yanına kadar gelirse kendini patlatır. Önce durdur! (vurulunca yeleği patlar: yakın durma)
 // Yakalanan terörist kelepçeyle götürülür ("YAKALANDI!"). Mayınlar (makeMines): yaklaşınca bip bip öter, 1.4 sn sonra patlar.
 import * as THREE from '../vendor/three.module.min.js';
-import { limb, walkPose } from './models.js?v=41';
-import { G, diff } from './state.js?v=41';
-import { hurtPlayer } from './player.js?v=41';
-import { burst, floatText, addTrauma, spawnFx } from './fx.js?v=41';
-import { playSfx, beep } from './audio.js?v=41';
-import { makeBomb, blast } from './hazards.js?v=41';
-import { box, mat, dampAngle, rand, AABB } from './util.js?v=41';
-import { Batch, mat4 } from './decor.js?v=41';
-import { TYPES, patrol, stepToward, go, finish, handPos, shootStraight, throwLob, damageEnemy, setBubble } from './enemies.js?v=41';
+import { limb, walkPose } from './models.js?v=43';
+import { G, diff } from './state.js?v=43';
+import { hurtPlayer } from './player.js?v=43';
+import { burst, floatText, addTrauma, spawnFx } from './fx.js?v=43';
+import { playSfx, beep } from './audio.js?v=43';
+import { makeBomb, blast } from './hazards.js?v=43';
+import { box, mat, dampAngle, rand, AABB } from './util.js?v=43';
+import { Batch, mat4 } from './decor.js?v=43';
+import { TYPES, patrol, stepToward, go, finish, handPos, shootStraight, throwLob, damageEnemy, setBubble } from './enemies.js?v=43';
 
 const CAMO = '#4d5b2a', CAMO_D = '#3f4a22', SKIN = '#c68642';
 function buildTerror(kind) {

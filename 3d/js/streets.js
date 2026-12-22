@@ -7,11 +7,11 @@
 //  • Güç tuğlaları (mavi ★): içinden el bombası (her bölümde 3 sabit yerde), can, kalkan gücü, hız, dev balyoz çıkar (powerups.js).
 // Yerleşim bölüm numarasıyla tohumlanmış rastgele sayılarla yapılır: her açılışta aynı.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, toast } from './state.js?v=41';
-import { box, mat, canvasTex, AABB } from './util.js?v=41';
-import { HW, ARENA, EXT_Z0, START_Z, BRICK_Y, signBoard, TEX } from './world.js?v=41';
-import { powerBrickTex, POWER_KINDS } from './powerups.js?v=41';
-import { groundAt } from './physics.js?v=41';
+import { G, toast } from './state.js?v=43';
+import { box, mat, canvasTex, AABB } from './util.js?v=43';
+import { HW, ARENA, EXT_Z0, START_Z, BRICK_Y, signBoard, TEX } from './world.js?v=43';
+import { powerBrickTex, POWER_KINDS } from './powerups.js?v=43';
+import { groundAt } from './physics.js?v=43';
 
 // --- TEMALAR (bölüme göre) ---
 const THEMES = {
