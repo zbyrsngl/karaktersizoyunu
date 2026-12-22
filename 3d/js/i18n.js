@@ -266,6 +266,15 @@ const D = {
     'ETKİSİZ!': ['NEUTRALISED!', 'NEUTRALISÉ !', 'UITGESCHAKELD!', 'UNSCHÄDLICH!', 'ОБЕЗВРЕЖЕН!'],
     'MAYIN!': ['MINE!', 'MINE !', 'MIJN!', 'MINE!', 'МИНА!'],
     'SİPERDE! KALKINCA VUR!': ['IN COVER! HIT HIM WHEN HE STANDS!', 'À COUVERT ! TIRE QUAND IL SE LÈVE !', 'IN DEKKING! RAAK HEM ALS HIJ OPSTAAT!', 'IN DECKUNG! TRIFF IHN, WENN ER AUFSTEHT!', 'В УКРЫТИИ! БЕЙ, КОГДА ВСТАНЕТ!'],
+    // --- 9. bölüm: SELO'nun türküsü ---
+    "♪ Sarp kayalar, yüce dağlar ♪": ["♪ Rugged cliffs and mountains high ♪", "♪ Rochers abrupts, hautes montagnes ♪", "♪ Steile rotsen, hoge bergen ♪", "♪ Schroffe Felsen, hohe Berge ♪", "♪ Кручи скал, высоки горы ♪"],
+    "♪ Bağlamamın teli ağlar ♪": ["♪ Hear my saz's strings all cry ♪", "♪ Les cordes de mon saz pleurent ♪", "♪ De snaren van mijn saz huilen ♪", "♪ Meiner Saz die Saiten weinen ♪", "♪ Плачут струны моего саза ♪"],
+    "♪ Kelepçeler ele değil ♪": ["♪ Handcuffs aren't for hands alone ♪", "♪ Les menottes, pas qu'aux mains ♪", "♪ Boeien zijn niet slechts voor handen ♪", "♪ Fesseln sind nicht nur für Hände ♪", "♪ Кандалы не только рукам ♪"],
+    "♪ Türkülere kilit bağlar ♪": ["♪ They would lock up every song ♪", "♪ Elles enchaînent les chansons ♪", "♪ Ook de liederen gaan op slot ♪", "♪ Auch die Lieder sperrt man ein ♪", "♪ И на песни вешают замок ♪"],
+    "♪ Yol ver dağlar, yol ver bana ♪": ["♪ Let me pass, you mountains, pray ♪", "♪ Montagnes, laissez-moi passer ♪", "♪ Bergen, laat mij toch passeren ♪", "♪ Berge, gebt den Weg mir frei ♪", "♪ Горы, дайте мне дорогу ♪"],
+    "♪ Sesim gitsin dört bir yana ♪": ["♪ Let my voice go every way ♪", "♪ Que ma voix aille partout ♪", "♪ Laat mijn stem naar overal gaan ♪", "♪ Meine Stimme klinge weit ♪", "♪ Пусть мой голос всюду слышат ♪"],
+    "♪ Duvar örsen türkü geçer ♪": ["♪ Build a wall, the song gets through ♪", "♪ Un mur n'arrête pas un chant ♪", "♪ Een lied gaat door elke muur ♪", "♪ Durch jede Mauer dringt das Lied ♪", "♪ Песня и сквозь стену пройдёт ♪"],
+    "♪ Barış gelsin bu cihana ♪": ["♪ May peace come to this world, too ♪", "♪ Que la paix vienne en ce monde ♪", "♪ Laat er vrede zijn op aarde ♪", "♪ Friede komme in die Welt ♪", "♪ Пусть придёт на землю мир ♪"],
     // --- goril modu, uçuş ---
     'GORİL MODU SADECE CANAVARA KARŞI!': ['GORILLA MODE ONLY AGAINST THE BOSS!', 'MODE GORILLE SEULEMENT CONTRE LE BOSS !', 'GORILLAMODUS ALLEEN TEGEN DE EINDBAAS!', 'GORILLA-MODUS NUR GEGEN DEN BOSS!', 'РЕЖИМ ГОРИЛЛЫ ТОЛЬКО ПРОТИВ БОССА!'],
     'GORİL MODU!': ['GORILLA MODE!', 'MODE GORILLE !', 'GORILLAMODUS!', 'GORILLA-MODUS!', 'РЕЖИМ ГОРИЛЛЫ!'],

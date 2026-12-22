@@ -3,11 +3,11 @@
 // - ateş: meşalenin düştüğü yerde kısa süre yanar, basana can götürür
 // - ses dalgası: tencere tavadan yerde büyüyen halka; üstünden zıplanmazsa can götürür
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=43';
-import { hurtPlayer } from './player.js?v=43';
-import { floatText, burst, spawnFx, addTrauma } from './fx.js?v=43';
-import { playSfx } from './audio.js?v=43';
-import { rand } from './util.js?v=43';
+import { G } from './state.js?v=44';
+import { hurtPlayer } from './player.js?v=44';
+import { floatText, burst, spawnFx, addTrauma } from './fx.js?v=44';
+import { playSfx } from './audio.js?v=44';
+import { rand } from './util.js?v=44';
 
 let list = [];
 
@@ -43,7 +43,9 @@ export function makeFire(pos, { r = 0.95, t = 1.8 } = {}) {
 const RING_MAT = new THREE.MeshBasicMaterial({ color: '#7dd3fc', transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false });
 export function makeRing(pos, { speed = 6, maxR = 9 } = {}) {
     const m = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 40), RING_MAT.clone());
-    m.rotation.x = -Math.PI / 2; m.position.copy(pos).setY(pos.y + 0.12);
+    const land = G.world && G.world.terrain;
+    if (land) m.geometry.rotateX(-Math.PI / 2); else m.rotation.x = -Math.PI / 2;
+    m.position.copy(pos).setY(land ? 0 : pos.y + 0.12);
     G.scene.add(m);
     list.push({ kind: 'ring', m, pos: m.position.clone(), r: 0.3, speed, maxR, hit: false });
 }
@@ -99,11 +101,16 @@ export function updateHazards(dt) {
             if (h.t <= 0) bombBlast(h);
         } else if (h.kind === 'ring') {
             h.r += h.speed * dt;
-            h.m.scale.setScalar(h.r);
+            const land = G.world && G.world.terrain;
+            if (land) {   // dağlık zeminde halka yüzeye yapışarak yayılır
+                h.m.scale.set(h.r, 1, h.r); const P = h.m.geometry.attributes.position;
+                for (let i = 0; i < P.count; i++) P.setY(i, land(h.pos.x + P.getX(i) * h.r, h.pos.z + P.getZ(i) * h.r) + 0.14);
+                P.needsUpdate = true; h.m.frustumCulled = false;
+            } else h.m.scale.setScalar(h.r);
             h.m.material.opacity = 0.85 * (1 - h.r / h.maxR);
             const d = Math.hypot(p.pos.x - h.pos.x, p.pos.z - h.pos.z);
             // Halkanın üstündeyken yere yakınsa çarpar; zıplayan kurtulur
-            if (!h.hit && !p.dead && Math.abs(d - h.r) < 0.45 && p.pos.y - h.pos.y < 0.45) {
+            if (!h.hit && !p.dead && Math.abs(d - h.r) < 0.45 && p.pos.y - (land ? land(p.pos.x, p.pos.z) : h.pos.y) < 0.45) {
                 h.hit = true; hurtPlayer(h.pos, { knock: 8 });
             }
             h.t = h.r < h.maxR ? 1 : 0;

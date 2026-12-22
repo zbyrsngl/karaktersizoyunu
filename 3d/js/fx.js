@@ -2,8 +2,8 @@
 // - pixelfx resim dizileri (../resimler/fx, MIT) kameraya dönük düz levha olarak oynatılır
 // - köşeli piksel parçacıklar (küçük küpler), uçan yazılar, kamera sarsıntısı
 import * as THREE from '../vendor/three.module.min.js';
-import { textSprite, disposeSprite, rand } from './util.js?v=43';
-import { G } from './state.js?v=43';
+import { textSprite, disposeSprite, rand } from './util.js?v=44';
+import { G } from './state.js?v=44';
 
 let scene = null;
 const SHEETS = window.FX_SHEETS || {};

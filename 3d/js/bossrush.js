@@ -2,8 +2,8 @@
 // Akış burada; bölümü kurmak, panelleri göstermek main.js'te (makeRush'a verilen H).
 // G.rush = { i, list, t, livesLost, beaten, hp, intro, wait, deadT, over }
 // Kayıt: hirhiz3dRushBest (hepsini yenince en iyi süre, sn), hirhiz3dRushMax (en çok yenilen canavar). Test modunda kaydedilmez.
-import { G, toast } from './state.js?v=43';
-import { tf } from './i18n.js?v=43';
+import { G, toast } from './state.js?v=44';
+import { tf } from './i18n.js?v=44';
 
 export const RUSH_LIST = [1, 2, 3, 4, 5, 8, 9, 10];   // L.boss tanımlı bölümler
 const TEST = new URLSearchParams(location.search).has('test');

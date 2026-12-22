@@ -7,11 +7,12 @@
 //  • Güç tuğlaları (mavi ★): içinden el bombası (her bölümde 3 sabit yerde), can, kalkan gücü, hız, dev balyoz çıkar (powerups.js).
 // Yerleşim bölüm numarasıyla tohumlanmış rastgele sayılarla yapılır: her açılışta aynı.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, toast } from './state.js?v=43';
-import { box, mat, canvasTex, AABB } from './util.js?v=43';
-import { HW, ARENA, EXT_Z0, START_Z, BRICK_Y, signBoard, TEX } from './world.js?v=43';
-import { powerBrickTex, POWER_KINDS } from './powerups.js?v=43';
-import { groundAt } from './physics.js?v=43';
+import { G, toast } from './state.js?v=44';
+import { box, mat, canvasTex, AABB } from './util.js?v=44';
+import { HW, ARENA, EXT_Z0, START_Z, BRICK_Y, signBoard, TEX } from './world.js?v=44';
+import { powerBrickTex, POWER_KINDS } from './powerups.js?v=44';
+import { groundAt } from './physics.js?v=44';
+import { DAG_PROPS } from './barricades.js?v=44';
 
 // --- TEMALAR (bölüme göre) ---
 const THEMES = {
@@ -21,7 +22,7 @@ const THEMES = {
     4:  { walls: ['#94a3b8'], roof: '#334155', props: ['car', 'sandbags', 'burnt', 'car'] },
     5:  { walls: ['#fef3c7', '#e0f2fe', '#fde68a'], roof: '#c2410c', props: ['sandbags', 'crates', 'car', 'barrier'] },
     8:  { walls: ['#a16207', '#92400e', '#f5f5f4'], roof: '#365314', props: ['hay', 'logs', 'crates', 'hay'] },   // çiftlik köyü (bahar)
-    9:  { walls: ['#a8a29e', '#8f8a84', '#d6d3d1'], roof: '#7c2d12', props: ['sandbags', 'crates', 'logs', 'burnt'] },   // dağ köyü: taş evler
+    9:  { walls: ['#a8a29e', '#8f8a84', '#d6d3d1'], roof: '#7c2d12', props: ['mevzi', 'cephane', 'kutuk', 'barikat'] },   // dağ köyü: taş evler
     10: { walls: ['#e7e5e4', '#f5deb3', '#d6d3d1'], roof: '#57534e', props: ['policecar', 'barrier', 'car', 'dumpster'] }
 };
 const SHOPS = ['BAKKAL', 'BERBER', 'ÇAY OCAĞI', 'LOKANTA', 'ECZANE', 'KIRTASİYE', 'FIRIN', 'KUAFÖR', 'DÖNERCİ', 'TERZİ', 'KASAP', 'MANAV'];
@@ -113,6 +114,8 @@ const PROPS = {
     logs: { w: 3.2, d: 1.0, h: 0.85, build: (g) => { [[0, 0.3, -0.25], [0, 0.3, 0.25], [0, 0.72, 0]].forEach(([x, y, z]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 3.2, 8), mat('#78350f')); l.rotation.z = Math.PI / 2; l.position.set(x, y, z); g.add(l); }); } },
     hay: { w: 1.6, d: 1.2, h: 1.1, build: (g) => { g.add(box(1.6, 1.1, 1.2, '#eab308', 0, 0.55, 0)); g.add(box(1.62, 0.08, 1.22, '#a16207', 0, 0.8, 0, false)); g.add(box(1.62, 0.25, 1.22, '#f1f5f9', 0, 1.08, 0, false)); } }
 };
+
+Object.assign(PROPS, DAG_PROPS);   // 9. bölümün barikatları
 
 // --- KURULUM ---
 export function buildStreets(scene, W, L) {

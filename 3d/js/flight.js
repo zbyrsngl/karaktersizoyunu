@@ -9,19 +9,19 @@
 // tanker yalnızca ev sahibinde çalışır; misafir ev sahibinin listesini (netState → netApply) çizer. Misafir kendi uçağına değeni
 // kendisi hesaplar ve olay yollar (fl_mhit, fl_jhit, fl_bag); attığı rüşvet ev sahibinde gerçek zarf olur (fl_bribe).
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff, addScore, toast } from './state.js?v=43';
-import { input } from './input.js?v=43';
-import { resetPlayer, hurtPlayer, updateHearts } from './player.js?v=43';
-import { getHeadTex, makeShield } from './models.js?v=43';
-import { makeItem } from './world.js?v=43';
-import { burst, floatText, spawnFx, addTrauma } from './fx.js?v=43';
-import { playSfx } from './audio.js?v=43';
-import { showBossBar, setBossBar } from './boss_core.js?v=43';
-import { box, mat, canvasTex, fitText, textSprite, disposeSprite, clamp, damp, rand } from './util.js?v=43';
-import { initFlightLife, updateFlightLife, clearFlightLife } from './flight_fx.js?v=43';
-import { netEvent } from './net.js?v=43';
-import { addCanyon, moveCanyon, canyonCamera, WATER_Y } from './canyon.js?v=43';
-import { buildFighter, buildTankerBody, makeFlame, makeSmoke } from './jets.js?v=43';
+import { G, diff, addScore, toast } from './state.js?v=44';
+import { input } from './input.js?v=44';
+import { resetPlayer, hurtPlayer, updateHearts } from './player.js?v=44';
+import { getHeadTex, makeShield } from './models.js?v=44';
+import { makeItem } from './world.js?v=44';
+import { burst, floatText, spawnFx, addTrauma } from './fx.js?v=44';
+import { playSfx } from './audio.js?v=44';
+import { showBossBar, setBossBar } from './boss_core.js?v=44';
+import { box, mat, canvasTex, fitText, textSprite, disposeSprite, clamp, damp, rand } from './util.js?v=44';
+import { initFlightLife, updateFlightLife, clearFlightLife } from './flight_fx.js?v=44';
+import { netEvent } from './net.js?v=44';
+import { addCanyon, moveCanyon, canyonCamera, WATER_Y } from './canyon.js?v=44';
+import { buildFighter, buildTankerBody, makeFlame, makeSmoke } from './jets.js?v=44';
 
 const SPEED = 30;                       // havadaki şeylerin (torba, duman) arkaya akma hızı (m/s)
 const GROUND = 78;                      // kanyonun akma hızı (m/s): alçak uçuşun hız hissi

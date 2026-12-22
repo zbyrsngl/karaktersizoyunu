@@ -16,7 +16,7 @@ export function runTest(name, H) {
     try {
         if (name === 'hikaye') {   // bölümün giriş hikâyesi (2D oynatıcı); &sahne=N: N kez ilerlet
             const Q = new URLSearchParams(location.search), n = +(Q.get('sahne') || 0);
-            import('./story3d.js?v=43').then(S => {
+            import('./story3d.js?v=44').then(S => {
                 S.playLevelStory(G.level.id, () => say('hikaye bitti'));
                 for (let i = 0; i < n * 2; i++) window.storyNext();
                 setTimeout(() => say('hikaye açık=' + S.storyOpen() + ' kafa=' + !!window.headCanvas), 1500);
@@ -210,7 +210,7 @@ export function runTest(name, H) {
         if (name === 'lobi') {   // menüde iki kişilik oyun paneli (telefon görünümü kontrolü)
             G.state = 'menu'; document.getElementById('menu').hidden = false; document.body.classList.add('in-menu');
             document.getElementById('net').hidden = false; document.getElementById('net-btn').scrollIntoView();
-            import('./net.js?v=43').then(N => N.hostRoom('LOBI')); setTimeout(() => say('lobi ' + document.getElementById('net-status').textContent), 6000);
+            import('./net.js?v=44').then(N => N.hostRoom('LOBI')); setTimeout(() => say('lobi ' + document.getElementById('net-status').textContent), 6000);
         }
         if (name === 'net') {   // iki kişilik oyun: &rol=host|guest &kod=XXXX — iki iframe'li bir sayfada (biri host, biri guest, aynı kod) gerçek zamanlı aç (sanal zaman WebRTC'yi beklemez). Sonuç başlıkta.
             const Q = new URLSearchParams(location.search), rol = Q.get('rol'), kod = Q.get('kod') || 'TEST', LV = +(Q.get('lv') || 2);
@@ -277,7 +277,7 @@ export function runTest(name, H) {
                     await wait(() => G.level.id === LV && G.state === 'play', 20000);
                     await wait(() => F().jets.some(j => !j.dead && j.pos.z > -150), 15000).catch(() => {});
                     // kendini düşür: 4 sn sonra ev sahibinin yanında doğmalı
-                    const P = await import('./player.js?v=43');
+                    const P = await import('./player.js?v=44');
                     G.player.invuln = 0; G.player.hp = 1; P.hurtPlayer(null, { force: true });
                     const öldü = G.player.dead;
                     await sleep(5500);
@@ -293,7 +293,7 @@ export function runTest(name, H) {
                     say(`guest: ev sahibi uçağı görüldü=${seen.mate} jet görüldü=${seen.jets} füze görüldü=${seen.mis} öldü=${öldü} doğdu=${doğdu} x farkı=${yan} tanker=${tankerGeldi} çubuk=${bar} yenilen=${G.kills} durum=${G.state} outro=${!!G.outro}`);
                 }
             };
-            import('./net.js?v=43').then(async NET => {
+            import('./net.js?v=44').then(async NET => {
                 try {
                     if (LV === 7) return await puzzleNet(NET);
                     if (LV === 6) return await flightNet(NET);
@@ -304,12 +304,12 @@ export function runTest(name, H) {
                         G.enemies.forEach(e => { e.cd = 99; });
                         // ev sahibi 3 düşmanı yenik sayar (misafirde de ölmeli)
                         const victims = G.enemies.filter(e => !e.dead && e.kind !== 'duran').slice(0, 3);
-                        victims.forEach(e => { e.hurtT = 0; import('./enemies.js?v=43').then(E => E.damageEnemy(e, 99, 'hammer')); });
+                        victims.forEach(e => { e.hurtT = 0; import('./enemies.js?v=44').then(E => E.damageEnemy(e, 99, 'hammer')); });
                         await sleep(7000);
                         // ev sahibi bütün düşmanları yener ve meydana girer: canavar iki tarafta da gelmeli
-                        const E = await import('./enemies.js?v=43');
+                        const E = await import('./enemies.js?v=44');
                         G.enemies.forEach(e => { if (!e.dead && e.kind !== 'duran') { e.hurtT = 0; E.damageEnemy(e, 99, 'hammer'); } });
-                        const { ARENA } = await import('./world.js?v=43');
+                        const { ARENA } = await import('./world.js?v=44');
                         await sleep(2200); p.pos.set(0, 0, ARENA.z0 - 4); p.hp = 99; await sleep(2500);
                         p.pos.set(3, 0, ARENA.z0 - 1); await sleep(1500);   // misafir canavara daha yakın
                         if (G.boss) { G.boss.forceDefeat(); await wait(() => G.state === 'won', 40000).catch(() => {}); }
@@ -375,7 +375,7 @@ export function runTest(name, H) {
             }
             const P = p.power; res.push(`bomba=${G.grenades} kalkan=${P.shieldUp.toFixed(0)} hız=${P.speed.toFixed(0)} balyoz=${P.hammer.toFixed(0)}`);
             P.shieldUp = 5; const hp0 = p.hp; p.invuln = 0; G.onHammer && 0; const hurt = (await_ => 0);
-            import('./player.js?v=43').then(M => {
+            import('./player.js?v=44').then(M => {
                 M.hurtPlayer(p.pos.clone().setX(p.pos.x + 1)); res.push(`kalkanlıyken can ${hp0}->${p.hp}`);
                 P.hammer = 10; P.shieldUp = 10; run(0.4);
                 cam.yaw = 2.4; cam.pitch = 0.2; cam.dist = 4; updateCamera(0.0001); render();
@@ -423,7 +423,7 @@ export function runTest(name, H) {
             res.push(`${G.level.id}:pad${vis('pad')}`); say(res.join(' '));
         }
         if (name === 'ses') {   // konuşma seslerinin yükseltme katsayıları ve müziğin Web Audio'dan geçmesi
-            import('./audio.js?v=43').then(A => { A.unlockAudio(); setTimeout(() => {
+            import('./audio.js?v=44').then(A => { A.unlockAudio(); setTimeout(() => {
                 const D = A.audioDebug(), r = [];
                 for (const k of ['hasret', 'yaallah', 'savci', 'peygamber', 'cengiz', 'selo', 'saygili', 'ekrem']) r.push(k + '=' + (D.gains[k] ? D.gains[k][0].toFixed(2) : '-'));
                 say('müzik=' + D.music + ' ' + r.join(' '));
@@ -500,7 +500,7 @@ export function runTest(name, H) {
             say(`öldü=${e.dead} kills=${G.kills} skor=${G.score}`);
         }
         if (name === 'vurus') {   // vuruş hissi: parlama, geri sekme, ezil-uzan, donma, FOV darbesi hepsi yerine dönüyor mu; &an=sn: o anda resim
-            import('./fx.js?v=43').then(F => {
+            import('./fx.js?v=44').then(F => {
                 const Q = new URLSearchParams(location.search), an = Q.get('an');
                 const e = G.enemies.find(x => x.kind !== 'duran'); e.cd = 99; e.hp = 50;
                 p.pos.set(e.pos.x, e.pos.y, e.pos.z + 1.0); p.facing = Math.PI; cam.target.set(p.pos.x, 1.6, p.pos.z);
@@ -518,7 +518,7 @@ export function runTest(name, H) {
                 const s = e.m.body.scale, g = e.m.recoil;
                 r.push(`sonra beyaz=${still.length} ölçek=${s.x.toFixed(3)},${s.y.toFixed(3)} geri=${g.position.length().toFixed(3)}/${g.rotation.x.toFixed(3)} sarsıntı=${F.shake.trauma.toFixed(2)} fov=${F.punch.v.toFixed(2)}`);
                 // öldüren vuruş: büyük kademe
-                e.hp = 1; e.hurtT = 0; import('./enemies.js?v=43').then(E => {
+                e.hp = 1; e.hurtT = 0; import('./enemies.js?v=44').then(E => {
                     E.damageEnemy(e, 2, 'hammer');
                     r.push(`öldü=${e.dead} fovDarbe=${F.punch.v.toFixed(2)} donma=${G.hitStop.toFixed(2)}`);
                     for (let t = 0; t < 1; t += STEP) { F.updateJuiceReal(STEP); step(STEP); }
@@ -581,7 +581,7 @@ export function runTest(name, H) {
         }
         if (name === 'retry') {   // ölüp "Tekrar dene": duruş düzelmeli
             p.hp = 1; G.enemies.forEach(e => e.dead = true);
-            import('./player.js?v=43').then(() => {});
+            import('./player.js?v=44').then(() => {});
             p.pos.set(0, 0, -10); run(0.2);
             G.player.dead = false; p.invuln = 0; H.G.onPlayerDead = () => {};
             p.hp = 1; p.invuln = 0;
@@ -644,6 +644,37 @@ export function runTest(name, H) {
             for (let i = 0; i < 30; i++) { updateCamera(STEP); cam.yaw = yaw; cam.pitch = pitch; cam.dist = dist; }
             if (Q.get('gizle')) p.m.root.visible = false;
             render(); say(`kamera ${p.pos.x.toFixed(1)},${p.pos.y.toFixed(1)},${p.pos.z.toFixed(1)} ${H.calls ? H.calls() : ''}`);
+        }
+        if (name === 'dag') {   // 9. bölüm: &v=dusman|barikat|kapi|giris|tepe|poster|kapisma → görüntü; &v=yuru → dağda yürüme, zemin ve kaya denetimi
+            const v = new URLSearchParams(location.search).get('v') || 'giris', C = G.camera, W = G.world, H9 = W.terrain;
+            const shot = (a, b) => { C.position.set(...a); C.lookAt(...b); H.calls(); };
+            document.querySelectorAll('#hud, #hint, #toast').forEach(e => e.style.display = 'none');
+            if (v === 'dusman') {
+                const es = ['keles', 'bombaci', 'canli', 'keles'].map(k => G.enemies.find(e => e.skin === k && !e.lined && (e.lined = true)));
+                p.pos.set(0, 0, 10); p.facing = 0; run(0.1);
+                G.enemies.forEach(e => { e.m.root.visible = false; if (e.cover) e.cover.visible = false; }); p.m.root.visible = false;
+                import('./rebels.js?v=44').then(R => {
+                    es.forEach((e, i) => { const m = e.m; m.root.visible = true; m.root.position.set(-2.1 + i * 1.4, 0, 4); m.root.rotation.y = i === 3 ? 2.6 : 0.25; m.body.position.y = 0; [m.legL, m.legR, m.torso].forEach(o => o.rotation.set(0, 0, 0)); R.bendKnees(m); if (i === 0) R.aimPose(m, 1); if (i === 3) R.aimPose(m, 0); if (i === 1) { m.armR.rotation.x = -2.4; m.elbR.rotation.x = -0.6; } });
+                    shot([0.2, 1.7, 9], [0, 1.0, 4]); say('düşman ' + H.calls());
+                });
+            } else if (v === 'yuru') {
+                G.enemies.forEach(e => { if (!e.dead) { e.dead = true; G.kills++; G.onKill(e); } }); run(2);
+                let worst = 0, air = 0, n = 0, maxY = 0; const stuck = []; let first = '';
+                for (const x of [-14, -9, -3, 3, 9, 14]) {
+                    p.pos.set(x, H9(x, -188), -188); p.vel.set(0, 0, 0); p.hp = 99; cam.yaw = 0; let far = p.pos.z; key('KeyW', true);
+                    for (let i = 0; i < 60 * 9; i++) { step(STEP); if (G.boss) { G.boss.t = 9; } p.invuln = 9; p.hp = 99; if (Math.abs(x) !== 9) { n++; if (!p.grounded) air++; } worst = Math.min(worst, p.pos.y - H9(p.pos.x, p.pos.z)); maxY = Math.max(maxY, p.pos.y); if (!first && p.pos.y < H9(p.pos.x, p.pos.z) - 0.05) first = `x0=${x} i=${i} ${p.pos.toArray().map(q => q.toFixed(2))} v=${p.vel.toArray().map(q => q.toFixed(1))} H=${H9(p.pos.x, p.pos.z).toFixed(2)} ölü=${p.dead} ${G.state} bölüm=${G.level.id} boss=${G.boss && G.boss.st}`; far = Math.min(far, p.pos.z); if (i % 50 === 0 && Math.abs(x) === 9) key('Space', true);   // yalnızca x = ±9'da zıplayarak
+                        if (i % 50 === 12) key('Space', false); }
+                    key('KeyW', false); stuck.push(x + ':' + far.toFixed(0));
+                }
+                render(); setTimeout(() => say('türkü yüklendi=' + performance.getEntriesByType('resource').some(r => /selo_turku/.test(r.name))), 1500); say(`yürüyüş: ${first} | en derin=${worst.toFixed(3)} zıplamadan havada=%${(100 * air / n).toFixed(0)} en yüksek=${maxY.toFixed(1)} vardığı z=${stuck.join(' ')} ${H.calls()}`);
+            } else {
+                run(0.3); if (v !== 'kapi' && v !== 'barikat') { W.barricade.group.visible = false; }
+                const at = { barikat: [[1, 3, -15], [0, 0.8, -28]], kapi: [[0, 3.2, -171], [0, 2.2, -184]], giris: [[0, 5, -178], [0, 4.5, -215]], tepe: [[7, 9.5, -210], [-1, 6.5, -240]], poster: [[-13.2, 7, -208.9], [-16.6, 7, -210.5]], genis: [[-15, 14, -190], [4, 3, -222]] }[v];
+                if (v === 'mevzi') { const e = G.enemies.find(e => e.skin === 'keles'), q = e.pos; p.pos.set(q.x + 1, 0, q.z + 12); run(2.2); shot([q.x + 2.2, 2.2, q.z + 5], [q.x, 0.8, q.z]); }
+                else if (v === 'cukur') { const q = G.enemies.find(e => e.skin === 'bombaci').pos; p.pos.set(q.x, 0, q.z + 11); run(1.2); shot([q.x + 1.6, 2.4, q.z + 4], [q.x, 0.6, q.z]); }
+                else if (at) { p.m.root.visible = false; p.pos.set(at[0][0], 0, at[0][2]); shot(...at); }
+                say('dag ' + v + ' ' + H.calls());
+            }
         }
         if (name === 'f16') {   // 6. bölüm: F-16 geçişi (&an= sn: geçişten sonra ne zaman çekilsin)
             const Q = new URLSearchParams(location.search), F = G.level.mode.debug();
@@ -793,7 +824,7 @@ export function runTest(name, H) {
             render(); say('kasa');
         }
         if (name === 'headtex') {   // fotoğraf kafa kesimlerini ekrana koy
-            import('./outro.js?v=43').then(async o => {
+            import('./outro.js?v=44').then(async o => {
                 const t1 = o.photoHead('../resimler/sonpeygamber.png', [174, 78, 112, 158], [56, 80, 52, 77], { amt: 1.6, con: 1.15, blur: 4, tint: [0.97, 1.04, 0.9] });
                 const t2 = o.photoHead('../resimler/cengiz.png', [50, 22, 88, 112], [44, 53, 37, 51]);
                 await new Promise(r => setTimeout(r, 1500));

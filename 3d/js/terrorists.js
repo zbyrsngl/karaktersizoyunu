@@ -4,77 +4,27 @@
 //   CANLI BOMBA: seni görünce bağırarak koşar; yanına kadar gelirse kendini patlatır. Önce durdur! (vurulunca yeleği patlar: yakın durma)
 // Yakalanan terörist kelepçeyle götürülür ("YAKALANDI!"). Mayınlar (makeMines): yaklaşınca bip bip öter, 1.4 sn sonra patlar.
 import * as THREE from '../vendor/three.module.min.js';
-import { limb, walkPose } from './models.js?v=43';
-import { G, diff } from './state.js?v=43';
-import { hurtPlayer } from './player.js?v=43';
-import { burst, floatText, addTrauma, spawnFx } from './fx.js?v=43';
-import { playSfx, beep } from './audio.js?v=43';
-import { makeBomb, blast } from './hazards.js?v=43';
-import { box, mat, dampAngle, rand, AABB } from './util.js?v=43';
-import { Batch, mat4 } from './decor.js?v=43';
-import { TYPES, patrol, stepToward, go, finish, handPos, shootStraight, throwLob, damageEnemy, setBubble } from './enemies.js?v=43';
+import { walkPose } from './models.js?v=44';
+import { G, diff } from './state.js?v=44';
+import { hurtPlayer } from './player.js?v=44';
+import { burst, floatText, addTrauma, spawnFx } from './fx.js?v=44';
+import { playSfx, beep } from './audio.js?v=44';
+import { makeBomb, blast } from './hazards.js?v=44';
+import { box, mat, dampAngle, rand, AABB } from './util.js?v=44';
+import { kitMesh } from './sculpt.js?v=44';
+import { keslCover, pitCover } from './barricades.js?v=44';
+import { buildTerror, bendKnees, aimPose, relax } from './rebels.js?v=44';
+import { TYPES, patrol, stepToward, go, finish, handPos, shootStraight, throwLob, damageEnemy, setBubble } from './enemies.js?v=44';
 
-const CAMO = '#4d5b2a', CAMO_D = '#3f4a22', SKIN = '#c68642';
-function buildTerror(kind) {
-    const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
-    const legL = limb(body, -0.11, 0.7, 0, 0.17, 0.68, 0.19, CAMO_D, '#1c1917');
-    const legR = limb(body, 0.11, 0.7, 0, 0.17, 0.68, 0.19, CAMO_D, '#1c1917');
-    const torso = new THREE.Group(); torso.position.y = 0.7; body.add(torso);
-    torso.add(box(0.5, 0.62, 0.3, CAMO, 0, 0.31, 0));
-    for (let i = 0; i < 6; i++) torso.add(box(0.1, 0.08, 0.02, ['#57534e', '#365314'][i % 2], -0.18 + (i % 3) * 0.12, 0.2 + Math.floor(i / 3) * 0.24, 0.16, false));   // kamuflaj lekeleri
-    let vest = null, lights = [];
-    if (kind === 'canli') {   // patlayıcı yelek: kırmızı çubuklar, kablolar, yanıp sönen lamba
-        vest = new THREE.Group(); torso.add(vest);
-        vest.add(box(0.54, 0.4, 0.34, '#292524', 0, 0.3, 0));
-        for (let i = 0; i < 5; i++) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.3, 6), mat('#b91c1c')); st.position.set(-0.2 + i * 0.1, 0.3, 0.19); vest.add(st); }
-        vest.add(box(0.46, 0.02, 0.02, '#facc15', 0, 0.38, 0.23, false));
-        for (let i = 0; i < 2; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 4), new THREE.MeshBasicMaterial({ color: '#ef4444' })); l.position.set(-0.1 + i * 0.2, 0.5, 0.2); vest.add(l); lights.push(l); }
-    } else {   // fişeklik
-        torso.add(box(0.52, 0.18, 0.34, '#3f3f1f', 0, 0.36, 0));
-        for (let i = 0; i < 4; i++) torso.add(box(0.08, 0.12, 0.05, '#57534e', -0.18 + i * 0.12, 0.36, 0.18, false));
-    }
-    const head = new THREE.Group(); head.position.y = 0.62; torso.add(head);
-    head.add(box(0.12, 0.1, 0.12, SKIN, 0, 0.02, 0));
-    head.add(box(0.34, 0.38, 0.32, '#1c1917', 0, 0.25, 0));                     // yüzü sarılı
-    head.add(box(0.26, 0.08, 0.02, SKIN, 0, 0.29, 0.165, false));               // göz aralığı
-    head.add(box(0.05, 0.04, 0.02, '#111', -0.07, 0.29, 0.172, false)); head.add(box(0.05, 0.04, 0.02, '#111', 0.07, 0.29, 0.172, false));
-    head.add(box(0.36, 0.06, 0.34, '#7f1d1d', 0, 0.36, 0, false));              // alın bandı
-    const armL = limb(torso, -0.32, 0.56, 0, 0.13, 0.5, 0.14, CAMO);
-    const armR = limb(torso, 0.32, 0.56, 0, 0.13, 0.5, 0.14, CAMO);
-    armL.add(box(0.1, 0.1, 0.1, SKIN, 0, -0.53, 0, false)); armR.add(box(0.1, 0.1, 0.1, SKIN, 0, -0.53, 0, false));
-    let gun = null;
-    if (kind === 'keles') {   // keleş: koyu gövde, ahşap dipçik, kavisli şarjör
-        gun = new THREE.Group(); gun.position.set(0, -0.5, 0.05); armR.add(gun);
-        gun.add(box(0.07, 0.09, 0.75, '#1f2937', 0, 0, 0.25)); gun.add(box(0.06, 0.12, 0.25, '#78350f', 0, -0.03, -0.18)); gun.add(box(0.05, 0.05, 0.3, '#78350f', 0, 0.06, 0.32));
-        const mag = box(0.05, 0.2, 0.08, '#111827', 0, -0.13, 0.22); mag.rotation.x = 0.3; gun.add(mag);
-        gun.add(box(0.025, 0.025, 0.2, '#111827', 0, 0.02, 0.7));
-        gun.rotation.x = -Math.PI / 2;
-    }
-    return { root, body, legL, legR, armL, armR, torso, head, gun, weapon: gun, vest, lights };
-}
-
-// --- SİPERLER (düşmanla birlikte kurulur/kaldırılır) ---
-const SAND = ['#a8946a', '#9a865d', '#b5a275'];
-function sandbags(b, x, z, w, rows, yaw = 0) {
-    const n = Math.round(w / 0.62), M = mat4(x, 0, z, yaw);
-    for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) {
-        const lx = -w / 2 + 0.31 + i * 0.62 + (r % 2) * 0.2;
-        if (lx > w / 2) continue;
-        b.box(M, 0.6, 0.24, 0.42, SAND[(i + r) % 3], lx, 0.12 + r * 0.24, 0);
-    }
-}
-function coverSpawn(e) {   // keleşli: önünde (oyuncu tarafında, +Z) kum torbası barikat; katı
-    const b = new Batch(), z = e.pos.z + 1.0;
-    sandbags(b, e.pos.x, z, 2.6, 5);
-    e.cover = b.mesh(); e.cover.position.y = e.pos.y; G.scene.add(e.cover);   // kaya çıkıntısının üstünde de olur
+// --- SİPERLER (düşmanla birlikte kurulur/kaldırılır; modeller barricades.js) ---
+function coverSpawn(e) {   // keleşli: önünde (oyuncu tarafında, +Z) telli kum torbası mevzisi; katı
+    const z = e.pos.z + 1.0;
+    e.cover = kitMesh(keslCover(e.idx + 1)); e.cover.position.set(e.pos.x, e.pos.y, z); G.scene.add(e.cover);   // kaya çıkıntısının üstünde de olur
     e.coverBox = new AABB(e.pos.x - 1.3, e.pos.y, z - 0.25, e.pos.x + 1.3, e.pos.y + 1.2, z + 0.25, 'solid');
     G.world.solids.push(e.coverBox);
 }
-function holeSpawn(e) {   // bombacı: çukur — etrafı halka kum torbası (alçak), içi karanlık
-    const b = new Batch(), M = mat4(0, 0, 0);
-    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; b.box(mat4(e.pos.x + Math.sin(a) * 0.95, 0, e.pos.z + Math.cos(a) * 0.95, a), 0.6, 0.26, 0.4, SAND[i % 3], 0, 0.13, 0); }
-    b.box(M, 1.5, 0.02, 1.5, '#1c1917', e.pos.x, 0.012, e.pos.z);
-    e.cover = b.mesh(); G.scene.add(e.cover);
+function holeSpawn(e) {   // bombacı: toprak ve torba halkalı çukur
+    e.cover = kitMesh(pitCover(e.idx + 1)); e.cover.position.set(e.pos.x, 0, e.pos.z); G.scene.add(e.cover);
 }
 function coverRemove(e) {
     if (e.cover) { G.scene.remove(e.cover); e.cover.geometry.dispose(); e.cover = null; }
@@ -85,18 +35,19 @@ function coverRemove(e) {
 const BULLET_GEO = new THREE.SphereGeometry(0.07, 6, 4), BULLET_MAT = new THREE.MeshBasicMaterial({ color: '#fde047' });
 function crouch(e, k) {   // k: 0 ayakta, 1 tam çömelmiş
     e.m.body.position.y = -0.72 * k;
-    e.m.legL.rotation.x = -1.4 * k; e.m.legR.rotation.x = -1.4 * k;
+    e.m.legL.rotation.x = -1.75 * k; e.m.legR.rotation.x = -1.35 * k; e.m.kneeL.rotation.x = 0.08 + 2.2 * k; e.m.kneeR.rotation.x = 0.08 + 2.2 * k;
+    e.m.torso.rotation.x = 0.25 * k;
 }
 function keles(e, dt, c) {
     const S = diff();
     e.facing = dampAngle(e.facing, c.toP, 5, dt);
     if (e.st === 'idle') {   // siperde
         e.cr = Math.min(1, (e.cr ?? 1) + dt * 5); crouch(e, e.cr); e.covered = e.cr > 0.6;
-        e.m.armR.rotation.x = -1.2; e.m.armL.rotation.x = -1.2;
+        e.aim = Math.max(0, (e.aim || 0) - dt * 4); aimPose(e.m, e.aim);
         if (c.alert && c.canStart && c.d < 24) go(e, 'rise', 0.5, '!');
     } else if (e.st === 'rise') {   // ayağa kalkar, nişan alır
         e.t -= dt; e.cr = Math.max(0, e.cr - dt * 4); crouch(e, e.cr); e.covered = e.cr > 0.6;
-        e.m.armR.rotation.x = -1.5; e.m.armL.rotation.x = -1.4;
+        e.aim = Math.min(1, (e.aim || 0) + dt * 3.2); aimPose(e.m, e.aim);
         if (e.t <= 0) { go(e, 'fire', 0.9, null); e.shots = 0; e.shotT = 0; }
     } else if (e.st === 'fire') {   // seri ateş
         e.t -= dt; e.shotT -= dt; e.covered = false;
@@ -106,11 +57,12 @@ function keles(e, dt, c) {
             shootStraight(m, from, 17 * (0.9 + 0.1 * S.speed), { spread: rand(-0.06, 0.06), type: 'bullet', life: 2 });
             burst(from.clone().add(new THREE.Vector3(Math.sin(e.facing) * 0.5, 0, Math.cos(e.facing) * 0.5)), { n: 2, color: ['#fde047', '#f97316'], speed: 1.5, up: 0.5, size: 0.08, life: 0.12 });
             playSfx('hit', { rate: 2.6, vol: 0.22 });
-            e.m.armR.rotation.x = -1.5 - 0.12;
-        } else e.m.armR.rotation.x = -1.5;
+            e.kick = 1;
+        }
+        e.kick = Math.max(0, (e.kick || 0) - dt * 9); aimPose(e.m, 1, e.kick);
         if (e.t <= 0) go(e, 'duck', 0.35, null);
     } else if (e.st === 'duck') {
-        e.t -= dt; e.cr = Math.min(1, e.cr + dt * 4); crouch(e, e.cr);
+        e.t -= dt; e.cr = Math.min(1, e.cr + dt * 4); crouch(e, e.cr); e.aim = Math.max(0, e.aim - dt * 3); aimPose(e.m, e.aim);
         if (e.t <= 0) finish(e, rand(1.6, 2.6));
     }
 }
@@ -165,9 +117,9 @@ function canli(e, dt, c) {
 
 const terror = (kind, name, update, extra = {}) => ({ kind: 'terror', name, hp: 2, score: 3500, arrest: true, deathText: 'YAKALANDI!', build: () => buildTerror(kind), update, ...extra });
 Object.assign(TYPES, {
-    keles: terror('keles', 'KELEŞLİ', keles, { score: 4000, onSpawn: coverSpawn, onRemove: coverRemove, onDeath: e => { e.covered = false; crouch(e, 0); } }),
-    bombaci: terror('bombaci', 'BOMBACI', bombaci, { score: 4000, onSpawn: holeSpawn, onRemove: coverRemove, onDeath: e => { e.covered = false; e.m.body.position.y = 0; } }),
-    canli: terror('canli', 'CANLI BOMBA', canli, { hp: 1, score: 5000, deathText: 'ETKİSİZ!', arrest: false,
+    keles: terror('keles', 'KELEŞLİ', keles, { score: 4000, onSpawn: coverSpawn, onRemove: coverRemove, onDeath: e => { e.covered = false; crouch(e, 0); relax(e.m); } }),
+    bombaci: terror('bombaci', 'BOMBACI', bombaci, { score: 4000, tick: e => { bendKnees(e.m); e.m.elbR.rotation.x = -0.5 * Math.max(0, e.m.armR.rotation.x); e.m.elbL.rotation.x = -0.6; }, onSpawn: holeSpawn, onRemove: coverRemove, onDeath: e => { e.covered = false; e.m.body.position.y = 0; } }),
+    canli: terror('canli', 'CANLI BOMBA', canli, { hp: 1, score: 5000, tick: e => { bendKnees(e.m); e.m.elbL.rotation.x = e.m.elbR.rotation.x = e.st === 'idle' ? -0.45 : -0.3; }, deathText: 'ETKİSİZ!', arrest: false,
         onDeath: e => { setBubble(e, null); if (!e.selfDet) { blast(e.pos.clone(), 2.2); } e.m.root.visible = false; } })
 });
 
@@ -215,4 +167,4 @@ export function makeMines(scene, W, list) {
     });
     return mines;
 }
-export { buildTerror, sandbags };
+export { buildTerror };

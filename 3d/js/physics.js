@@ -4,6 +4,7 @@ const EPS = 0.001;
 export const CORNER_NUDGE = 0.18;
 
 function overlaps(px, py, pz, r, h, a) {
+    if (a.heightAt) return false;   // yükseltili zemin kutu değil: aşağıda ayrıca
     return px + r > a.min.x && px - r < a.max.x && pz + r > a.min.z && pz - r < a.max.z && py + h > a.min.y && py < a.max.y;
 }
 
@@ -45,6 +46,12 @@ export function moveBody(body, dt, solids) {
             p.y = a.min.y - h - EPS; v.y = 0; res.headHit = a;
         }
     }
+    // Yükseltili zemin (9. bölümün dağı): yüzeyin altına inmez; yokuş aşağı yürürken yerden kopmaz
+    for (const a of solids) {
+        if (a.type !== 'terrain' || p.x < a.min.x || p.x > a.max.x || p.z < a.min.z || p.z > a.max.z) continue;
+        const h = a.heightAt(p.x, p.z);
+        if (p.y < h || (v.y <= 0 && body.grounded && p.y < h + 0.2)) { p.y = h; if (v.y <= 0) { v.y = 0; res.grounded = true; res.ground = a; } }
+    }
     // Yere değiyor mu (hareketsiz dururken de)
     if (!res.grounded && v.y <= 0) {
         for (const a of solids) {
@@ -62,6 +69,7 @@ export function groundAt(solids, x, z, below = 100, r = 0) {
     let best = -Infinity;
     for (const a of solids) {
         if (!a.active || a.type === 'wall') continue;
+        if (a.type === 'terrain') { if (x > a.min.x && x < a.max.x && z > a.min.z && z < a.max.z) best = Math.max(best, a.heightAt(x, z)); continue; }   // yükseltili zemin: her zaman en alttaki yüzey
         if (x + r > a.min.x && x - r < a.max.x && z + r > a.min.z && z - r < a.max.z && a.max.y <= below && a.max.y > best) best = a.max.y;
     }
     return best;
