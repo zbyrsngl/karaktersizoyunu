@@ -2,11 +2,11 @@
 // çiçek açmış ağaçlar, çiftlik evleri, kırmızı ahırlar, inekli çayırlar, uzakta ormanlı tepeler) → çimen meydan ve sütunlu malikâne.
 // Ölçüler ve çarpışmalar world.js / streets.js / level8.js'te.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=54';
-import { canvasTex } from './util.js?v=54';
-import { bakeSky, skyDome, rockTexture } from './canyon.js?v=54';
-import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=54';
-import { camBox, camBoxes, Paint, Mesher, materials, std, ground, GLASSW, wall, clothMesh, foliageMat, leafTex, treeGeo, bench, addAll, mx, CYL, CYL6, SPH, CONE, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=54';
+import { G } from './state.js?v=1.41';
+import { canvasTex } from './util.js?v=1.41';
+import { bakeSky, skyDome, rockTexture } from './canyon.js?v=1.41';
+import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=1.41';
+import { slot, camBox, camBoxes, Paint, Mesher, materials, std, ground, GLASSW, wall, clothMesh, foliageMat, leafTex, treeGeo, bench, addAll, mx, CYL, CYL6, SPH, CONE, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.41';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const SUN = new THREE.Vector3(0.66, 0.50, -0.56).normalize();
@@ -76,7 +76,7 @@ function house(S, x0, x1, z0, z1, fl, front, o = {}) {   // ahşap kaplama ev; f
     [[x0, z0], [x1, z0], [x0, z1], [x1, z1]].forEach(([x, z]) => S.box('white8', x - 0.09, x + 0.09, 0.5, h, z - 0.09, z + 0.09, WHITE, 2)); S.box('white8', x0 - 0.12, x1 + 0.12, h - 0.22, h, z0 - 0.12, z1 + 0.12, WHITE, 2);
     const ax = o.axis || (R() < 0.6 ? 'x' : 'z'), rh = (ax === 'x' ? z1 - z0 : x1 - x0) * rr(0.36, 0.48); roof(S, x0, x1, z0, z1, h, rh, ax, rc, 'siding:2', col);
     { const X = x0 + (x1 - x0) * 0.3, Z = z0 + (z1 - z0) * 0.3; S.box('brick', X - 0.45, X + 0.45, h, h + rh + 1.1, Z - 0.4, Z + 0.4, '#fff', 1.2); S.box('plain', X - 0.55, X + 0.55, h + rh + 1.1, h + rh + 1.25, Z - 0.5, Z + 0.5, '#a39a8c', 1); }
-    if (front) { const f = front === 'X' ? x1 : front === 'x' ? x0 : z1, a = front === 'Z' ? x0 : z0, b = front === 'Z' ? x1 : z1; porch(S, front, f, a + 0.05, b - 0.05, o.pd || 1.15, 3.0, rc); for (let i = 0; i < 2; i++) { const F = frame(S, front, f), p = F.P(a + (b - a) * (0.22 + i * 0.56), 0.55, (o.pd || 1.15) + 0.35); for (let q = 0; q < 26; q++) S.geo('foliage', ICO, mx(p[0] + rr(-0.6, 0.6), rr(0.1, 0.75), p[2] + rr(-0.6, 0.6), R() * 6, rr(0.1, 0.22)), R() < 0.4 ? pick(['#d86a8a', '#e8d8e0', '#c85070']) : pick(['#6a8a34', '#55742c'])); } }
+    if (front) { const f = front === 'X' ? x1 : front === 'x' ? x0 : z1, a = front === 'Z' ? x0 : z0, b = front === 'Z' ? x1 : z1; if (front !== 'Z') { const O = front === 'X' ? 1 : -1; for (let r = 1; r < fl; r++) for (let q = a + 1.6; q < b - 0.9; q += 3.2) slot(f, 0.5 + r * 3.2, q, O, 0.6, 0.4, true); [0.22, 0.78].forEach(q => slot(f, 0.36, a + (b - a) * q, O, 0.8, 1.0)); } porch(S, front, f, a + 0.05, b - 0.05, o.pd || 1.15, 3.0, rc); for (let i = 0; i < 2; i++) { const F = frame(S, front, f), p = F.P(a + (b - a) * (0.22 + i * 0.56), 0.55, (o.pd || 1.15) + 0.35); for (let q = 0; q < 26; q++) S.geo('foliage', ICO, mx(p[0] + rr(-0.6, 0.6), rr(0.1, 0.75), p[2] + rr(-0.6, 0.6), R() * 6, rr(0.1, 0.22)), R() < 0.4 ? pick(['#d86a8a', '#e8d8e0', '#c85070']) : pick(['#6a8a34', '#55742c'])); } }
 }
 function barn(S, x0, x1, z0, z1, front, silo = 1) {   // kırmızı ahır: kırık çatı, çapraz kapılar, saman kapağı, silo
     const red = pick(['#9c2b22', '#8c241e', '#a5352a']), h = 4.6, w = z1 - z0, m = (z0 + z1) / 2; faces(S, 'ashlar', x0 - 0.1, x1 + 0.1, z0 - 0.1, z1 + 0.1, 0, 0.7, '#b0a698', 2, 2); faces(S, 'barn', x0, x1, z0, z1, 0.7, h, red, 3.4, 3.4); camBox(x0, x1, z0, z1, h + 3);

@@ -229,11 +229,11 @@ const NEWS_SCENES = {
 };
 
 // --- BÖLÜMLERİN HABERLERİ ---  type: 'tv' (son dakika) ya da 'paper' (gazete); date: gazetenin tarihi
-const NEWS = {   // 1, 2, 4 ve 10. bölümlerin haberleri kendi dosyalarında (gezi.js, saygili.js, temmuz.js, ekrem.js)
+const NEWS = {   // 1, 2, 5 ve 10. bölümlerin haberleri kendi dosyalarında (gezi.js, saygili.js, temmuz.js, ekrem.js)
     3: [ { type: 'tv', head: "'SIFIRLA' SES KAYDI İNTERNETE DÜŞTÜ", scene: 'tape' },
          { type: 'paper', date: "25 ŞUBAT 2014", head: "KAYITLARA 'MONTAJ' DEDİ", scene: 'tape' },
          { type: 'tv', head: "KAYITTA: '30 MİLYON AVRO DAHA VAR'", scene: 'euro' } ],
-    5: [ { type: 'tv', head: "CANLI: CUMHURBAŞKANI FACETIME İLE BAĞLANDI", scene: 'facetime' },
+    4: [ { type: 'tv', head: "CANLI: CUMHURBAŞKANI FACETIME İLE BAĞLANDI", scene: 'facetime' },
          { type: 'paper', date: "16 TEMMUZ 2016", head: "BOĞAZ KÖPRÜSÜ'NDE TANKLAR", scene: 'tanks' },
          { type: 'tv', head: "TRT'DE DARBE BİLDİRİSİ OKUNDU", scene: 'trt' } ],
     8: [ { type: 'tv', head: "85 KOLİ İADE DOSYASI ABD'YE GÖNDERİLDİ", scene: 'boxes' },

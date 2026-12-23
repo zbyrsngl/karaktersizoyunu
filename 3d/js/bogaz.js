@@ -2,13 +2,13 @@
 // sağda yamaçta köşkler) → mermer avlu ve ışıklandırılmış saray gibi villa. Ölçüler ve çarpışmalar world.js / streets.js'te.
 // Deniz: gökyüzü dokusunu yansıtır; karşı kıyı, köprü ve cami suyun altına ters bir kopyayla yansır (sahne ikinci kez çizilmez).
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=54';
-import { canvasTex, fitText } from './util.js?v=54';
-import { bakeSky, skyDome, rockTexture } from './canyon.js?v=54';
-import { makeSmoke } from './jets.js?v=54';
-import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=54';
-import { camBox, camBoxes, Paint, Mesher, std, ground, litGlass, GLASSW, wall, clothMesh, flagTR, treeGeo, foliageMat, leafTex, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=54';
-import { VATAN, mats as nightMats, flood, streetLamp, shopSign, policeLights, makeHalo, haloFrame, ex } from './vatan.js?v=54';
+import { G } from './state.js?v=1.41';
+import { canvasTex, fitText } from './util.js?v=1.41';
+import { bakeSky, skyDome, rockTexture } from './canyon.js?v=1.41';
+import { makeSmoke } from './jets.js?v=1.41';
+import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.41';
+import { slot, camBox, camBoxes, Paint, Mesher, std, ground, litGlass, GLASSW, wall, clothMesh, flagTR, treeGeo, foliageMat, leafTex, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.41';
+import { VATAN, mats as nightMats, flood, streetLamp, shopSign, policeLights, makeHalo, haloFrame, ex } from './vatan.js?v=1.41';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const SUN = new THREE.Vector3(-0.50, 0.30, -0.81).normalize();
@@ -95,6 +95,7 @@ function woodHouse(S, x0, x1, z0, z1, fl, front) {   // Boğaz'ın dar ahşap ev
         const a = (z0 + z1) / 2 - Math.min(1.7, L * 0.3), b = (z0 + z1) / 2 + Math.min(1.7, L * 0.3), X = fx + out * 0.95, top = h - (R() < 0.5 ? 3.3 : 0), lo = Math.min(fx, X), hi = Math.max(fx, X);   // cumba
         wall(S, k, X, out > 0 ? b : a, X, out > 0 ? a : b, G0 + 0.3, top, [out, 0, 0], col, 3.4, 3.3); S.box('plain', lo, hi, G0 + 0.3, top, a, b, light(col, 0.15), 1.2, 'zZ'); S.box('plain', lo, hi + 0.1, G0 + 0.05, G0 + 0.3, a - 0.1, b + 0.1, '#fffaf0', 1.5);
         S.box('plain', lo - 0.15, hi + 0.15, top, top + 0.2, a - 0.2, b + 0.2, '#fffaf0', 1.5);
+        for (let f = 0; f < fl; f++) if (L > 6) [z0 + (a - z0) / 2, z1 - (z1 - b) / 2].forEach(z => slot(fx, G0 + f * 3.3, z, out, 0.6, 0.4, true)); if (top < h) slot(fx, top + 0.2, (a + b) / 2, out, 1.2, 0.95); slot(X, G0 + 0.02, (a + b) / 2, out, 0.6, 0.4, true);
         if (top < h) { S.quad('railing', [X, top + 0.2, a], [X, top + 0.2, b], [X, top + 1.1, b], [X, top + 1.1, a], [out, 0, 0], 3, 1); }
         // cumbanın altında saksı çiçekleri: küçük yaprak ve çiçek kümeleri
         S.box('wood', Math.min(X, X + out * 0.22), Math.max(X, X + out * 0.22), G0 + 0.32, G0 + 0.52, a + 0.2, b - 0.2, '#8a6a4a', 1); const fc = pick(['#c0566a', '#d98a3a', '#c84a3a', '#d8a0c0']);

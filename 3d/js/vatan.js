@@ -3,14 +3,14 @@
 // Islak yol: caddenin iki yanı ve Emniyet'in cephesi bir kez düz resim olarak çizilir; asfalt, bakış ışınının o cepheye değdiği yeri
 // okur (yansıma ışık ve tabelalarla birebir oturur, sahne ikinci kez çizilmez).
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=54';
-import { canvasTex, fitText } from './util.js?v=54';
-import { tr } from './i18n.js?v=54';
-import { bakeSky, skyDome } from './canyon.js?v=54';
-import { makeSmoke } from './jets.js?v=54';
-import { poseCycle, looks, HOLD } from './decor.js?v=54';
-import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=54';
-import { camBox, camBoxes, Paint, Mesher, materials, std, litGlass, GLASSW, wall, clothMesh, flagTR, treeGeo, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=54';
+import { G } from './state.js?v=1.41';
+import { canvasTex, fitText } from './util.js?v=1.41';
+import { tr } from './i18n.js?v=1.41';
+import { bakeSky, skyDome } from './canyon.js?v=1.41';
+import { makeSmoke } from './jets.js?v=1.41';
+import { poseCycle, looks, HOLD } from './decor.js?v=1.41';
+import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.41';
+import { slot, camBox, camBoxes, Paint, Mesher, materials, std, litGlass, GLASSW, wall, clothMesh, flagTR, treeGeo, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.41';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const MOON = new THREE.Vector3(0.34, 0.86, 0.38).normalize();
@@ -172,8 +172,8 @@ export function apartment(S, grp, x0, x1, z0, z1, fl, front) {   // front: yola 
         const n = Math.max(1, Math.round(L / 5.5)); for (let i = 0; i < n; i++) shopSign(S, -out, fx + out * 0.05, z0 + (i + 0.5) * L / n, Math.min(4.6, L / n - 0.6));
         // balkonlar: dolu parapet ya da demir korkuluk, saksı, çamaşır
         const X = out > 0 ? a1 : a0, bays = Math.max(1, Math.round(L / 3.4)), bw = L / bays, col2 = Math.floor(R() * bays), solid = R() < 0.55;
-        for (let q = 0; q < bays; q++) { if (q !== col2 && R() < 0.55) continue; for (let r = 0; r < fl; r++) {
-            const z = z0 + (q + 0.5) * bw, w = Math.min(1.5, bw / 2 - 0.08), y = G0 + r * FH + 0.05, o = X + out * 1.0, lo = Math.min(X, o), hi = Math.max(X, o); S.box('plain', lo, hi, y - 0.14, y, z - w, z + w, trim, 1.5);
+        for (let q = 0; q < bays; q++) { if (q !== col2 && R() < 0.4) { for (let r = 0; r < fl; r++) slot(X, G0 + r * FH, z0 + (q + 0.5) * bw, out, 0.6, 0.4, true); continue; } for (let r = 0; r < fl; r++) {
+            const z = z0 + (q + 0.5) * bw, w = Math.min(1.5, bw / 2 - 0.08), y = G0 + r * FH + 0.05, o = X + out * 1.0, lo = Math.min(X, o), hi = Math.max(X, o); S.box('plain', lo, hi, y - 0.14, y, z - w, z + w, trim, 1.5); slot(X, y, z, out, w, 1.0);
             if (solid) { S.box('plain', Math.min(o, o - out * 0.08), Math.max(o, o - out * 0.08), y, y + 0.85, z - w, z + w, r % 2 ? col : trim, 1.5); [z - w, z + w - 0.08].forEach(q2 => S.box('plain', lo, hi, y, y + 0.85, q2, q2 + 0.08, trim, 1.5)); }
             else { S.quad('railing', [o, y, z - w], [o, y, z + w], [o, y + 0.95, z + w], [o, y + 0.95, z - w], [out, 0, 0], w * 2, 1); [z - w, z + w].forEach(q2 => S.quad('railing', [X, y, q2], [o, y, q2], [o, y + 0.95, q2], [X, y + 0.95, q2], [0, 0, 1], 1, 1)); }
             if (R() < 0.22) for (let i = 0; i < 5; i++) S.box('cloth', o - out * 0.2 - 0.01, o - out * 0.2 + 0.01, y + 0.75, y + 1.35, z - w + 0.2 + i * 0.5, z - w + 0.55 + i * 0.5, pick(['#e8e4da', '#7a93b5', '#b0574c', '#d8c48a', '#4d5d52']), 1);

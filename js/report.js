@@ -19,6 +19,8 @@ function resetLevelStats() { levelStats = { lost: 0, deaths: 0, frames: 0 }; }
 // Her bölümün en iyi yıldızı tarayıcıda saklanır (hirhizStars2: 2026-11-12'de kurallar değişince eski yıldızlar sıfırlandı)
 let bestStars = {};
 try { bestStars = JSON.parse(localStorage.getItem('hirhizStars2') || '{}') || {}; } catch (e) {}
+// 1.41: 4. ve 5. bölüm yer değiştirdi; eski yıldızlar da bir kez yer değiştirir
+try { if (!localStorage.getItem('hirhizSwap45')) { [bestStars[4], bestStars[5]] = [bestStars[5], bestStars[4]]; localStorage.setItem('hirhizStars2', JSON.stringify(bestStars)); localStorage.setItem('hirhizSwap45', '1'); } } catch (e) {}
 function saveStars(n, s) {
     if ((bestStars[n] || 0) >= s) return;
     bestStars[n] = s;

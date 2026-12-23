@@ -3,13 +3,13 @@
 // kalır; burası yalnızca görünen yüzü kurar. Dokular kodla çizilir (renk + yükseklikten kabartma + pürüz); her şey malzemeye göre
 // birleştirilir (az çizim). Bir kez kurulur, bölüm yeniden açılınca aynısı kullanılır.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=54';
-import { canvasTex, fitText } from './util.js?v=54';
-import { tr } from './i18n.js?v=54';
-import { bakeSky, skyDome } from './canyon.js?v=54';
-import { makeSmoke } from './jets.js?v=54';
-import { crowd, poseCycle, looks, HOLD } from './decor.js?v=54';
-import { bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=54';
+import { G } from './state.js?v=1.41';
+import { canvasTex, fitText } from './util.js?v=1.41';
+import { tr } from './i18n.js?v=1.41';
+import { bakeSky, skyDome } from './canyon.js?v=1.41';
+import { makeSmoke } from './jets.js?v=1.41';
+import { crowd, poseCycle, looks, HOLD } from './decor.js?v=1.41';
+import { bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.41';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 export const SUN = new THREE.Vector3(0.40, 0.66, 0.62).normalize();
@@ -283,7 +283,10 @@ const TINTS = ['#efe2c6', '#e8cfa9', '#dcdad2', '#f1e6d6', '#d9b9a0', '#cdd3cf',
 export function wall(S, k, ax, az, bx, bz, y0, y1, n, col, bay, fl) { const L = Math.hypot(bx - ax, bz - az); S.quad(k, [ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y1, az], n, Math.max(1, Math.round(L / bay)), Math.max(1, Math.round((y1 - y0) / fl)), col); }
 // Kameranın içine giremeyeceği binalar; her bölümün make()'i kendi listesini alır (main.js updateCamera)
 export const camBoxes = [];
-export const camBox = (x0, x1, z0, z1, h, y = 0) => { if (Math.min(Math.abs(x0), Math.abs(x1)) < 48) camBoxes.push({ x0, x1, z0, z1, h, y }); };
+let lastBox = null;
+export const camBox = (x0, x1, z0, z1, h, y = 0) => { lastBox = null; if (Math.min(Math.abs(x0), Math.abs(x1)) < 48) camBoxes.push(lastBox = { x0, x1, z0, z1, h, y }); };
+// İnsan durabilecek balkon ya da pencere (halk.js): x cephe düzlemi, y kat döşemesi, out cephenin yönü, w yarı en, d derinlik; win: pencere
+export const slot = (x, y, z, out, w, d, win = false) => { if (lastBox) (lastBox.slots = lastBox.slots || []).push({ x, y, z, out, w, d, win }); };
 export function building(S, x0, x1, z0, z1, h, front) {
     camBox(x0, x1, z0, z1, h);   // front: caddeye bakan yüz ('x' | 'X' | 'Z' | null)
     const f = Math.floor(R() * 4), col = f === 3 ? pick(['#ffffff', '#f3ded0', '#e6cfc2']) : pick(TINTS), trim = '#' + cc.set(col).lerp(new THREE.Color('#fffaf0'), 0.55).getHexString(), G0 = 4.1, k = 'facades:' + f;
@@ -310,10 +313,10 @@ export function building(S, x0, x1, z0, z1, h, front) {
         }
         for (let r = 0; r < fl; r++) for (let q = 0; q < bays; q++) {   // balkonlar
             if (cumba && q >= cb - 1 && q <= cb + 1) continue;
-            if (R() > (r === 0 ? 0.6 : 0.3)) continue;
+            if (R() > (r === 0 ? 0.75 : 0.5)) { slot(fx, G0 + r * fh, z0 + (q + 0.5) * bw, out, 0.6, 0.4, true); continue; }
             const z = z0 + (q + 0.5) * bw, w = Math.min(1.25, bw / 2 - 0.1), y = G0 + r * fh + 0.12, X = fx + out * 0.75;
             S.box('plain', Math.min(fx, X), Math.max(fx, X), y - 0.16, y, z - w, z + w, trim, 1.5);
-            const n = [out, 0, 0], H = 0.95; S.quad('railing', [X, y, z - w], [X, y, z + w], [X, y + H, z + w], [X, y + H, z - w], n, w * 2, 1); [z - w, z + w].forEach(zz => S.quad('railing', [fx, y, zz], [X, y, zz], [X, y + H, zz], [fx, y + H, zz], [0, 0, 1], 0.75, 1));
+            slot(fx, y, z, out, w, 0.75); const n = [out, 0, 0], H = 0.95; S.quad('railing', [X, y, z - w], [X, y, z + w], [X, y + H, z + w], [X, y + H, z - w], n, w * 2, 1); [z - w, z + w].forEach(zz => S.quad('railing', [fx, y, zz], [X, y, zz], [X, y + H, zz], [fx, y + H, zz], [0, 0, 1], 0.75, 1));
             if (R() < 0.35) for (let i = 0; i < 4; i++) S.geo('foliage', SPH, mx(X - out * 0.12, y + 0.95 + R() * 0.1, z - w + 0.3 + i * (w * 2 - 0.6) / 3, 0, 0.2 + R() * 0.12), pick(['#46602a', '#587334', '#3c5426', '#b8433c']));
         }
         [z0 + 0.25, z1 - 0.25].forEach(z => S.box('ashlar', Math.min(fx, fx + out * 0.2), Math.max(fx, fx + out * 0.2), 0, h - 0.05, z - 0.28, z + 0.28, trim, 1.6, 'xXzZ'));   // köşe taşları

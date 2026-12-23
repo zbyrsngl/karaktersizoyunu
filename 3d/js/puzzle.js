@@ -3,12 +3,12 @@
 // 4 farklı rakamlı şifre: yeşil = doğru yer, sarı = var ama yeri yanlış, gri = yok. 8 hak; hak bitince şifre değişir.
 // İki kişilik: şifreyi ev sahibi üretir (pz_code), sırayla tahmin edilir (ev sahibi, misafir, ...). Misafirin tahmini ev sahibine
 // gider, ev sahibi tahtaya yazıp geri yollar (pz_guess); çözülünce bölümü ev sahibi bitirir. Kaybolan mesajı S durumu (netState) düzeltir.
-import { G, addScore, toast } from './state.js?v=54';
-import { playSfx } from './audio.js?v=54';
-import { tr, tf } from './i18n.js?v=54';
-import { input } from './input.js?v=54';
-import { buildRoom } from './tem.js?v=54';
-import { netEvent } from './net.js?v=54';
+import { G, addScore, toast } from './state.js?v=1.41';
+import { playSfx } from './audio.js?v=1.41';
+import { tr, tf } from './i18n.js?v=1.41';
+import { input } from './input.js?v=1.41';
+import { buildRoom } from './tem.js?v=1.41';
+import { netEvent } from './net.js?v=1.41';
 
 const PZ_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✔'];   // tuş takımı (3 sütun)
 const LEN = 4, TRIES = 8, GOOD = 5;   // GOOD: 3. yıldız için en çok bu kadar tahmin

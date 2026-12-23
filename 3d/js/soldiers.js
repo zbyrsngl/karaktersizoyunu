@@ -1,4 +1,4 @@
-// HIRHIZ 3D — 4. bölüm düşmanları: 15 Temmuz darbeci askerleri. Davranışları polislerinkiyle aynı (police.js POLICE_AI),
+// HIRHIZ 3D — 5. bölüm düşmanları: 15 Temmuz darbeci askerleri. Davranışları polislerinkiyle aynı (police.js POLICE_AI),
 // modelleri kendine özgü: kamuflaj üniforma, miğfer (askeri öğrencide bordo bere), omuzda bayrak, G3 tüfeği.
 //   DARBECİ ASKER / ASKERİ ÖĞRENCİ: tüfekle nişan alır, tek atış ya da üçlü seri
 //   KALKANLI ASKER: önünde koyu yeşil balistik kalkan (önden gelen kelepçeyi durdurur), dipçik vurur, kalkan hücumu
@@ -6,11 +6,11 @@
 //   TANKIN ÜSTÜNDEKİ NİŞANCI: tankın kulesinde diz çöker, lazerle izler
 // Yenilen asker silahını bırakır, elleri arkadan kelepçelenir ve götürülür: "TUTUKLANDI!"
 import * as THREE from '../vendor/three.module.min.js';
-import { limb, labelTorso } from './models.js?v=54';
-import { tr } from './i18n.js?v=54';
-import { rbox as box, bodyPart, mat, canvasTex } from './util.js?v=54';
-import { TYPES } from './enemies.js?v=54';
-import { POLICE_AI } from './police.js?v=54';
+import { limb, labelTorso } from './models.js?v=1.41';
+import { tr } from './i18n.js?v=1.41';
+import { rbox as box, bodyPart, mat, canvasTex } from './util.js?v=1.41';
+import { TYPES } from './enemies.js?v=1.41';
+import { POLICE_AI } from './police.js?v=1.41';
 
 const OLIVE = '#4d5b2a', OLIVE_D = '#3a4520', SKIN = '#e8b48f';
 let camoTex = null, flagTex = null;

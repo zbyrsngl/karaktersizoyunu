@@ -1,16 +1,18 @@
-// HIRHIZ 3D — 4. bölümün dünyası: 15 Temmuz gecesi Boğaz Köprüsü. Asfalt tabliye, çelik kuleler, ışıklı halatlar; 35 m aşağıda
+// HIRHIZ 3D — 5. bölümün dünyası: 15 Temmuz gecesi Boğaz Köprüsü. Asfalt tabliye, çelik kuleler, ışıklı halatlar; 35 m aşağıda
 // deniz, iki yakada binlerce ışık (suya yansır); tanklar, projektörlü helikopter, alçak uçan F-16'lar, yanan araçlar, bayraklı kalabalık.
 // Köprünün sonu: gişeler ve ışıklandırılmış cami. Ölçüler ve çarpışmalar world.js / streets.js / level4.js'te.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=54';
-import { bakeSky, skyDome, rockTexture } from './canyon.js?v=54';
-import { makeSmoke, buildFighter } from './jets.js?v=54';
-import { playSfx } from './audio.js?v=54';
-import { poseCycle, looks, HOLD } from './decor.js?v=54';
-import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=54';
-import { Paint, Mesher, std, ground, wall, clothMesh, flagTR, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ, wreck } from './taksim.js?v=54';
-import { VATAN, mats as nightMats, streetLamp, makeHalo, haloFrame, mosque, flood } from './vatan.js?v=54';
-import { ferry, boat } from './bogaz.js?v=54';
+import { G } from './state.js?v=1.41';
+import { canvasTex, fitText } from './util.js?v=1.41';
+import { tr } from './i18n.js?v=1.41';
+import { bakeSky, skyDome, rockTexture } from './canyon.js?v=1.41';
+import { makeSmoke, buildFighter } from './jets.js?v=1.41';
+import { playSfx } from './audio.js?v=1.41';
+import { poseCycle, looks, HOLD } from './decor.js?v=1.41';
+import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=1.41';
+import { Paint, Mesher, std, ground, wall, clothMesh, flagTR, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ, wreck } from './taksim.js?v=1.41';
+import { VATAN, mats as nightMats, streetLamp, makeHalo, haloFrame, mosque, flood } from './vatan.js?v=1.41';
+import { ferry, boat } from './bogaz.js?v=1.41';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const MOON = new THREE.Vector3(-0.42, 0.52, -0.62).normalize();
@@ -206,6 +208,15 @@ function make() {
     return { group, casters, dome, env, halo, ferry: fe };
 }
 const FIRES = [[-12.9, -57], [13.1, -128], [12.8, 14], [-13, -172]];   // yaya yolunda yanan araçlar
+// Arka plandaki büyük caminin ışıklı adı: revakın üstünde, meydandan ve köprüden okunur
+function camiAdi(scene) {
+    const t = canvasTex(1536, 200, (g, w, h) => { g.fillStyle = '#0d2b22'; g.fillRect(0, 0, w, h); g.strokeStyle = '#d8b45a'; g.lineWidth = 10; g.strokeRect(12, 12, w - 24, h - 24); g.lineWidth = 3; g.strokeRect(26, 26, w - 52, h - 52); g.shadowColor = '#ffcf6a'; g.shadowBlur = 26; g.fillStyle = '#ffe9b0'; g.textAlign = 'center'; g.textBaseline = 'middle'; fitText(g, tr('BÜYÜK ÇAMLICA CAMİİ'), w / 2, h / 2 + 6, w - 130, 122, 'Georgia, serif'); g.shadowBlur = 0; fitText(g, tr('BÜYÜK ÇAMLICA CAMİİ'), w / 2, h / 2 + 6, w - 130, 122, 'Georgia, serif'); });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(27, 3.5), new THREE.MeshBasicMaterial({ map: t, fog: false })); m.position.set(0, 12.6, -298.9); scene.add(m);
+    // yolun üstündeki büyük ışıklı harfler: uzaktan da okunur
+    const t2 = canvasTex(2048, 220, (g, w, h) => { g.clearRect(0, 0, w, h); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = 'rgba(48,26,4,0.95)'; g.fillStyle = '#fff1c4'; const s = tr('BÜYÜK ÇAMLICA CAMİİ'); let f = 170; g.font = `bold ${f}px Georgia, serif`; f = Math.min(f, f * (w - 60) / g.measureText(s).width); g.font = `bold ${f}px Georgia, serif`; g.shadowColor = '#ffb648'; g.shadowBlur = 30; g.strokeText(s, w / 2, h / 2); g.fillText(s, w / 2, h / 2); g.shadowBlur = 0; g.fillText(s, w / 2, h / 2); });
+    const n = new THREE.Mesh(new THREE.PlaneGeometry(33, 3.55), new THREE.MeshBasicMaterial({ map: t2, transparent: true, fog: false, depthWrite: false })); n.position.set(0, 9.7, -247.6); n.renderOrder = 2; scene.add(n);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(27.5, 4, 0.5), new THREE.MeshLambertMaterial({ color: '#6b5a34' })); b.position.set(0, 12.6, -299.2); scene.add(b);
+}
 export const KOPRU = {
     ...HQ, sunDir: MOON, mats: () => mats(),
     props: { ...HQ.props, ...VATAN.props, sandbags: { build: g => { mats(); const S = new Mesher(); for (let r = 0; r < 3; r++) for (let i = 0; i < 4 - (r === 2 ? 1 : 0); i++) S.geo('sack', roundGeo(0.78, 0.32, 0.62, 0.15), mx(-1.1 + i * 0.73 + (r % 2) * 0.18 + (r === 2 ? 0.3 : 0), 0.16 + r * 0.28, (i % 2 ? 0.05 : -0.05), (i * 7 + r) % 3 * 0.08 - 0.08), ['#a08e64', '#8d7c55', '#b09d72'][(i + r) % 3]); addAll(g, S); } } },
@@ -217,8 +228,9 @@ export const KOPRU = {
         scene.onBeforeRender = (r, s, cam) => { lookFrame(cam); w.dome.position.setFromMatrixPosition(cam.matrixWorld); haloFrame(w.halo, r, cam); };
         // bayraklı kalabalık: yolun kenarı, yaya yolları, meydanın iki yanı
         const Q = (a, b) => a + Math.random() * (b - a), folk = (n, f) => Array.from({ length: COARSE ? Math.ceil(n * 0.6) : n }, () => ({ ...(Math.random() < 0.65 ? looks.press() : looks.man()), hair: Math.random() < 0.5 ? '#292524' : '#6b4a2c', s: 0.94 + Math.random() * 0.12, hold: Math.random() < 0.45 ? HOLD.flag : Math.random() < 0.15 ? HOLD.phone : undefined, ...f() })), pose = o => o.hold === HOLD.phone ? 'phone' : o.hold ? 'cheer' : 'clap', p2 = o => o.hold === HOLD.phone ? 'phone' : o.hold ? 'cheer' : 'point';
-        [[-1, 6.4, 7.4, 0, 6, 7], [1, 6.4, 7.4, 0, 6, 7], [-1, 11, 15, -10, 9, 12], [1, 11, 15, -34, 9, 12], [-1, 11, 15, -88, 11, 12], [1, 11, 15, -100, 10, 12], [-1, 15.2, 17.2, -210, 23, 16], [1, 15.2, 17.2, -210, 23, 16], [-1, 19.6, 23, -210, 23, 18], [1, 19.6, 23, -210, 23, 18]].forEach(([s, a, b, z, d, n], i) => poseCycle(scene, Wd, folk(n, () => ({ x: s * Q(a, b), z: z + Q(-d, d), yaw: -s * Math.PI / 2 + Q(-0.6, 0.6) })), [pose, p2], [1.8, 1.2], { offset: i * 0.7 }));
+        [[-1, 6.4, 7.4, 0, 6, 7], [1, 6.4, 7.4, 0, 6, 7], [-1, 11, 15, -10, 9, 12], [1, 11, 15, -34, 9, 12], [-1, 11, 15, -88, 11, 12], [1, 11, 15, -100, 10, 12], [-1, 15.2, 17.2, -210, 23, 16], [1, 15.2, 17.2, -210, 23, 16], [-1, 19.6, 23, -210, 23, 18], [1, 19.6, 23, -210, 23, 18]].forEach(([s, a, b, z, d, n], i) => poseCycle(scene, Wd, folk(n, () => ({ hd: i < (COARSE ? 2 : 6), x: s * Q(a, b), z: z + Q(-d, d), yaw: -s * Math.PI / 2 + Q(-0.6, 0.6) })), [pose, p2], [1.8, 1.2], { offset: i * 0.7 }));
         poseCycle(scene, Wd, folk(16, () => ({ x: Q(-15, 15), z: END - Q(1.5, 5), yaw: Q(-0.5, 0.5) })), [pose, p2], [1.6, 1.4], {});
+        camiAdi(scene);
         // helikopter, ışığı oyuncunun çevresini tarar; uzakta gökyüzünü tarayan projektörler
         const h = heli(), hb = beam(scene); scene.add(h.g); const bg = [[-120, -20, -300], [150, -8, -330], [-60, -18, -380]].map(([x, y, z]) => { const b = beam(scene); b.position.set(x, y, z); b.material.uniforms.k.value = 0.075; b.scale.set(13, 13, 320); return b; });
         const jets = [0, 1].map(() => { const j = buildFighter('foe', true); j.root.visible = false; scene.add(j.root); return j; });

@@ -3,9 +3,9 @@
 // Pozlar: stand, sit (yere oturmuş, piknik), chair (sandalyede), ruku, secde, kneel (tahiyyat), cheer (kollar havada), point (vaaz).
 // Hareket: bir grubun farklı pozlu kopyaları sırayla gösterilir (namaz, alkış, vaaz), ya da ağ topluca sallanır.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=54';
-import { textSprite, disposeSprite, rand } from './util.js?v=54';
-import { roundVerts } from './look.js?v=54';
+import { G } from './state.js?v=1.41';
+import { textSprite, disposeSprite, rand } from './util.js?v=1.41';
+import { roundVerts } from './look.js?v=1.41';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const BOX = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
@@ -15,7 +15,7 @@ const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector
 
 // Kutuları biriktirir; mesh() hepsini tek ağ yapar
 export class Batch {
-    constructor() { this.p = []; this.n = []; this.c = []; this.i = G.level && (G.level.hq || G.level.round) && !COARSE ? [] : null; }   // i: gerçekçi bölümde yuvarlatılmış kutu, dizinli
+    constructor() { this.people = []; this.p = []; this.n = []; this.c = []; this.i = G.level && (G.level.hq || G.level.round) && !COARSE ? [] : null; }   // i: gerçekçi bölümde yuvarlatılmış kutu, dizinli
     // M: eklem matrisi; (ox,oy,oz) eklem içinde kutunun ortası
     box(M, w, h, d, color, ox = 0, oy = 0, oz = 0, rx = 0, ry = 0, rz = 0) {
         if (this.i) {
@@ -42,11 +42,14 @@ export class Batch {
         if (this.i) g.setIndex(this.i);
         g.computeBoundingSphere();
         const m = new THREE.Mesh(g, VC_MAT); m.castShadow = shadow; m.receiveShadow = false;
+        if (this.people.length) CROWDS.push({ meshes: [m], people: this.people.map(q => ({ o: q.o, x: q.x, y: q.y, z: q.z, r: [[q.a, q.b]], dead: false })) });
         return m;
     }
 }
 const VC_MAT = new THREE.MeshLambertMaterial({ vertexColors: true });
 
+// Tek ağa birleşen kalabalıklar: kişi başına köşe aralığı (halk.js bombayla ölenleri ağdan çıkarır)
+export const CROWDS = [];
 export const SKINS = ['#f2c79b', '#e0ac69', '#c68642', '#e8b48f', '#d9a27c'];
 const SHIRTS = ['#1d4ed8', '#b91c1c', '#15803d', '#f8fafc', '#a16207', '#6d28d9', '#0f766e', '#374151', '#e11d48', '#0369a1'];
 const PANTS = ['#1f2937', '#1e3a8a', '#44403c', '#57534e', '#111827'];
@@ -76,41 +79,63 @@ const POSES = {
 };
 
 // Bir kişi ekler. o: { x, y, z, yaw, pose, skin, shirt, pants, hair, scarf, skirt, beard, cap, jacket, hold, s (boy ölçeği) }
+// pose bir ad ya da eklem açıları nesnesi olabilir (halk.js canlandırır): elL/elR dirsek, thL/thR kalça, knL/knR diz; o.pitch: yüzüstü devrilme; o.half: yalnız belden yukarısı
+// o.hd: ayrıntılı insan (dirsek, burun, kaş, kulak, ağız, yaka, kemer, parmaklı el)
 export function person(b, o = {}) {
-    const P = POSES[o.pose || 'stand'], k = o.s || 1;
-    const skin = o.skin || pick(SKINS), shirt = o.shirt || pick(SHIRTS), pants = o.pants || pick(PANTS);
-    const root = new THREE.Matrix4().compose(new THREE.Vector3(o.x || 0, o.y || 0, o.z || 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, o.yaw || 0, 0)), new THREE.Vector3(k, k, k));
+    if (b.people) { const a = b.p.length / 3; figure(b, dress(o)); b.people.push({ o, x: o.x || 0, y: o.y || 0, z: o.z || 0, a, b: b.p.length / 3 }); return b; }
+    return figure(b, dress(o));
+}
+// Rastgele kalan kıyafetler kişiye yazılır: farklı pozlarda (ve ölünce) aynı kişi kalsın
+const dress = o => { o.skin = o.skin || pick(SKINS); o.shirt = o.shirt || pick(SHIRTS); o.pants = o.pants || pick(PANTS); return o; };
+function figure(b, o) {
+    const P = typeof o.pose === 'object' ? o.pose : POSES[o.pose || 'stand'], k = o.s || 1, hd = o.hd;
+    const { skin, shirt, pants } = o;
+    const root = new THREE.Matrix4().compose(new THREE.Vector3(o.x || 0, o.y || 0, o.z || 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(o.pitch || 0, o.yaw || 0, o.roll || 0, 'YXZ')), new THREE.Vector3(k, k, k));
     const pelvis = J(root, 0, P.hip, 0), hip = J(pelvis, 0, 0, 0, P.tilt);   // bacaklar kalçadan, gövde eğilir
     // bacaklar: uyluk + baldır (diz)
-    [-1, 1].forEach(s => {
-        const th = J(pelvis, s * 0.1, 0, 0, P.thigh), kn = J(th, 0, -0.42, 0, P.knee);
+    if (!o.half) [-1, 1].forEach(s => {
+        const th = J(pelvis, s * 0.1, 0, 0, (s < 0 ? P.thL : P.thR) ?? P.thigh), kn = J(th, 0, -0.42, 0, (s < 0 ? P.knL : P.knR) ?? P.knee);
         b.box(th, 0.16, 0.44, 0.18, o.skirt || pants, 0, -0.21, 0);
         b.box(kn, 0.15, 0.42, 0.17, o.skirt ? (o.sock || '#292524') : pants, 0, -0.2, 0);
         b.box(kn, 0.16, 0.08, 0.26, o.shoe || '#1c1917', 0, -0.42, 0.04);
     });
-    if (o.skirt && P.thigh === 0) b.box(pelvis, 0.44, 0.78, 0.32, o.skirt, 0, -0.42, 0);   // uzun etek (ayaktayken)
+    if (o.skirt && !o.half && P.thigh === 0 && !P.thL && !P.thR) b.box(pelvis, 0.44, 0.78, 0.32, o.skirt, 0, -0.42, 0);   // uzun etek (ayaktayken)
     // gövde
-    b.box(hip, 0.46, 0.6, 0.26, o.jacket || shirt, 0, 0.3, 0);
+    if (hd) {   // göğüs ve bel ayrı, yaka, kemer, omuz yuvarlağı
+        const c = o.jacket || shirt; b.box(hip, 0.47, 0.38, 0.27, c, 0, 0.42, 0); b.box(hip, 0.41, 0.34, 0.24, c, 0, 0.15, 0); b.box(hip, 0.2, 0.08, 0.2, c, 0, 0.61, 0);
+        if (!o.scarf) { b.box(hip, 0.42, 0.06, 0.25, o.belt || '#1c1917', 0, 0.01, 0); b.box(hip, 0.06, 0.05, 0.02, '#b9a46a', 0, 0.01, 0.125); }
+        if (o.camo) [[-0.12, 0.5, 0.13], [0.13, 0.36, 0.13], [-0.06, 0.2, 0.115], [0.1, 0.52, -0.13], [-0.13, 0.34, -0.13], [0.06, 0.18, -0.12]].forEach(([x, y, z], i) => b.box(hip, 0.13, 0.09, 0.025, o.camo[i % o.camo.length], x, y, z, 0, 0, i));
+        if (o.kit) o.kit(b, hip);
+    } else b.box(hip, 0.46, 0.6, 0.26, o.jacket || shirt, 0, 0.3, 0);
     if (o.jacket) b.box(hip, 0.14, 0.5, 0.02, shirt, 0, 0.32, 0.135);
     // kollar
     [[-1, P.armL], [1, P.armR]].forEach(([s, [ax, az]], i) => {
-        const sh = J(hip, s * 0.3, 0.55, 0, ax, 0, az);
-        b.box(sh, 0.13, 0.52, 0.14, o.jacket || shirt, 0, -0.25, 0);
-        b.box(sh, 0.1, 0.1, 0.1, skin, 0, -0.55, 0);
+        let sh = J(hip, s * 0.3, 0.55, 0, ax, 0, az);
+        if (hd) {   // üst kol, dirsek, ön kol, avuç ve parmaklar
+            const c = o.jacket || shirt, el = J(sh, 0, -0.27, 0, (s < 0 ? P.elL : P.elR) || 0);
+            b.box(sh, 0.155, 0.32, 0.165, c, 0, -0.12, 0); b.box(el, 0.12, 0.26, 0.125, o.bare ? skin : c, 0, -0.12, 0); b.box(el, 0.095, 0.1, 0.07, skin, 0, -0.29, 0.005); b.box(el, 0.09, 0.07, 0.05, skin, 0, -0.35, 0.025); b.box(el, 0.03, 0.07, 0.035, skin, -s * 0.055, -0.3, 0.03);
+            sh = J(el, 0, 0.27, 0);   // eldeki eşya omuzdan ölçülür
+        } else { b.box(sh, 0.13, 0.52, 0.14, o.jacket || shirt, 0, -0.25, 0); b.box(sh, 0.1, 0.1, 0.1, skin, 0, -0.55, 0); }
         if (i === 1 && o.hold) o.hold(b, sh);   // sağ elinde bir şey (mikrofon, telefon, kitap)
         if (i === 0 && o.holdL) o.holdL(b, sh);
     });
     // kafa
     const head = J(hip, 0, 0.62 + (o.neck || 0), 0, o.nod || 0);
     b.box(head, 0.11, 0.1, 0.11, skin, 0, 0.03, 0);
-    b.box(head, 0.32, 0.34, 0.3, skin, 0, 0.24, 0);
-    b.box(head, 0.05, 0.05, 0.02, '#111', -0.07, 0.27, 0.155); b.box(head, 0.05, 0.05, 0.02, '#111', 0.07, 0.27, 0.155);
+    if (hd) {   // kafatası, çene, burun, göz akı + bebeği, kaş, kulak, ağız (bağırınca açılır)
+        const br = o.hair || '#292524', mo = o.mouth || 0; b.box(head, 0.29, 0.3, 0.3, skin, 0, 0.27, 0); b.box(head, 0.22, 0.16, 0.24, skin, 0, 0.13 - mo * 0.02, 0.025); b.box(head, 0.045, 0.085, 0.06, skin, 0, 0.235, 0.155);
+        [-1, 1].forEach(s => { b.box(head, 0.05, 0.03, 0.02, '#f8fafc', s * 0.066, 0.285, 0.143); b.box(head, 0.022, 0.028, 0.014, '#1c1917', s * 0.064, 0.284, 0.154); b.box(head, 0.075, 0.018, 0.025, br, s * 0.068, 0.325, 0.146, 0, 0, s * (0.12 + mo * 0.25)); b.box(head, 0.03, 0.075, 0.05, skin, s * 0.152, 0.26, -0.005); });
+        b.box(head, 0.075 + mo * 0.02, 0.016 + mo * 0.06, 0.02, mo > 0.1 ? '#4a1210' : '#9b5a48', 0, 0.152 - mo * 0.01, 0.148);
+    } else { b.box(head, 0.32, 0.34, 0.3, skin, 0, 0.24, 0);
+    b.box(head, 0.05, 0.05, 0.02, '#111', -0.07, 0.27, 0.155); b.box(head, 0.05, 0.05, 0.02, '#111', 0.07, 0.27, 0.155); }
     if (o.scarf) {   // başörtüsü: yüz açık, kafayı ve omuzları sarar
         b.box(head, 0.38, 0.12, 0.36, o.scarf, 0, 0.44, -0.01);
         b.box(head, 0.38, 0.4, 0.14, o.scarf, 0, 0.24, -0.13);
         b.box(head, 0.05, 0.36, 0.3, o.scarf, -0.185, 0.22, 0.01); b.box(head, 0.05, 0.36, 0.3, o.scarf, 0.185, 0.22, 0.01);
         b.box(hip, 0.52, 0.2, 0.3, o.scarf, 0, 0.55, 0);
-    } else if (o.hair !== null) b.box(head, 0.34, 0.09, 0.32, o.hair || '#292524', 0, 0.44, -0.01);
+    } else if (hd && o.hair !== null) { const h = o.hair || '#292524'; b.box(head, 0.31, 0.12, 0.31, h, 0, 0.405, -0.01); b.box(head, 0.3, 0.22, 0.1, h, 0, 0.31, -0.12); [-1, 1].forEach(s => b.box(head, 0.03, 0.1, 0.12, h, s * 0.143, 0.34, -0.02)); }
+    else if (o.hair !== null) b.box(head, 0.34, 0.09, 0.32, o.hair || '#292524', 0, 0.44, -0.01);
+    if (o.beret) { b.box(head, 0.36, 0.1, 0.35, o.beret, -0.03, 0.45, 0, 0, 0, 0.12); b.box(head, 0.32, 0.05, 0.32, '#1c1917', 0, 0.4, 0); b.box(head, 0.05, 0.05, 0.02, '#e7c04a', 0.07, 0.44, 0.17); }
     if (o.beard) b.box(head, 0.3, 0.14, 0.06, o.beard, 0, 0.12, 0.15);
     if (o.mustache) b.box(head, 0.16, 0.04, 0.03, o.mustache, 0, 0.16, 0.16);
     if (o.cap) b.box(head, 0.3, 0.1, 0.28, o.cap, 0, 0.47, 0);   // takke
@@ -145,12 +170,14 @@ export const looks = {
 
 // Bir kişi listesinden tek ağ: list = [{...person}], scene'e eklenir, ağ döner
 export function crowd(scene, list, opts) {
-    const b = new Batch(); list.forEach(o => person(b, o));
+    const b = new Batch(); list.forEach(o => person(b, dress(o)));
     const m = b.mesh(opts); scene.add(m); return m;
 }
 // Aynı kişilerin farklı pozları sırayla gösterilir (namaz, alkış): poses = ['stand','ruku',...], durations (sn)
 export function poseCycle(scene, W, list, poses, durations, { offset = 0 } = {}) {
+    list.forEach(dress); const n0 = CROWDS.length;
     const meshes = poses.map(pose => crowd(scene, list.map(o => ({ ...o, pose: typeof pose === 'function' ? pose(o) : pose }))));
+    { const gs = CROWDS.splice(n0); if (gs.length) { gs[0].meshes = gs.map(g => g.meshes[0]); gs[0].people.forEach((q, i) => { q.r = gs.map(g => g.people[i].r[0]); }); CROWDS.push(gs[0]); } }   // aynı kişinin bütün pozları
     const total = durations.reduce((a, b) => a + b, 0);
     meshes.forEach((m, i) => m.visible = i === 0);
     W.movers.push((dt, t) => {

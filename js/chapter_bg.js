@@ -83,7 +83,7 @@ function drawChapterBackground(bg, time) {
             ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.restore();
         }
     } else if (bg === 'temmuz') {
-        drawTemmuzBg(time);   // 4. bölüm: js/temmuz.js
+        drawTemmuzBg(time);   // 5. bölüm: js/temmuz.js
     } else if (bg === 'emniyet') {
         drawEmniyetBg(time);   // 2. bölüm: js/saygili.js
     } else if (bg === 'gezi') {

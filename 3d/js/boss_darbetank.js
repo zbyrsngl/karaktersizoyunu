@@ -1,20 +1,20 @@
-// HIRHIZ 3D — 5. bölüm canavarı DARBE TANKI: kulesinde kızgın gözleri olan komik dev tank. "YOL KAPALI!"
+// HIRHIZ 3D — 4. bölüm canavarı DARBE TANKI: kulesinde kızgın gözleri olan komik dev tank. "YOL KAPALI!"
 // Ağır ağır yaklaşır, oyuncuya döner. Saldırıları (her biri önce belli eder):
 //   ATEŞ!: namlu kalkar, üç alev topu kavisli düşer; düştüğü yer kısa süre yanar
 //   VRRROOOM! (her üçüncü): titreyerek hazırlanır, sonra dümdüz hızla ileri sürer (yolundan çekil ya da kalkanla karşıla)
 // Hasar: üstüne zıplamak 2, balyoz 1, rüşvet 1. Yenilince kapağından beyaz bayrak çıkar: TESLİM!
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff, addScore, toast } from './state.js?v=54';
-import { hurtPlayer, blockFx, bouncePlayer } from './player.js?v=54';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=54';
-import { playSfx } from './audio.js?v=54';
-import { makeFire } from './hazards.js?v=54';
-import { rbox as box, mat, angDiff, dampAngle, clamp, rand } from './util.js?v=54';
-import { ARENA } from './world.js?v=54';
-import { throwLob } from './enemies.js?v=54';
-import { showBossBar, setBossBar } from './boss_core.js?v=54';
-import { tankCamo } from './tanks.js?v=54';
-import { tankParts, tankMeshes } from './kopru.js?v=54';
+import { G, diff, addScore, toast } from './state.js?v=1.41';
+import { hurtPlayer, blockFx, bouncePlayer } from './player.js?v=1.41';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.41';
+import { playSfx } from './audio.js?v=1.41';
+import { makeFire } from './hazards.js?v=1.41';
+import { rbox as box, mat, angDiff, dampAngle, clamp, rand } from './util.js?v=1.41';
+import { ARENA } from './world.js?v=1.41';
+import { throwLob } from './enemies.js?v=1.41';
+import { showBossBar, setBossBar } from './boss_core.js?v=1.41';
+import { tankCamo } from './tanks.js?v=1.41';
+import { tankParts, tankMeshes } from './kopru.js?v=1.41';
 
 const HX = 1.55, HZ = 3.0, HULL_TOP = 1.5, TOP = 2.35;
 

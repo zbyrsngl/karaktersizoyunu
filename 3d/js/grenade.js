@@ -2,16 +2,16 @@
 // R tuşu / telefonda 💣 düğmesi: nişangâhın gösterdiği yere kavisle atılır, yerde seker, fünyesi bitince
 // ya da bir düşmana / canavara çarpınca patlar. Patlama: ışık parlaması, ateş topu, şok halkası, duman,
 // kıvılcım ve moloz, yerde kurum izi, kamera sarsıntısı. Yarıçapındaki düşmanlar düşer, tuğlalar kırılır, canavar hasar alır.
-// Elde en çok 3 bomba; oyun 1 bombayla başlar, yenileri güç tuğlalarından (her bölümde 3 sabit yerde) çıkar.
+// Elde en çok 3 bomba; her bölüm 3 bombayla başlar, yenileri güç tuğlalarından (her bölümde 3 sabit yerde) çıkar.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=54';
-import { burst, spawnFx, addTrauma, floatText, punch } from './fx.js?v=54';
-import { playSfx } from './audio.js?v=54';
-import { damageEnemy } from './enemies.js?v=54';
-import { groundAt } from './physics.js?v=54';
-import { mat, clamp, rand, canvasTex } from './util.js?v=54';
+import { G } from './state.js?v=1.41';
+import { burst, spawnFx, addTrauma, floatText, punch } from './fx.js?v=1.41';
+import { playSfx } from './audio.js?v=1.41';
+import { damageEnemy } from './enemies.js?v=1.41';
+import { floorAt, halkBlast, halkHit } from './halk.js?v=1.41';
+import { mat, clamp, rand, canvasTex } from './util.js?v=1.41';
 
-export const GRENADE = { max: 3, start: 1, radius: 4.8, fuse: 1.6, grav: 20, minD: 3, maxD: 22 };
+export const GRENADE = { max: 3, start: 3, radius: 4.8, fuse: 1.6, grav: 20, minD: 3, maxD: 22 };
 let scene = null;
 const live = [];   // uçan bombalar
 const fx = [];     // patlama parçaları (ateş topu, halka, duman, kurum, ışık)
@@ -71,14 +71,14 @@ export function throwGrenade(from, to) {
 
 function solidAt(x, y, z) {
     for (const a of G.world.solids) {
-        if (!a.active) continue;
+        if (!a.active || (a.type === 'wall' && a !== (G.world.barricade && G.world.barricade.aabb))) continue;   // yolun kenarındaki görünmez duvar bombayı tutmaz: balkonlara, binalara atılır
         if (x > a.min.x && x < a.max.x && z > a.min.z && z < a.max.z && y > a.min.y && y < a.max.y) return a;
     }
     return null;
 }
 
 export function updateGrenades(dt) {
-    // Stok kendiliğinden dolmaz: bölüm 1 bombayla başlar, yenileri güç tuğlalarından çıkar (powerups.js)
+    // Stok kendiliğinden dolmaz: bölüm 3 bombayla başlar, yenileri güç tuğlalarından çıkar (powerups.js)
     for (let i = live.length - 1; i >= 0; i--) {
         const g = live[i], p = g.pos;
         g.t += dt;
@@ -89,7 +89,7 @@ export function updateGrenades(dt) {
         else if (solidAt(nx, ny + 0.05, nz) && !solidAt(nx, ny + 0.05, p.z)) { g.vel.x *= -0.45; }
         else if (solidAt(nx, ny + 0.05, nz)) { g.vel.z *= -0.45; }
         else { p.x = nx; p.z = nz; }
-        const floor = Math.max(groundAt(G.world.solids, p.x, p.z, p.y + 0.3), -50);
+        const floor = Math.max(floorAt(p.x, p.z, p.y), -50);
         p.y = ny;
         if (p.y - 0.15 < floor && g.vel.y < 0) {   // yere değdi: seker, sürtünür
             p.y = floor + 0.15;
@@ -112,6 +112,7 @@ export function updateGrenades(dt) {
         }
         const B = G.boss;
         if (!hit && B && !B.dead && B.hitTest && B.hitTest(p)) hit = true;
+        if (!hit && halkHit(p)) hit = true;   // balkondaki insan ya da bina
         if (hit || g.t >= GRENADE.fuse || p.y < -20) {
             scene.remove(g.m); live.splice(i, 1);
             if (p.y > -20) explode(p.clone());
@@ -144,7 +145,7 @@ function add(o, update, dispose) { scene.add(o); fx.push({ o, t: 0, update, disp
 export function explode(pos) {
     G.blasts = (G.blasts || 0) + 1;
     const R = GRENADE.radius;
-    const floor = Math.max(groundAt(G.world.solids, pos.x, pos.z, pos.y + 0.5), pos.y - 3);
+    const floor = Math.max(floorAt(pos.x, pos.z, pos.y + 0.2), pos.y - 3), air = pos.y - floor > 1.6;
     // ses ve sarsıntı (oyuncuya yakınlığa göre)
     playSfx('boom', { vol: 1, rate: 0.85 }); playSfx('boom', { vol: 0.6, rate: 0.5 });
     const pd = G.player ? G.player.pos.distanceTo(pos) : 99;
@@ -188,6 +189,7 @@ export function explode(pos) {
     // kurum izi (5 sn durur, 2 sn'de silinir)
     const sc = new THREE.Mesh(GEO.disc, new THREE.MeshBasicMaterial({ map: scorch(), transparent: true, depthWrite: false, opacity: 1, polygonOffset: true, polygonOffsetFactor: -2 }));
     sc.rotation.x = -Math.PI / 2; sc.rotation.z = Math.random() * 6; sc.position.set(pos.x, floor + 0.03, pos.z); sc.scale.setScalar(R * 0.55);
+    sc.visible = !air;   // balkonda patladıysa yerde iz yok
     add(sc, (f) => { sc.material.opacity = f.t < 5 ? 1 : Math.max(0, 1 - (f.t - 5) / 2); return f.t > 7; }, () => sc.material.dispose());
     // parçacıklar: kıvılcım, moloz, toz
     const c = pos.clone().setY(floor + 0.4);
@@ -204,6 +206,7 @@ export function explode(pos) {
         if (d < R && dy < R * 0.7) { e.hurtT = 0; const was = e.dead; damageEnemy(e, 8, 'blast'); if (!was && e.dead) n++; }
     }
     if (n >= 2) floatText(`${n}'Lİ KOMBO!`, pos.clone().setY(floor + 3.4), '#fde047', 0.6, 1.4);
+    halkBlast(pos, R);   // çevredeki insanlar ölür, binaya çarptıysa bina çöker (iki kişilik oyunda her cihaz kendi hesaplar)
     G.onBlast && G.onBlast(pos, R);
     // oyuncuyu iter (hasar vermez)
     const p = G.player;

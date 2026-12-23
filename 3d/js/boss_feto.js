@@ -1,4 +1,4 @@
-// HIRHIZ 3D — 4. bölüm canavarı FETÖ: bastonlu, kambur yaşlı adam (koyu palto, dazlak kafa, beyaz yan saçlar, gür beyaz kaşlar).
+// HIRHIZ 3D — 5. bölüm canavarı FETÖ: bastonlu, kambur yaşlı adam (koyu palto, dazlak kafa, beyaz yan saçlar, gür beyaz kaşlar).
 // Karşılaşınca HIRHIZ "Hocam gel, bu hasret bitsin!" der (sfx/hasret.mp3, balon HIRHIZ'ın başında); FETÖ o sırada bekler.
 // Ağır ağır yaklaşır. Saldırıları (her biri önce belli eder):
 //   1 DOLAR: avucundan 6 tane 1 dolar savurur; yükselip yaprak gibi sallanarak süzülür (kırmızı parıltılı = tehlikeli)
@@ -7,22 +7,23 @@
 // Hasar: balyoz 2, üstüne zıplama 2, kelepçe 1.
 // 8. bölüm FETÖ: SON (opts.son): "YA ALLAH!" diye gelir, daha hızlı kovalar, oyuncu rafa çıkınca zıplayıp peşinden gelir (moveBody fiziği).
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff, addScore, toast } from './state.js?v=54';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=54';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=54';
-import { playSfx } from './audio.js?v=54';
-import { makeRing } from './hazards.js?v=54';
-import { limb, walkPose } from './models.js?v=54';
-import { groundAt, moveBody } from './physics.js?v=54';
-import { rbox as box, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=54';
-import { ARENA } from './world.js?v=54';
-import { hitsPlayer, killProj } from './enemies.js?v=54';
-import { showBossBar, setBossBar } from './boss_core.js?v=54';
+import { G, diff, addScore, toast } from './state.js?v=1.41';
+import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=1.41';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.41';
+import { playSfx } from './audio.js?v=1.41';
+import { makeRing } from './hazards.js?v=1.41';
+import { limb, walkPose } from './models.js?v=1.41';
+import { groundAt, moveBody } from './physics.js?v=1.41';
+import { rbox as box, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=1.41';
+import { ARENA } from './world.js?v=1.41';
+import { hitsPlayer, killProj } from './enemies.js?v=1.41';
+import { layBlood } from './halk.js?v=1.41';
+import { showBossBar, setBossBar } from './boss_core.js?v=1.41';
 
 const TOP = 1.9, SKIN = '#e8c4a0';
 
-const TILT = 0.25;   // kambur: gövde öne eğik
-function buildFeto() {
+export const TILT = 0.25;   // kambur: gövde öne eğik
+export function buildFeto() {
     const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
     const COAT = '#3b3f46', COAT_D = '#2b2f36';
     const legL = limb(body, -0.12, 0.7, 0, 0.19, 0.68, 0.21, '#1f2430', '#0b0b0b');
@@ -117,7 +118,8 @@ function update(b, dt) {
     m.root.visible = !(b.hurtT > 0 && Math.floor(b.hurtT * 14) % 2 === 0);
     if (b.dead) {
         b.deadT += dt;
-        m.body.rotation.x = -Math.min(Math.PI / 2, b.deadT * 3);
+        const f = Math.min(1, b.deadT * 2.2); m.body.rotation.x = f * f * Math.PI / 2; m.body.position.y = 0.18 * f; m.armL.rotation.x = -2.2 * f; m.armR.rotation.x = -1.6 * f;   // yüzüstü kapaklanır
+        if (f >= 1 && !b.bled && !b.graving) { b.bled = true; layBlood(b.pos.x + Math.sin(b.facing) * 1.05, b.pos.y, b.pos.z + Math.cos(b.facing) * 1.05, 1.2); }
         if (b.son && !b.graving) { b.vel.set(0, Math.max(b.vel.y - 30 * dt, -22), 0); const r = moveBody({ pos: b.pos, vel: b.vel, r: 0.4, h: 0.5 }, dt, G.world.solids); if (b.pos.y < -6) b.pos.y = 0; }
         if (b.deadT > 3 && !b.reported) { b.reported = true; G.onBossDefeated && G.onBossDefeated(); }
         return;
@@ -220,7 +222,7 @@ function oneDollar() {
     const bill = new THREE.Mesh(BILL_GEO, new THREE.MeshBasicMaterial({ map: billTex, side: THREE.DoubleSide })); bill.position.z = 0.01; g.add(bill);
     return g;
 }
-function volley(b) {
+export function volley(b) {
     const p = G.player, toP = Math.atan2(p.pos.x - b.pos.x, p.pos.z - b.pos.z), d = Math.hypot(p.pos.x - b.pos.x, p.pos.z - b.pos.z);
     const from = b.pos.clone().add(new THREE.Vector3(Math.sin(b.facing) * 0.4, 1.5, Math.cos(b.facing) * 0.4));
     for (let i = 0; i < 6; i++) {

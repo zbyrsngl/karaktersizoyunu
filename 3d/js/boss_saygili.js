@@ -6,17 +6,18 @@
 //   SIÇRAMA: üstüne sıçrar, inince yerde şok dalgası yayılır (zıpla!); inişte sersemler → kafasına zıpla!
 // Hasar: kafasına zıplamak ya da balyoz (1 can). Rüşvet işlemez. Canı yarıya inince öfkelenir.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff, addScore, toast } from './state.js?v=54';
-import { hurtPlayer, blockFx, bouncePlayer, HAMMER_REACH } from './player.js?v=54';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=54';
-import { playSfx, beep } from './audio.js?v=54';
-import { makeRing } from './hazards.js?v=54';
-import { walkPose } from './models.js?v=54';
-import { angDiff, dampAngle, clamp, rand, mat } from './util.js?v=54';
-import { ARENA } from './world.js?v=54';
-import { buildPolice } from './police.js?v=54';
-import { throwLob } from './enemies.js?v=54';
-import { showBossBar, setBossBar } from './boss_core.js?v=54';
+import { layBlood } from './halk.js?v=1.41';
+import { G, diff, addScore, toast } from './state.js?v=1.41';
+import { hurtPlayer, blockFx, bouncePlayer, HAMMER_REACH } from './player.js?v=1.41';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.41';
+import { playSfx, beep } from './audio.js?v=1.41';
+import { makeRing } from './hazards.js?v=1.41';
+import { walkPose } from './models.js?v=1.41';
+import { angDiff, dampAngle, clamp, rand, mat } from './util.js?v=1.41';
+import { ARENA } from './world.js?v=1.41';
+import { buildPolice } from './police.js?v=1.41';
+import { throwLob } from './enemies.js?v=1.41';
+import { showBossBar, setBossBar } from './boss_core.js?v=1.41';
 
 const K = 1.35, TOP = 2.65, REACH = 2.9, LEAP_G = 26;
 const CUFF_GEO = new THREE.TorusGeometry(0.13, 0.035, 6, 12);
@@ -58,7 +59,8 @@ function update(b, dt) {
     if (b.dead) {
         b.deadT += dt;
         if (b.deadT > 3.2 && !b.reported) { b.reported = true; G.onBossDefeated && G.onBossDefeated(); }
-        m.body.rotation.x = -Math.min(Math.PI / 2, b.deadT * 3);
+        const f = Math.min(1, b.deadT * 2.2); m.body.rotation.x = f * f * Math.PI / 2; m.body.position.y = 0.18 * f; m.armL.rotation.x = -2.2 * f; m.armR.rotation.x = -1.6 * f;   // yüzüstü kapaklanır
+        if (f >= 1 && !b.bled) { b.bled = true; layBlood(b.pos.x + Math.sin(m.root.rotation.y) * 1.05, b.pos.y, b.pos.z + Math.cos(m.root.rotation.y) * 1.05, 1.2); }
         return;
     }
     const dx = p.pos.x - b.pos.x, dz = p.pos.z - b.pos.z, d = Math.hypot(dx, dz), toP = Math.atan2(dx, dz);

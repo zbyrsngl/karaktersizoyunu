@@ -1,15 +1,16 @@
 // HIRHIZ 3D: oyuncu — kameraya göre yürüme, zıplama (tolerans, tampon, değişken yükseklik, tepede süzülme),
 // balyoz (yakındaki düşmana kendiliğinden döner), kalkan (önden ve yukarıdan geleni durdurur), rüşvet atma, can sistemi.
+import { layBlood } from './halk.js?v=1.41';
 import * as THREE from '../vendor/three.module.min.js';
-import { buildHirhiz, walkPose } from './models.js?v=54';
-import { moveBody } from './physics.js?v=54';
-import { input } from './input.js?v=54';
-import { G, diff, toast } from './state.js?v=54';
-import { burst, addTrauma, floatText, spawnFx, hitStop } from './fx.js?v=54';
-import { playSfx, beep } from './audio.js?v=54';
-import { clamp, damp, dampAngle, angDiff, canvasTex } from './util.js?v=54';
-import { throwGrenade } from './grenade.js?v=54';
-import { resetPowers } from './powerups.js?v=54';
+import { buildHirhiz, walkPose } from './models.js?v=1.41';
+import { moveBody } from './physics.js?v=1.41';
+import { input } from './input.js?v=1.41';
+import { G, diff, toast } from './state.js?v=1.41';
+import { burst, addTrauma, floatText, spawnFx, hitStop } from './fx.js?v=1.41';
+import { playSfx, beep } from './audio.js?v=1.41';
+import { clamp, damp, dampAngle, angDiff, canvasTex } from './util.js?v=1.41';
+import { throwGrenade } from './grenade.js?v=1.41';
+import { resetPowers } from './powerups.js?v=1.41';
 
 const RUN = 6.5, ACC_G = 55, ACC_A = 24, DEC_G = 45, SPRINT = 1.6;   // Shift: hızlı koşu
 const GRAV = 30, JUMP_V = 13.4, FALL_MULT = 1.6, APEX_V = 2.5, MAX_FALL = 22, CUT_V = 7.5;
@@ -127,10 +128,12 @@ export function updatePlayer(p, dt, camYaw) {
     if (p.dead) {
         p.deadT += dt;
         p.m.body.rotation.x = Math.min(Math.PI / 2, p.deadT * 3.5);
+        if (!p.bled && p.deadT > 0.6 && p.grounded) { p.bled = true; layBlood(p.pos.x + Math.sin(p.facing) * 1.1, p.pos.y, p.pos.z + Math.cos(p.facing) * 1.1, 1.05); }   // altında kan
         p.vel.y -= GRAV * dt; p.vel.x *= 0.9; p.vel.z *= 0.9;
         moveBody(p, dt, world.solids);
         return;
     }
+    p.bled = false;
     if (p.invuln > 0) p.invuln -= dt;
     if (p.slow > 0) p.slow -= dt;
     if (p.throwCd > 0) p.throwCd -= dt;
@@ -213,7 +216,7 @@ export function updatePlayer(p, dt, camYaw) {
         if ((G.grenades || 0) <= 0) {
             if (G.time - p.noGrenT > 1) { p.noGrenT = G.time; floatText('BOMBA YOK!', p.pos.clone().setY(p.pos.y + 2.4), '#fca5a5', 0.4); }
         } else {
-            const aim = G.aimTarget && G.aimTarget(p);
+            const aim = G.aimTarget && G.aimTarget(p, true);
             if (aim) {
                 p.facing = Math.atan2(aim.x - p.pos.x, aim.z - p.pos.z);
                 const f = p.facing, from = new THREE.Vector3(p.pos.x + Math.sin(f) * 0.4 - Math.cos(f) * 0.3, p.pos.y + 1.7, p.pos.z + Math.cos(f) * 0.4 + Math.sin(f) * 0.3);

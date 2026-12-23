@@ -2,14 +2,14 @@
 // walkerOutro: (isteğe bağlı önce HIRHIZ konuşur) → bir karakter meydanın kenarından yürüyerek gelir, HIRHIZ'ın karşısında durur, konuşur.
 // Kafalar 2D'deki gibi fotoğraftan kesilir ve hep kameraya döner.
 //   3. bölüm: Cengiz (../resimler/cengiz.png) "Bu milletin a. koyacağız"
-//   4. bölüm: HIRHIZ "Bir savcı 2 polisle hepinizi bitiririm!", sonra sonpeygamber resmindeki adam parmağını sallayarak konuşur
+//   5. bölüm: HIRHIZ "Bir savcı 2 polisle hepinizi bitiririm!", sonra sonpeygamber resmindeki adam parmağını sallayarak konuşur
 import * as THREE from '../vendor/three.module.min.js';
-import { G, toast } from './state.js?v=54';
-import { burst } from './fx.js?v=54';
-import { limb, walkPose, sharpen } from './models.js?v=54';
-import { playSfx } from './audio.js?v=54';
-import { rbox as box, bodyPart, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp } from './util.js?v=54';
-import { ARENA } from './world.js?v=54';
+import { G, toast } from './state.js?v=1.41';
+import { burst } from './fx.js?v=1.41';
+import { limb, walkPose, sharpen } from './models.js?v=1.41';
+import { playSfx } from './audio.js?v=1.41';
+import { rbox as box, bodyPart, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp } from './util.js?v=1.41';
+import { ARENA } from './world.js?v=1.41';
 
 // Fotoğraftan elips kesimli kafa dokusu: src içindeki [sx, sy, sw, sh] kutusu, elips [cx, cy, rx, ry] (kutuya göre).
 // İsteğe bağlı [.., rxB, ryB]: alt yarı ayrı ölçülerle (yumurta biçimi: çeneye doğru daralır, yaka/arka plan girmez)
@@ -138,7 +138,7 @@ function buildEgemen() {
     return m;
 }
 
-// "Yalarım" amca (5. bölüm sonu; 2D'de 2. bölüm sonundaydı): yaşlı, bıyıklı, koyu ceketli; kafa resimler/yalarim.png'den.
+// "Yalarım" amca (4. bölüm sonu; 2D'de 2. bölüm sonundaydı): yaşlı, bıyıklı, koyu ceketli; kafa resimler/yalarim.png'den.
 // Hafif kambur; konuşurken bir elini sallar, öbür eli belinde.
 function buildYalarim() {
     // yüz: kulaklar dahil x 25-101, tepe y 2, çene y 82 → üstte geniş, çeneye doğru daralan kesim (yaka ve mikrofon dışarıda)
@@ -303,7 +303,7 @@ export function grannyOutro(scene) {
     return o;
 }
 
-// Yalnızca HIRHIZ konuşur (başında balon), sonra bölüm biter (5. bölüm: "15 Temmuz Allah'ın bir lütfü!")
+// Yalnızca HIRHIZ konuşur (başında balon), sonra bölüm biter (4. bölüm: "15 Temmuz Allah'ın bir lütfü!")
 export function selfOutro(sfx, text) {
     const p = G.player;
     const o = { st: 'talk', t: 0 };
@@ -318,7 +318,7 @@ export function selfOutro(sfx, text) {
 export function egemenOutro(scene) {
     return walkerOutro(scene, { build: buildEgemen, sfx: 'makara', text: 'Tebrikler HIRHIZ! Dörtlü çete kurtuldu!' });
 }
-// 5. bölüm sonu: önce HIRHIZ "15 Temmuz Allah'ın bir lütfü!", sonra yalarım amca gelip kutlar
+// 4. bölüm sonu: önce HIRHIZ "15 Temmuz Allah'ın bir lütfü!", sonra yalarım amca gelip kutlar
 export function yalarimOutro(scene) {
     return walkerOutro(scene, { build: buildYalarim, sfx: 'yalarim', text: 'YALARIM, ISTIRIRIM bi de..',
                                 pre: { sfx: 'lutuf', text: "15 Temmuz Allah'ın bir lütfü!" } });
@@ -348,8 +348,8 @@ export function graveOutro(scene) {
     for (let k = 0; k < 30 && blocked(x, z); k++) x += x > 0 ? -1 : 1;
     x = clamp(x, -ARENA.hw + 2, ARENA.hw - 2); z = clamp(z, ARENA.z1 + 2.5, ARENA.z0 - 2.5);
     const yaw = m.root.rotation.y;
-    // Gövde yatınca baş yerel -Z'de: mezarın ortası gövdenin ortası
-    const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+    // Gövde yüzüstü yatınca baş yerel +Z'de: mezarın ortası gövdenin ortası
+    const fwd = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
     const center = new THREE.Vector3(x, 0, z).addScaledVector(fwd, 0.95);
     const add = (obj) => { scene.add(obj); o.objs.push(obj); return obj; };
     const hole = add(new THREE.Mesh(new THREE.PlaneGeometry(1.3, 2.6), new THREE.MeshBasicMaterial({ color: '#1c1917' })));

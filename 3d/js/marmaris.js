@@ -1,17 +1,17 @@
-// HIRHIZ 3D — 5. bölümün dünyası: 15 Temmuz gecesi Marmaris. Beyaz badanalı çarşı sokağı → ahşap sahil yolu (solda kumsal, ay ışıklı
+// HIRHIZ 3D — 4. bölümün dünyası: 15 Temmuz gecesi Marmaris. Beyaz badanalı çarşı sokağı → ahşap sahil yolu (solda kumsal, ay ışıklı
 // koy, yatlar, kale ve çamlı dağlar; sağda palmiyeler ve balkonlu oteller) → büyük otelin önündeki meydan.
 // Ölçüler ve çarpışmalar world.js / streets.js / level5.js'te. Koyun ötesindeki her şey suyun altına ters kopyayla yansır.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=54';
-import { canvasTex } from './util.js?v=54';
-import { bakeSky, skyDome, rockTexture } from './canyon.js?v=54';
-import { makeSmoke } from './jets.js?v=54';
-import { poseCycle, looks, HOLD } from './decor.js?v=54';
-import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=54';
-import { camBox, camBoxes, Paint, Mesher, std, ground, litGlass, GLASSW, wall, clothMesh, flagTR, foliageMat, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=54';
-import { VATAN, mats as nightMats, flood, streetLamp, shopSign, makeHalo, haloFrame } from './vatan.js?v=54';
-import { gable, LEAF, boat } from './bogaz.js?v=54';
-import { KOPRU, heli, beam, boxUV } from './kopru.js?v=54';
+import { G } from './state.js?v=1.41';
+import { canvasTex } from './util.js?v=1.41';
+import { bakeSky, skyDome, rockTexture } from './canyon.js?v=1.41';
+import { makeSmoke } from './jets.js?v=1.41';
+import { poseCycle, looks, HOLD } from './decor.js?v=1.41';
+import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=1.41';
+import { slot, camBox, camBoxes, Paint, Mesher, std, ground, litGlass, GLASSW, wall, clothMesh, flagTR, foliageMat, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.41';
+import { VATAN, mats as nightMats, flood, streetLamp, shopSign, makeHalo, haloFrame } from './vatan.js?v=1.41';
+import { gable, LEAF, boat } from './bogaz.js?v=1.41';
+import { KOPRU, heli, beam, boxUV } from './kopru.js?v=1.41';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const MOON = new THREE.Vector3(-0.66, 0.40, -0.64).normalize();
@@ -81,7 +81,7 @@ function townHouse(S, x0, x1, z0, z1, fl, front) {   // badanalı çarşı evi: 
         wall(S, 'shop', fx, out > 0 ? z1 : z0, fx, out > 0 ? z0 : z1, 0, G0 - 0.05, [out, 0, 0], pick(['#e4dccb', '#8fb4c2', '#c9a27a', '#efe6d4', '#7fa08c']), Math.max(3, L / Math.round(L / 3.6)), G0); faces(S, k, x0, x1, z0, z1, 0.6, G0, col, 3.2, 3.2, out > 0 ? 'X' : 'x'); faces(S, 'ashlar', x0, x1, z0, z1, 0, 0.6, '#d5c8ae', 2, 2, out > 0 ? 'X' : 'x');
         const B = (k, o0, o1, y0, y1, a, b, c, t = 1.5) => S.box(k, Math.min(fx + out * o0, fx + out * o1), Math.max(fx + out * o0, fx + out * o1), y0, y1, a, b, c, t);
         B('plain', 0, 0.3, G0 - 0.28, G0, z0, z1, '#fffaf0'); shopSign(S, -out, fx + out * 0.05, (z0 + z1) / 2, Math.min(4.4, L - 1));
-        const m = (z0 + z1) / 2, w = Math.min(2.1, L * 0.36); for (let f = 0; f < fl; f++) { if (R() < 0.35) continue; const y = G0 + f * 3.2 + 0.02; B('wood', 0, 1.1, y - 0.14, y, m - w, m + w, '#b08a62'); for (let i = 0; i <= 12; i++) B('wood', 1.02, 1.08, y, y + 0.95, m - w + i * w / 6 - 0.025, m - w + i * w / 6 + 0.025, '#9a764f'); B('wood', 1.0, 1.1, y + 0.95, y + 1.03, m - w, m + w, '#b08a62'); [m - w, m + w].forEach(z => { B('wood', 0, 1.1, y + 0.95, y + 1.03, z - 0.04, z + 0.04, '#b08a62'); B('wood', 1.0, 1.1, y, y + (f === fl - 1 ? 2.7 : 3.1), z - 0.05, z + 0.05, '#9a764f'); }); if (f === fl - 1) B('wood', 0, 1.25, y + 2.7, y + 2.8, m - w - 0.1, m + w + 0.1, '#9a764f'); }
+        const m = (z0 + z1) / 2, w = Math.min(2.1, L * 0.36); for (let f = 0; f < fl; f++) { if (R() < 0.15) { slot(fx, G0 + f * 3.2, m, out, 0.6, 0.4, true); continue; } const y = G0 + f * 3.2 + 0.02; [-0.5, 0.5].forEach(q => slot(fx, y, m + q * w, out, w * 0.4, 1.1)); B('wood', 0, 1.1, y - 0.14, y, m - w, m + w, '#b08a62'); for (let i = 0; i <= 12; i++) B('wood', 1.02, 1.08, y, y + 0.95, m - w + i * w / 6 - 0.025, m - w + i * w / 6 + 0.025, '#9a764f'); B('wood', 1.0, 1.1, y + 0.95, y + 1.03, m - w, m + w, '#b08a62'); [m - w, m + w].forEach(z => { B('wood', 0, 1.1, y + 0.95, y + 1.03, z - 0.04, z + 0.04, '#b08a62'); B('wood', 1.0, 1.1, y, y + (f === fl - 1 ? 2.7 : 3.1), z - 0.05, z + 0.05, '#9a764f'); }); if (f === fl - 1) B('wood', 0, 1.25, y + 2.7, y + 2.8, m - w - 0.1, m + w + 0.1, '#9a764f'); }
         if (R() < 0.6) { const z = R() < 0.5 ? z0 + 0.9 : z1 - 0.9; vine(S, fx + out * 0.22, G0 + 0.7, z, 0.95, 1.6, 0.22, 90, BOUG); vine(S, fx + out * 0.18, 1.9, z, 0.3, 1.9, 0.12, 40, BOUG); }
         [z0 + 0.5, z1 - 0.5].forEach(z => { if (R() < 0.5) { S.geo('plain', new THREE.CylinderGeometry(0.3, 0.22, 0.5, 14), mx(fx + out * 0.55, 0.25, z), '#b5643e'); vine(S, fx + out * 0.55, 0.85, z, 0.25, 0.3, 0.25, 16, BOUG); } });
     }
@@ -93,7 +93,7 @@ function hotel(S, front, a0, a1, face, depth, fl, st, name, glow) {   // balkonl
     faces(S, 'room', x0, x1, z0, z1, G0, h, col, 3.8, FH); faces(S, 'lobby', x0, x1, z0, z1, 0, G0, '#ffffff', 5, G0); camBox(x0, x1, z0, z1, h);
     for (let f = 0; f <= fl; f++) { const y = G0 + f * FH; B('white5', a0 - 0.15, a1 + 0.15, y - 0.2, y, 0, f === fl ? 0.5 : 1.6, col); if (f === fl) break; B('led:' + st, a0, a1, y - 0.24, y - 0.2, 1.5, 1.56);
         if (st === 1) { B('white5', a0, a1, y, y + 0.5, 1.5, 1.6, col); B('steel', a0, a1, y + 0.92, y + 0.98, 1.52, 1.58); } else { B('pglass', a0, a1, y + 0.05, y + 0.95, 1.54, 1.55, '#fff', 2, X ? 'x' : 'Z'); B('steel', a0, a1, y + 0.95, y + 1.0, 1.5, 1.6); } }
-    for (let i = 0; i <= n; i++) { const u = a0 + i * bw; B('white5', u - 0.09, u + 0.09, G0, h, 0, i % n ? 1.45 : 1.62, col); if (i < n) for (let f = 0; f < fl; f++) if (R() < 0.3) { const y = G0 + f * FH, q = u + bw * rr(0.3, 0.7); B('white5', q - 0.35, q + 0.35, y + 0.35, y + 0.45, 0.5, 1.0, pick(['#e9e4da', '#c98f5c'])); if (R() < 0.5) B('straw', q - 0.4, q + 0.4, y + 0.6, y + 1.02, 1.46, 1.49, pick(['#d85c4a', '#f2ead9', '#3f8fb5', '#e8c04a'])); } }
+    for (let i = 0; i <= n; i++) { const u = a0 + i * bw; B('white5', u - 0.09, u + 0.09, G0, h, 0, i % n ? 1.45 : 1.62, col); if (X && i < n) for (let f = 0; f < fl; f++) slot(face, G0 + f * FH, u + bw / 2, -1, 1.2, 1.5); if (i < n) for (let f = 0; f < fl; f++) if (R() < 0.3) { const y = G0 + f * FH, q = u + bw * rr(0.3, 0.7); B('white5', q - 0.35, q + 0.35, y + 0.35, y + 0.45, 0.5, 1.0, pick(['#e9e4da', '#c98f5c'])); if (R() < 0.5) B('straw', q - 0.4, q + 0.4, y + 0.6, y + 1.02, 1.46, 1.49, pick(['#d85c4a', '#f2ead9', '#3f8fb5', '#e8c04a'])); } }
     B('white5', a0 - 0.2, a1 + 0.2, h, h + 0.9, 0, 0.35, col); S.box('white5', x0, x1, h, h + 0.12, z0, z1, '#cfc8bb', 2, 'Y'); B('white5', a0, a1, h, h + 0.8, -depth, -depth + 0.3, col); B('white5', (a0 + a1) / 2 - 3, (a0 + a1) / 2 + 3, h, h + 2.8, -depth * 0.7, -depth * 0.4, '#e6dfd2');
     const m = (a0 + a1) / 2; B('white5', m - 3.4, m + 3.4, 3.7, 4.05, 0, 3.0, col); B('led:' + st, m - 3.4, m + 3.4, 3.66, 3.7, 2.9, 2.98); [-3, 3].forEach(q => B('white5', m + q - 0.15, m + q + 0.15, 0, 3.7, 2.5, 2.8, col)); for (let i = 0; i < 4; i++) B('white', m - 2.4 + i * 1.6 - 0.12, m - 2.4 + i * 1.6 + 0.12, 3.64, 3.69, 1.2, 1.44);
     if (name !== null) { const w = name === 4 ? 25 : 12.5, H = w / 7.2, y = h + 1.3, v0 = 1 - (name + 1) / 6, V = 1 / 6, o = 0.3; if (X) S.quad('names', [face - o, y, m - w / 2], [face - o, y, m + w / 2], [face - o, y + H, m + w / 2], [face - o, y + H, m - w / 2], [-1, 0, 0], 1, V, '#fff', 0, v0); else S.quad('names', [m - w / 2, y, face + o], [m + w / 2, y, face + o], [m + w / 2, y + H, face + o], [m - w / 2, y + H, face + o], [0, 0, 1], 1, V, '#fff', 0, v0); for (let i = -2; i <= 2; i++) { B('iron', m + i * w * 0.2 - 0.05, m + i * w * 0.2 + 0.05, h + 0.6, y + H * 0.5, 0.1, 0.2); glow.push(X ? [face - 1, y + H / 2, m + i * w * 0.2, 4, 0.35, 0.3, 0.25] : [m + i * w * 0.2, y + H / 2, face + 1, 4, 0.35, 0.3, 0.25]); } }

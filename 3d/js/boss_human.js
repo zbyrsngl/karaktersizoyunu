@@ -5,19 +5,20 @@
 //   EKREM: ♥ kalpler · ✔ oy pusulası yağmuru; yenilince "YSK: SEÇİM İPTAL!" → SEÇİM TEKRARI (daha büyük, 22 can, + şok dalgası, + maraton koşusu)
 // Yenilince yukarıdan hücre parmaklığı iner (jailOutro): SELO içeride bağlama çalar, EKREM el sallar.
 import * as THREE from '../vendor/three.module.min.js';
-import { tr, tf } from './i18n.js?v=54';
-import { G, diff, addScore, toast } from './state.js?v=54';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=54';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=54';
-import { playSfx } from './audio.js?v=54';
-import { makeRing } from './hazards.js?v=54';
-import { limb, walkPose } from './models.js?v=54';
-import { groundAt } from './physics.js?v=54';
-import { box, mat, canvasTex, fitText, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=54';
-import { ARENA } from './world.js?v=54';
-import { hitsPlayer, killProj } from './enemies.js?v=54';
-import { settle } from './mountain.js?v=54';
-import { showBossBar, setBossBar } from './boss_core.js?v=54';
+import { layBlood } from './halk.js?v=1.41';
+import { tr, tf } from './i18n.js?v=1.41';
+import { G, diff, addScore, toast } from './state.js?v=1.41';
+import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=1.41';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.41';
+import { playSfx } from './audio.js?v=1.41';
+import { makeRing } from './hazards.js?v=1.41';
+import { limb, walkPose } from './models.js?v=1.41';
+import { groundAt } from './physics.js?v=1.41';
+import { box, mat, canvasTex, fitText, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=1.41';
+import { ARENA } from './world.js?v=1.41';
+import { hitsPlayer, killProj } from './enemies.js?v=1.41';
+import { settle } from './mountain.js?v=1.41';
+import { showBossBar, setBossBar } from './boss_core.js?v=1.41';
 
 // --- ORTAK KAFA ---
 // Ten rengi kafa, kulaklar, kaşlar, gözler, burun, geniş gülüş (dişler); saçı modele göre eklenir
@@ -203,7 +204,8 @@ function update(b, dt) {
     m.root.visible = !(b.hurtT > 0 && Math.floor(b.hurtT * 14) % 2 === 0);
     if (b.dead) {   // sendeler, dizüstü çöker; sonra hücre iner (jailOutro)
         b.deadT += dt;
-        m.body.position.y = -Math.min(0.25, b.deadT * 0.5); m.body.rotation.x = Math.min(0.25, b.deadT * 0.5);
+        const f = Math.min(1, b.deadT * 1.9); m.body.rotation.x = f * f * Math.PI / 2; m.body.position.set(0, 0.2 * f, -0.95 * f);   // yüzüstü yığılır, altında kan
+        if (f >= 1 && !b.bled) { b.bled = true; layBlood(b.pos.x + Math.sin(m.root.rotation.y) * 0.15, b.pos.y, b.pos.z + Math.cos(m.root.rotation.y) * 0.15, 1.2); }
         talkMouth(m, 0.2);
         if (b.deadT > 1.6 && !b.reported) { b.reported = true; G.onBossDefeated && G.onBossDefeated(); }
         return;

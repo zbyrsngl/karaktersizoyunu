@@ -3,10 +3,11 @@
 // Tuğla raflar (T1 = 1.8 m, T2 = 3.2 m), kafayla kırılan tuğlalar, toplanacaklar, yarı yolda kontrol noktası,
 // sonunda kapı/barikat (hedef sayıda düşman yenilince iner) ve canavar meydanı.
 import * as THREE from '../vendor/three.module.min.js';
-import { box, mat, canvasTex, fitText, AABB } from './util.js?v=54';
-import { tr, tf, lang } from './i18n.js?v=54';
-import { buildStreets } from './streets.js?v=54';
-import { extraScenes } from './levelscenes.js?v=54';
+import { box, mat, canvasTex, fitText, AABB } from './util.js?v=1.41';
+import { tr, tf, lang } from './i18n.js?v=1.41';
+import { buildStreets } from './streets.js?v=1.41';
+import { initHalk, finishHalk } from './halk.js?v=1.41';
+import { extraScenes } from './levelscenes.js?v=1.41';
 
 export const T1 = 1.8, T2 = 3.2;
 export const HW = 8;                                            // yolun yarı genişliği
@@ -16,7 +17,7 @@ export const BRICK_Y = 2.7;                                     // tuğlanın al
 // Mahallede iki kavşak: ara sokaklar yolun iki yanına (deniz/köprü olan tarafa açılmaz) STREET_LEN boyunca uzanır.
 export const EXT_Z0 = 100, START_Z = 94;
 export const STREET = { hw: 4.5, len: 26, z: [72, 40] };
-const DISTRICT_SIDES = { 3: [1], 5: [1] };   // 3 ve 5. bölümde sol taraf deniz
+const DISTRICT_SIDES = { 3: [1], 4: [1] };   // 3 ve 4. bölümde sol taraf deniz
 export function districtPlan(L) {
     const sides = L.noOuter ? [] : (DISTRICT_SIDES[L.id] || [-1, 1]);
     const junctions = [];
@@ -218,7 +219,7 @@ function makeTape() {   // kaset: turuncu etiketinde "SIFIRLA", makaralar (3. b�
     g.add(glowBall('#fbbf24', 0.6, 0.45));
     return g;
 }
-function makeCharger() {   // şarj aleti: beyaz fiş, kablo, yeşil şimşek (5. bölüm)
+function makeCharger() {   // şarj aleti: beyaz fiş, kablo, yeşil şimşek (4. bölüm)
     const g = new THREE.Group();
     g.add(box(0.42, 0.42, 0.2, '#f8fafc', 0, 0.55, 0));
     g.add(box(0.06, 0.18, 0.06, '#9ca3af', -0.1, 0.84, 0, false)); g.add(box(0.06, 0.18, 0.06, '#9ca3af', 0.1, 0.84, 0, false));
@@ -236,6 +237,7 @@ export function buildWorld(scene, L) {
     textures();
     const W = { L, solids: [], items: [], bricks: [], movers: [] };
     const addSolid = (a, mesh) => { a.mesh = mesh || null; W.solids.push(a); return a; };
+    initHalk(scene, W);   // balkondaki halk, kan, izler, yıkılan binalar (halk.js)
     const G0 = L.ground;
     // İlk yol parçası mahalleyi de kapsayacak şekilde uzar (bölüm dosyalarındaki koordinatlar değişmez)
     const segs = L.segs.map((s, i) => i === 0 ? [EXT_Z0, s[1]] : s);
@@ -373,6 +375,7 @@ export function buildWorld(scene, L) {
     L.decorate(scene, W);
     if (HQ) HQ.build(scene, W);
     extraScenes(scene, W, L);   // hikâyeye göre canlı arka plan sahneleri (levelscenes.js)
+    finishHalk(scene, W, [scene]);
     return W;
 }
 

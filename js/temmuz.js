@@ -1,4 +1,4 @@
-// 4. bölüm: 15 TEMMUZ. Düşmanlar polis değil darbeci askerler (aralarında askeri öğrenciler var);
+// 5. bölüm: 15 TEMMUZ. Düşmanlar polis değil darbeci askerler (aralarında askeri öğrenciler var);
 // yenilen asker silahını bırakır, elleri arkadan kelepçelenir ve tutuklanıp götürülür.
 // Arka plan: gece Boğaz Köprüsü'nde tanklar, alçak uçan F-16'lar, sela okunan camiler, bayraklı kalabalık.
 // Canavar FETÖ (js/boss_feto.js): karşılaşınca HIRHIZ'ın başında balon çıkar ("Hocam gel bu hasret bitsin", sfx/hasret.mp3), sonra kapışma.
@@ -136,7 +136,7 @@ function drawSoldier(ctx, en, o = {}) {
     }
     ctx.restore();
 }
-// render.js'ten: 4. bölümde düşmanı asker olarak çizer (true dönerse başka çizim yapılmaz)
+// render.js'ten: 5. bölümde düşmanı asker olarak çizer (true dönerse başka çizim yapılmaz)
 function drawArmy(ctx, en) {
     if (en.kind === 'sniper' && !en.dead) return false;   // nişancı: drawSniper asker renkleriyle çizer
     if (!['police', 'gas', 'riot', 'sniper'].includes(en.kind)) return false;
@@ -283,7 +283,7 @@ function skylineMini(x, y, w, h) {
     ctx.fillStyle = "#111827";
     for (let i = 0; i < 9; i++) { const bh = h * (0.15 + hash(i * 1.3) * 0.3); ctx.fillRect(x + i * w / 9, y + h - bh, w / 9 - 3, bh); }
 }
-NEWS[4] = [
+NEWS[5] = [
     { type: 'tv', head: "BOĞAZ KÖPRÜSÜ ASKERLER TARAFINDAN KAPATILDI", scene: 'tanks' },
     { type: 'paper', date: "16 TEMMUZ 2016", head: "DARBE GİRİŞİMİ BASTIRILDI", scene: 'surrender' },
     { type: 'tv', head: "F-16'LAR ANKARA'DA ALÇAK UÇUŞ YAPIYOR", scene: 'jets' },
@@ -364,5 +364,5 @@ function drawPeygamber(ctx, x, gy, walk, talkT) {
     }
     ctx.restore();
 }
-BOSS_OUTROS[4] = { style: 'walk', draw: drawPeygamber, bubbleY: 270, sfx: 'sonpeygamber', bubble: () => t("peygamberSay"), grannies: false,
+BOSS_OUTROS[5] = { style: 'walk', draw: drawPeygamber, bubbleY: 270, sfx: 'sonpeygamber', bubble: () => t("peygamberSay"), grannies: false,
                    pre: { sfx: 'savci', bubble: () => t("savciSay") } };   // önce HIRHIZ konuşur

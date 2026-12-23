@@ -2,14 +2,14 @@
 // (çamlar, sarı melezler, uçurumlardan akan dereler, şelaleler, mağaralar) → tepedeki kamp. Oyunun ölçüleri ve çarpışmaları
 // world.js / streets.js / mountain.js'te kalır; burası yalnız görünen yüzü kurar. Bir kez kurulur, bölüm yeniden açılınca aynısı kullanılır.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=54';
-import { bakeSky, skyDome, rockTexture } from './canyon.js?v=54';
-import { makeSmoke } from './jets.js?v=54';
-import { LOOK, bakeStatic, patchLook, lookFrame } from './look.js?v=54';
-import { camBox, camBoxes, Paint, Mesher, materials, std, ground, GLASSW, foliageMat, addAll, mx, CYL, CYL6, SPH, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=54';
-import { frame, quad, roof, faces, spruceGeo, needleTex } from './ciftlik.js?v=54';
-import { heightAt } from './mountain.js?v=54';
-import { soft } from './sculpt.js?v=54';
+import { G } from './state.js?v=1.41';
+import { bakeSky, skyDome, rockTexture } from './canyon.js?v=1.41';
+import { makeSmoke } from './jets.js?v=1.41';
+import { LOOK, bakeStatic, patchLook, lookFrame } from './look.js?v=1.41';
+import { slot, camBox, camBoxes, Paint, Mesher, materials, std, ground, GLASSW, foliageMat, addAll, mx, CYL, CYL6, SPH, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.41';
+import { frame, quad, roof, faces, spruceGeo, needleTex } from './ciftlik.js?v=1.41';
+import { heightAt } from './mountain.js?v=1.41';
+import { soft } from './sculpt.js?v=1.41';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const SUN = new THREE.Vector3(-0.50, 0.66, 0.56).normalize();
@@ -154,7 +154,7 @@ function house(S, x0, x1, z0, z1, fl, front, sm) {   // taş ev: ahşap balkon, 
         const p = a + 0.4, q = b - 0.4, y = 3.1; F.B('wood', p, q, y - 0.16, y, 0, 1.25, '#9a7350', 1.4); for (let i = 0; i <= 3; i++) { const u = p + 0.1 + i * (q - p - 0.2) / 3; F.B('beam', u - 0.07, u + 0.07, y, y + 2.55, 1.1, 1.24, '#b39a7e', 1); const A = F.P(u, y - 0.6, 0.05), B = F.P(u, y - 0.12, 1.0), d = new THREE.Vector3(...B).sub(new THREE.Vector3(...A)), l = d.length(); S.geo('beam', new THREE.BoxGeometry(0.1, l, 0.1), new THREE.Matrix4().compose(new THREE.Vector3(...A).addScaledVector(d, 0.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()), new THREE.Vector3(1, 1, 1)), '#9c8468'); }
         F.B('beam', p, q, y + 0.98, y + 1.06, 1.12, 1.22, '#b39a7e', 1); for (let u = p + 0.2; u < q; u += 0.2) F.B('beam', u - 0.02, u + 0.02, y, y + 1.0, 1.15, 1.19, '#bda388', 1); const y1 = y + 2.55; quad(S, 'tin', F.P(p - 0.2, y1, 1.5), F.P(q + 0.2, y1, 1.5), F.P(q + 0.2, y1 + 0.45, 0), F.P(p - 0.2, y1 + 0.45, 0), F.n(0.3, 0.95), (q - p) / 3, 0.5, pick(ROOFC)); quad(S, 'beam', F.P(p - 0.2, y1 - 0.03, 1.5), F.P(q + 0.2, y1 - 0.03, 1.5), F.P(q + 0.2, y1 + 0.42, 0), F.P(p - 0.2, y1 + 0.42, 0), F.n(-0.3, -0.95), 3, 1, '#9c8468');
         if (R() < 0.7) { const c = pick([['#a8322a', '#e8d9b8', '#2f4a7a'], ['#7a2a4a', '#d8a03a', '#e9e0cc']]), u = rr(p + 0.6, q - 2.4), w = 1.5; c.concat(c).forEach((q2, i) => F.B('rag', u + i * w / 6, u + (i + 1) * w / 6, y + 0.12, y + 1.08, 1.225, 1.245, q2, 1)); }   // korkuluğa asılı kilim
-        const o = p + 0.4; for (let i = 0; i < 14; i++) S.geo('rag', PEP, mx(...F.P(o + (i % 3) * 0.07, y1 - 0.25 - i * 0.07, 1.1), 0, 0.05, 0.075, 0.05), i % 2 ? '#b3261c' : '#c9462a'); camBoxF(F, p, q, 1.6, y + 3.1, y - 0.3);
+        const o = p + 0.4; for (let i = 0; i < 14; i++) S.geo('rag', PEP, mx(...F.P(o + (i % 3) * 0.07, y1 - 0.25 - i * 0.07, 1.1), 0, 0.05, 0.075, 0.05), i % 2 ? '#b3261c' : '#c9462a'); camBoxF(F, p, q, 1.6, y + 3.1, y - 0.3); if (X) [0.25, 0.5, 0.75].forEach(k => slot(f, y, p + (q - p) * k, front === 'X' ? 1 : -1, 0.7, 1.15)); if (X && fl > 2) [0.3, 0.7].forEach(k => slot(f, 6.2, a + (b - a) * k, front === 'X' ? 1 : -1, 0.6, 0.4, true));
     }
     if (R() < 0.8) { const u0 = m > (a + b) / 2 ? a + 0.4 : b - 2.6; for (let y = 0; y < 5; y++) for (let i = 0; i < 11 - (y % 2); i++) { const c = F.P(u0 + 0.1 + i * 0.2 + (y % 2) * 0.1, 0.1 + y * 0.175, 0.32); S.geo('beam', CYL6, X ? mx(c[0], c[1], c[2], 0, 0.1, 0.5, 0.1, 0, Math.PI / 2) : mx(c[0], c[1], c[2], 0, 0.1, 0.5, 0.1, Math.PI / 2), pick(['#d3ab78', '#b98d5a', '#ab9070', '#c79c68'])); } }
 }

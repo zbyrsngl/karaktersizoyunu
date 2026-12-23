@@ -11,8 +11,8 @@
 const BOSS_OUTROS = {
     2: { img: 'resimler/yalarim.png', sfx: 'yalarim', bubble: 'YALARIM, ISTIRIRIM bi de..', grannies: false },
     3: { img: 'resimler/cengiz.png', style: 'walk', draw: drawCengiz, sfx: 'cengiz', bubble: 'Bu milletin a. koyacağız', grannies: false },
-    // 4. bölüm js/temmuz.js'te
-    5: { style: 'self', pre: { sfx: 'lutuf', bubble: () => t("lutufSay") } }   // DARBE TANKI yenilince HIRHIZ: "15 Temmuz Allah'ın bir lütfü!"
+    // 5. bölüm js/temmuz.js'te
+    4: { style: 'self', pre: { sfx: 'lutuf', bubble: () => t("lutufSay") } }   // DARBE TANKI yenilince HIRHIZ: "15 Temmuz Allah'ın bir lütfü!"
 };
 const outroImgs = {};
 Object.values(BOSS_OUTROS).forEach(o => { if (!o.img) return; const im = new Image(); im.src = o.img; outroImgs[o.img] = im; });

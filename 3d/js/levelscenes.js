@@ -1,18 +1,18 @@
 // HIRHIZ 3D: bölümlerin hikâyesine göre arka plana eklenen canlı sahneler (world.js, bölümün decorate'inden sonra çağırır).
 //   1 Gezi: çadır kütüphanesi, gitarlı şarkı halkası, ücretsiz çorba kuyruğu, slogan balonları (saldırı değil)
 //   2 17/25 Aralık: polis arabalarının yanında canlı yayın yapan muhabirler, telefonla çeken meraklılar
-//   4 15 Temmuz: köprü girişinde canlı yayın ekibi, köprüye yürüyen kalabalığın sloganları
+//   5 15 Temmuz: köprü girişinde canlı yayın ekibi, köprüye yürüyen kalabalığın sloganları
 //   10 Saraçhane: sloganlar, miting otobüsü, pankartlı öğrenciler, tencere çalanlar, İPTAL damgalı dev sandık, simit-çay, ambulans, meşaleler
-// (3, 5, 7, 8, 9: sahneleri kendi dosyalarında; 6 uçuş: flight_fx.js)
+// (3, 4, 7, 8, 9: sahneleri kendi dosyalarında; 6 uçuş: flight_fx.js)
 import * as THREE from '../vendor/three.module.min.js';
-import { HW, ARENA, signBoard } from './world.js?v=54';
-import { box } from './util.js?v=54';
-import { G } from './state.js?v=54';
-import { beep } from './audio.js?v=54';
-import { Batch, crowd, poseCycle, bubbleTalk, looks, HOLD, table, chair, mat4, rand } from './decor.js?v=54';
+import { HW, ARENA, signBoard } from './world.js?v=1.41';
+import { box } from './util.js?v=1.41';
+import { G } from './state.js?v=1.41';
+import { beep } from './audio.js?v=1.41';
+import { Batch, crowd, poseCycle, bubbleTalk, looks, HOLD, table, chair, mat4, rand } from './decor.js?v=1.41';
 
 export function extraScenes(scene, W, L) {
-    const f = { 1: gezi, 2: aralik, 4: temmuz, 10: sarachane }[L.id];
+    const f = { 1: gezi, 2: aralik, 5: temmuz, 10: sarachane }[L.id];
     if (f) f(scene, W);
 }
 

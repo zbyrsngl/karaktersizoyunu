@@ -5,14 +5,14 @@
 // Çiftliğin kapısı açılınca bahçede FETÖ: SON — tümsekli, raflı meydanda kovalar, raflara kolayca zıplar.
 // Yenilince mezara girer (outro.js graveOutro): "FETÖ öldü ve mezara girdi!"
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=54';
-import { rbox as box, mat, canvasTex, rand } from './util.js?v=54';
-import { T1, T2, HW, ARENA, signBoard } from './world.js?v=54';
-import { spawnFeto } from './boss_feto.js?v=54';
-import { graveOutro } from './outro.js?v=54';
-import { Batch, crowd, poseCycle, bubbleTalk, looks, HOLD, mat4, pick } from './decor.js?v=54';
-import { CIFTLIK, gardenGate, STANDS, STAND_X, DECK, MOUNDS, SCENES } from './ciftlik.js?v=54';
-import './abiler.js?v=54';
+import { G } from './state.js?v=1.41';
+import { rbox as box, mat, canvasTex, rand } from './util.js?v=1.41';
+import { T1, T2, HW, ARENA, signBoard } from './world.js?v=1.41';
+import { spawnFeto } from './boss_feto.js?v=1.41';
+import { graveOutro } from './outro.js?v=1.41';
+import { Batch, crowd, poseCycle, bubbleTalk, looks, HOLD, mat4, pick } from './decor.js?v=1.41';
+import { CIFTLIK, gardenGate, STANDS, STAND_X, DECK, MOUNDS, SCENES } from './ciftlik.js?v=1.41';
+import './abiler.js?v=1.41';
 
 export const LEVEL8 = {
     id: 8, name: 'PENSİLVANYA', menuTitle: '8 · PENSİLVANYA',

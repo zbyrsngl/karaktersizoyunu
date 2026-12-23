@@ -7,20 +7,20 @@
 //  • Güç tuğlaları (mavi ★): içinden el bombası (her bölümde 3 sabit yerde), can, kalkan gücü, hız, dev balyoz çıkar (powerups.js).
 // Yerleşim bölüm numarasıyla tohumlanmış rastgele sayılarla yapılır: her açılışta aynı.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, toast } from './state.js?v=54';
-import { box, mat, canvasTex, AABB } from './util.js?v=54';
-import { HW, ARENA, EXT_Z0, START_Z, BRICK_Y, signBoard, TEX } from './world.js?v=54';
-import { powerBrickTex, POWER_KINDS } from './powerups.js?v=54';
-import { groundAt } from './physics.js?v=54';
-import { DAG_PROPS } from './barricades.js?v=54';
+import { G, toast } from './state.js?v=1.41';
+import { box, mat, canvasTex, AABB } from './util.js?v=1.41';
+import { HW, ARENA, EXT_Z0, START_Z, BRICK_Y, signBoard, TEX } from './world.js?v=1.41';
+import { powerBrickTex, POWER_KINDS } from './powerups.js?v=1.41';
+import { groundAt } from './physics.js?v=1.41';
+import { DAG_PROPS } from './barricades.js?v=1.41';
 
 // --- TEMALAR (bölüme göre) ---
 const THEMES = {
     1:  { walls: ['#e7d3b5', '#d6b89a', '#c9b8a6'], roof: '#7c2d12', props: ['burnt', 'barricade', 'crates', 'bins'] },
     2:  { walls: ['#cbd5e1', '#e2e8f0', '#b8c2cf'], roof: '#475569', props: ['policecar', 'barrier', 'car', 'dumpster'] },
     3:  { walls: ['#f5f5f4', '#fde68a', '#fecaca'], roof: '#9a3412', props: ['car', 'crates', 'barrier', 'policecar'] },
-    4:  { walls: ['#94a3b8'], roof: '#334155', props: ['car', 'sandbags', 'burnt', 'car'] },
-    5:  { walls: ['#fef3c7', '#e0f2fe', '#fde68a'], roof: '#c2410c', props: ['sandbags', 'crates', 'car', 'barrier'] },
+    5:  { walls: ['#94a3b8'], roof: '#334155', props: ['car', 'sandbags', 'burnt', 'car'] },
+    4:  { walls: ['#fef3c7', '#e0f2fe', '#fde68a'], roof: '#c2410c', props: ['sandbags', 'crates', 'car', 'barrier'] },
     8:  { walls: ['#a16207', '#92400e', '#f5f5f4'], roof: '#365314', props: ['hay', 'logs', 'crates', 'hay'] },   // çiftlik köyü (bahar)
     9:  { walls: ['#a8a29e', '#8f8a84', '#d6d3d1'], roof: '#7c2d12', props: ['mevzi', 'cephane', 'kutuk', 'barikat'] },   // dağ köyü: taş evler
     10: { walls: ['#e7e5e4', '#f5deb3', '#d6d3d1'], roof: '#57534e', props: ['policecar', 'barrier', 'car', 'dumpster'] }
@@ -119,7 +119,7 @@ Object.assign(PROPS, DAG_PROPS);   // 9. bölümün barikatları
 
 // --- KURULUM ---
 export function buildStreets(scene, W, L) {
-    const R = rng(L.id * 9973 + 17), T = THEMES[L.id] || THEMES[2], night = isNight(L);
+    const R = rng((L.seed || L.id) * 9973 + 17), T = THEMES[L.id] || THEMES[2], night = isNight(L);
     const plan = W.plan, J = plan.junctions;
     const add = (o) => { scene.add(o); return o; };
     const solid = (x0, y0, z0, x1, y1, z1, mesh) => { const a = new AABB(x0, y0, z0, x1, y1, z1, 'solid'); a.mesh = mesh || null; W.solids.push(a); return a; };
@@ -219,7 +219,7 @@ export function buildStreets(scene, W, L) {
     const span = [[EXT_Z0 - 14, 20], [10, -80], [-80, ARENA.z0 + 6]];
     const powers = [];
     span.forEach(([a, b]) => powers.push(['grenade', a, b]));
-    for (let i = 0; i < 6; i++) { const s = span[i % 3]; powers.push([POWER_KINDS[(i + L.id) % POWER_KINDS.length], s[0], s[1]]); }
+    for (let i = 0; i < 6; i++) { const s = span[i % 3]; powers.push([POWER_KINDS[(i + (L.seed || L.id)) % POWER_KINDS.length], s[0], s[1]]); }
     powers.forEach(([kind, a, b]) => {
         const at = findSpot(a, b); if (!at) return;
         const [x, z] = at, side = R() < 0.5 ? -1 : 1;
@@ -231,7 +231,7 @@ export function buildStreets(scene, W, L) {
     W.bricks.forEach(b => W.cull.push({ o: b.mesh, x: b.mesh.position.x, z: b.mesh.position.z, brick: b }));
     W.powerSpots = W.bricks.filter(b => b.power).map(b => [b.power, +b.mesh.position.x.toFixed(1), +b.mesh.position.z.toFixed(1)]);
 
-    // 5) Köprüde (4. bölüm) mahalle yerine köprü korkulukları ve lambalar devam eder
+    // 5) Köprüde (5. bölüm) mahalle yerine köprü korkulukları ve lambalar devam eder
     if (L.noOuter && !L.hq) for (let z = EXT_Z0 - 4; z > 12; z -= 12) [-1, 1].forEach(s => {
         add(box(0.12, 4.2, 0.12, '#64748b', s * (HW + 0.3), 2.1, z));
         add(box(1.0, 0.1, 0.1, '#64748b', s * (HW - 0.2), 4.2, z));
@@ -302,7 +302,7 @@ function buildDistrict(scene, W, L, R, T, night, J) {
     if (roofs.pos.length) add(roofs.mesh(mat(T.roof)));
     // dükkân tabelaları ve tenteler (yola bakan cephelerde)
     signs.forEach(([s, x, z, w], i) => {
-        const name = SHOPS[(i * 5 + L.id) % SHOPS.length], col = SHOP_COLORS[(i + L.id) % SHOP_COLORS.length];
+        const name = SHOPS[(i * 5 + (L.seed || L.id)) % SHOPS.length], col = SHOP_COLORS[(i + (L.seed || L.id)) % SHOP_COLORS.length];
         const sb = signBoard(name, '#f8fafc', col, Math.max(2.4, w), 0.75);
         sb.position.set(x + s * 0.06, 3.3, z); sb.rotation.y = s > 0 ? Math.PI / 2 : -Math.PI / 2; add(sb);
         const aw = box(0.9, 0.08, Math.max(2.4, w), col, x + s * 0.45, 2.75, z, false); aw.rotation.z = -s * 0.25; add(aw);

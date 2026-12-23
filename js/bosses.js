@@ -81,7 +81,7 @@ function drawRageAura(ctx, b) {
     }
 }
 
-// Canavarın karşılama balonu (konuşurken). T.playerSay: canavar değil HIRHIZ konuşur, balon onun başının üstünde (ör. 4. bölüm)
+// Canavarın karşılama balonu (konuşurken). T.playerSay: canavar değil HIRHIZ konuşur, balon onun başının üstünde (ör. 5. bölüm)
 function drawSpeech(ctx, b) {
     if (!(b.talk > 0) || !(b.T.say || b.T.playerSay) || b.dying) return;
     const ps = !!b.T.playerSay;

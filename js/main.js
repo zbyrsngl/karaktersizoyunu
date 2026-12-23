@@ -3,7 +3,7 @@
 
 // Sürüm kontrolü: telefon index.html'i bir süre önbellekte tutar; yeni sürüm yayındaysa sayfayı yeni adresle bir kez
 // yeniden aç (3D'deki gibi). Sürüm bu dosyanın ?v= numarasıdır; dosyalar değişince version.txt ve bütün ?v= birlikte artırılır.
-const VER = ((document.currentScript && document.currentScript.src.match(/[?&]v=(\d+)/)) || [])[1] || '';
+const VER = ((document.currentScript && document.currentScript.src.match(/[?&]v=([\d.]+)/)) || [])[1] || '';
 (() => {
     const el = document.createElement('div');
     el.id = 'ver'; el.textContent = VER ? 'v' + VER : '';
@@ -12,7 +12,7 @@ const VER = ((document.currentScript && document.currentScript.src.match(/[?&]v=
     if (!VER || location.protocol === 'file:') return;
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
         v = v.trim();
-        if (/^\d+$/.test(v) && v !== VER && Q.get('r') !== v) { Q.set('r', v); location.replace(location.pathname + '?' + Q); }
+        if (/^\d+(\.\d+)*$/.test(v) && v !== VER && Q.get('r') !== v) { Q.set('r', v); location.replace(location.pathname + '?' + Q); }
     }).catch(() => {});
 })();
 

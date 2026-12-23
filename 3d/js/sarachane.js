@@ -2,14 +2,14 @@
 // (solda ışıklı Bozdoğan Kemeri, sağda mahyalı Şehzade Camii; çukurlarda metro tüneli) → meydan ve dev ekranlı belediye binası, havai fişekler.
 // Ölçüler ve çarpışmalar world.js / streets.js / level10.js'te. Islak zemin, apartmanlar ve arabalar vatan.js'ten.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=54';
-import { canvasTex, fitText } from './util.js?v=54';
-import { tr } from './i18n.js?v=54';
-import { bakeSky, skyDome } from './canyon.js?v=54';
-import { makeSmoke } from './jets.js?v=54';
-import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=54';
-import { camBox, camBoxes, Paint, Mesher, std, GLASSW, wall, clothMesh, slogan, flagTR, leafTex, foliageMat, treeGeo, bench, mx, CYL, CYL6, SPH, CONE, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=54';
-import { VATAN, WET, wetGround, bakeElev, apartment, flood, mats as vmats, streetLamp, van, makeHalo, haloFrame, policeLights } from './vatan.js?v=54';
+import { G } from './state.js?v=1.41';
+import { canvasTex, fitText } from './util.js?v=1.41';
+import { tr } from './i18n.js?v=1.41';
+import { bakeSky, skyDome } from './canyon.js?v=1.41';
+import { makeSmoke } from './jets.js?v=1.41';
+import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.41';
+import { camBox, camBoxes, Paint, Mesher, std, GLASSW, wall, clothMesh, slogan, flagTR, leafTex, foliageMat, treeGeo, bench, mx, CYL, CYL6, SPH, CONE, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.41';
+import { VATAN, WET, wetGround, bakeElev, apartment, flood, mats as vmats, streetLamp, van, makeHalo, haloFrame, policeLights } from './vatan.js?v=1.41';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const MOON = new THREE.Vector3(0.34, 0.80, 0.50).normalize(), MOONSKY = new THREE.Vector3(0.30, 0.40, -0.86).normalize();
@@ -143,10 +143,10 @@ function kalabalik(group) {
     for (let r = 0; r < (COARSE ? 5 : 9); r++) for (let z = 8 - (r % 2) * 0.4; z > SQUARE - 0.5; z -= 0.86 * k * (1 + r * 0.05)) [-1, 1].forEach(s => { if (R() < 0.16 + r * 0.045) return; add(s * (9.35 + r * 0.92 * (COARSE ? 1.25 : 1) + rr(-0.2, 0.2)), z + rr(-0.25, 0.25), -s * Math.PI / 2, r > 1); });
     for (let r = 0; r < (COARSE ? 4 : 8); r++) { for (let z = SQUARE - 2; z > END; z -= 0.9 * k) [-1, 1].forEach(s => { if (R() < 0.2) return; add(s * (19.6 + r * 0.95 + rr(-0.2, 0.2)), z + rr(-0.25, 0.25), -s * Math.PI / 2, true); }); for (let x = -24; x < 24; x += 0.86 * k) if (R() > 0.18) add(x + rr(-0.2, 0.2), END - 1.7 - r * 0.95 + rr(-0.2, 0.2), 0, true); }
     const mat = crowdMat(), gs = [0, 1, 2].map(i => [kisi(i, false), kisi(i, true)]), cells = new Map(), ph = []; L.forEach(p => { const key = `${p[4]}:${p[3] || COARSE ? 1 : 0}:${Math.floor(p[1] / (COARSE ? 52 : 34))}:${p[0] < 0 ? 0 : 1}`; if (!cells.has(key)) cells.set(key, []); cells.get(key).push(p); });
-    cells.forEach((l, key) => { const [t, lo] = key.split(':').map(Number), g = gs[t][lo].clone(), a = new Float32Array(l.length * 4), o = new THREE.InstancedMesh(g, mat, l.length); l.forEach(([x, z, yaw], i) => { const s = rr(0.92, 1.08); for (let q = 0; q < 4; q++) a[i * 4 + q] = R(); o.setMatrixAt(i, mx(x, z < END ? Math.max(0, Math.min(0.8, (FRONT + 6 - z) / 0.8 * 0.16)) : 0, z, yaw, s)); if (t === 0) { const c = Math.cos(yaw), n = Math.sin(yaw), X = 0.29 * s, Z = 0.28 * s; ph.push([x + X * c + Z * n, 2.13 * s, z - X * n + Z * c, a[i * 4], a[i * 4 + 1]]); } }); g.setAttribute('aI', new THREE.InstancedBufferAttribute(a, 4)); o.computeBoundingSphere(); o.boundingSphere.radius += 2; o.receiveShadow = true; group.add(o); });
+    cells.forEach((l, key) => { const [t, lo] = key.split(':').map(Number), g = gs[t][lo].clone(), a = new Float32Array(l.length * 4), o = new THREE.InstancedMesh(g, mat, l.length); o.userData.miting = true; l.forEach(([x, z, yaw], i) => { const s = rr(0.92, 1.08); for (let q = 0; q < 4; q++) a[i * 4 + q] = R(); o.setMatrixAt(i, mx(x, z < END ? Math.max(0, Math.min(0.8, (FRONT + 6 - z) / 0.8 * 0.16)) : 0, z, yaw, s)); if (t === 0) { const c = Math.cos(yaw), n = Math.sin(yaw), X = 0.29 * s, Z = 0.28 * s; ph.push([x + X * c + Z * n, 2.13 * s, z - X * n + Z * c, a[i * 4], a[i * 4 + 1]]); } }); g.setAttribute('aI', new THREE.InstancedBufferAttribute(a, 4)); o.computeBoundingSphere(); o.boundingSphere.radius += 2; o.receiveShadow = true; group.add(o); });
     // telefon ışıkları: her telefonun ucunda parlayan nokta
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(ph.flatMap(p => p.slice(0, 3)), 3)); g.setAttribute('aI', new THREE.Float32BufferAttribute(ph.flatMap(p => [p[3], p[4], 0, 0]), 4));
-    const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: T, h: { value: 700 } }, vertexShader: `attribute vec4 aI; uniform float uT,h; varying float a; void main(){ ${SWAY} vec3 p=position; p.x+=cos(uT*1.9+ph*2.)*.10*sign(-p.x); p.z+=sin(uT*2.3+ph*3.)*.15; p.y+=jp; vec4 v=viewMatrix*vec4(p,1.); a=(.55+.45*sin(uT*1.1+ph*5.))*smoothstep(1.8,3.5,-v.z); gl_PointSize=clamp(h*.9/-v.z,3.,110.); gl_Position=projectionMatrix*v; }`, fragmentShader: 'varying float a; void main(){ float d=length(gl_PointCoord-.5)*2.; float k=exp(-d*d*60.)*1.6+exp(-d*d*6.)*.26; gl_FragColor=vec4(vec3(.86,.93,1.)*k*a*smoothstep(1.,.7,d),1.); }' })); m.frustumCulled = false; m.renderOrder = 3; group.add(m); return m;
+    const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: T, h: { value: 700 } }, vertexShader: `attribute vec4 aI; uniform float uT,h; varying float a; void main(){ ${SWAY} vec3 p=position; p.x+=cos(uT*1.9+ph*2.)*.10*sign(-p.x); p.z+=sin(uT*2.3+ph*3.)*.15; p.y+=jp; vec4 v=viewMatrix*vec4(p,1.); a=(.55+.45*sin(uT*1.1+ph*5.))*smoothstep(1.8,3.5,-v.z); gl_PointSize=clamp(h*.9/-v.z,3.,110.); gl_Position=projectionMatrix*v; }`, fragmentShader: 'varying float a; void main(){ float d=length(gl_PointCoord-.5)*2.; float k=exp(-d*d*60.)*1.6+exp(-d*d*6.)*.26; gl_FragColor=vec4(vec3(.86,.93,1.)*k*a*smoothstep(1.,.7,d),1.); }' })); m.userData.miting = true; m.frustumCulled = false; m.renderOrder = 3; group.add(m); return m;
 }
 function fisekler(group) {   // havai fişekler: belediyenin ardında ve kemerin üstünde açılır
     const B = 11, n = COARSE ? 90 : 190, P = [], A = []; for (let b = 0; b < B; b++) for (let i = 0; i < n; i++) { const u = R() * 2 - 1, a = R() * 6.2832, q = Math.sqrt(1 - u * u), r = i % 4 ? rr(0.88, 1.04) : rr(0.3, 0.7); P.push(q * Math.cos(a) * r, u * r, q * Math.sin(a) * r); A.push(b, R()); }

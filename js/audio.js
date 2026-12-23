@@ -65,8 +65,8 @@ const SFX_FILES = {
     yalarim: ['sfx/yalarim.mp3'],
     cengiz: ['sfx/milletinminakoycaz.mp3'],                 // 3. bölüm sonu: Cengiz "Bu milletin a.. koyacağız"
     sifirla: ['sfx/sifirla.mp3'],
-    hasret: ['sfx/hasret.mp3'],                             // 4. bölüm: FETÖ ile karşılaşınca HIRHIZ "Hocam gel bu hasret bitsin"
-    savci: ['sfx/savci.mp3'],                               // 4. bölüm sonu: HIRHIZ "Bir savcı 2 polisle hepinizi bitiririm!" (Windows Türkçe yapay sesi Tolga, kalınlaştırıldı)
+    hasret: ['sfx/hasret.mp3'],                             // 5. bölüm: FETÖ ile karşılaşınca HIRHIZ "Hocam gel bu hasret bitsin"
+    savci: ['sfx/savci.mp3'],                               // 5. bölüm sonu: HIRHIZ "Bir savcı 2 polisle hepinizi bitiririm!" (Windows Türkçe yapay sesi Tolga, kalınlaştırıldı)
     sonpeygamber: ['sfx/sonpeygamber.mp3'],
     lutuf: ['sfx/lutuf.mp3'],
     hashasi: ['sfx/hashasi.mp3'],                           // 6. bölüm sonu: HIRHIZ "Bunlar haşhaşi! Bunlar sülük!" (Tolga)

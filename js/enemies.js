@@ -417,7 +417,7 @@ function drawSniperLaser(ctx, en) {
     ctx.fillStyle = `rgba(239,68,68,${0.5 + 0.5 * k})`;
     ctx.beginPath(); ctx.arc(px, py, 4 + 3 * k, 0, Math.PI * 2); ctx.fill();
 }
-// 4. bölümde (army) asker renkleri: kamuflaj, miğfer
+// 5. bölümde (army) asker renkleri: kamuflaj, miğfer
 const SNIPER_COL = { police: ['#172554', '#1e3a8a', '#1e40af', '#1e293b', '#1e3a8a'], army: ['#3a4520', '#4d5b2a', '#4d5b2a', '#36401c', '#4d5b2a'] };
 function drawSniper(ctx, en) {
     const army = !!LEVELS[currentLevel].army, [cLegB, cLegF, cShirt, cVest, cHat] = SNIPER_COL[army ? 'army' : 'police'];

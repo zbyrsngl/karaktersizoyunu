@@ -4,14 +4,15 @@
 // Aynı anda en çok 2 düşman saldırıya geçer (adil olsun diye).
 // Oyuncunun nişanlı atışı (çay paketi ya da rüşvet destesi) 1, balyoz 2 hasar verir; üstüne zıplamak hemen yener.
 import * as THREE from '../vendor/three.module.min.js';
-import { tr } from './i18n.js?v=54';
-import { walkPose, nameLabel } from './models.js?v=54';
-import { G, diff, addScore } from './state.js?v=54';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer, HAMMER_REACH } from './player.js?v=54';
-import { burst, floatText, spawnFx, addTrauma, impact } from './fx.js?v=54';
-import { playSfx } from './audio.js?v=54';
-import { groundAt } from './physics.js?v=54';
-import { AABB, angDiff, dampAngle, textSprite, disposeSprite, canvasTex, mat, rand } from './util.js?v=54';
+import { tr } from './i18n.js?v=1.41';
+import { walkPose, nameLabel } from './models.js?v=1.41';
+import { G, diff, addScore } from './state.js?v=1.41';
+import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer, HAMMER_REACH } from './player.js?v=1.41';
+import { burst, floatText, spawnFx, addTrauma, impact } from './fx.js?v=1.41';
+import { playSfx } from './audio.js?v=1.41';
+import { groundAt } from './physics.js?v=1.41';
+import { layBlood, floorAt, halkSmoke } from './halk.js?v=1.41';
+import { AABB, angDiff, dampAngle, textSprite, disposeSprite, canvasTex, mat, rand } from './util.js?v=1.41';
 
 export const TYPES = {};
 export const ALERT = 17, LOB_G = 16;
@@ -182,7 +183,7 @@ export function damageEnemy(e, power = 2, how = 'hammer') {
     const txt = e.T.deathText || (bribed ? 'DOSYA KAPANDI!' : G.level.cry);
     floatText(txt, e.pos.clone().setY(e.pos.y + 2.5), bribed ? '#86efac' : e.T.arrest ? '#fca5a5' : '#f8fafc', 0.5);
     if (bribed) { e.leave = true; resetPose(e); e.m.armR.rotation.x = -2.6; burst(e.pos.clone().setY(e.pos.y + 2), { n: 8, color: ['#22c55e', '#16a34a'], speed: 2, up: 3 }); }
-    else if (e.T.arrest) arrest(e);   // 4. bölüm: darbeci asker silahını bırakır, elleri arkadan kelepçelenir, götürülür
+    else if (e.T.arrest) arrest(e);   // 5. bölüm: darbeci asker silahını bırakır, elleri arkadan kelepçelenir, götürülür
     else spawnFx('poof', e.pos.clone().setY(e.pos.y + 0.05), 1.6);
     playSfx(e.T.cry || 'cry', { vol: e.T.cry ? 0.8 : 0.5 });
     G.onKill && G.onKill(e);
@@ -214,21 +215,26 @@ function popStep(e, dt) {
     const t = (1 - e.pop) / 2.2, w = e.pop ? Math.exp(-7 * t) * Math.cos(t * 22) : 0;
     e.m.body.scale.set(1 + 0.2 * w, 1 - 0.22 * w, 1 + 0.2 * w);
 }
+// Ölen düşman kaybolmaz: yüzüstü yere kapaklanır, altında kan büyür (rüşvet alan ve kelepçelenen de). Tank beyaz bayrakla durur, tüter.
 function updateDead(e, dt) {
-    if (!e.m.root.parent) return;
+    if (!e.m.root.parent || e.settled) { if (e.T.alwaysLeave && e.m.root.visible) wreckSmoke(e, dt); return; }
     if (e.pop > 0) popStep(e, dt);
     e.deadT += dt;
-    if (e.leave) {   // rüşveti alan polis parayı sallayarak arkasını dönüp gider
-        e.facing += dt * 3; e.m.root.rotation.y = e.facing;
-        if (!e.arrested) e.m.armR.rotation.x = -2.6 + Math.sin(G.time * 12) * 0.3;   // tutuklanan: eller arkada kalır
-        if (e.deadT > 0.8) { e.pos.x += Math.sin(e.facing) * dt * 3; e.pos.z += Math.cos(e.facing) * dt * 3; e.phase += dt * 9; walkPose(e.m, e.phase, 1); }
-        if (e.deadT > 1.6) e.m.root.scale.setScalar(Math.max(0.01, 1 - (e.deadT - 1.6) * 1.5));
-        if (e.deadT > 2.3) G.scene.remove(e.m.root);
-        return;
-    }
-    e.m.body.rotation.x = -Math.min(Math.PI / 2, e.deadT * 5);
-    if (e.deadT > 1.2) e.m.root.position.y -= dt * 1.5;
-    if (e.deadT > 2.2) G.scene.remove(e.m.root);
+    if (e.T.alwaysLeave) { if (e.deadT > 1) e.settled = true; return; }
+    const m = e.m, k = Math.min(1, e.deadT * 3.2), f = k * k;
+    if (e.deadT <= dt) { resetArms(e); e.fallV = 0; }
+    m.body.rotation.set(f * Math.PI / 2, 0, m.body.rotation.z * (1 - k)); m.body.position.y = (e.bodyY ?? (e.bodyY = m.body.position.y)) + 0.15 * f;
+    if (!e.arrested) { m.armL.rotation.x = -2.3 * f; m.armL.rotation.z = 0.5 * f; m.armR.rotation.x = -1.7 * f; m.armR.rotation.z = -0.65 * f; }
+    if (m.legL) { m.legL.rotation.x = 0.06 * f; m.legR.rotation.x = -0.1 * f; }
+    const g = floorAt(e.pos.x, e.pos.z, e.pos.y);
+    if (e.pos.y > g + 0.01) { e.fallV = (e.fallV || 0) + 20 * dt; e.pos.y = Math.max(g, e.pos.y - e.fallV * dt); }
+    if (k >= 1 && e.pos.y <= g + 0.01) { e.settled = true; const h = (e.T.height || 1.9) * 0.58; layBlood(e.pos.x + Math.sin(e.m.root.rotation.y) * h, e.pos.y, e.pos.z + Math.cos(e.m.root.rotation.y) * h, 1); }
+    else if (e.pos.y < -40) e.settled = true;
+}
+function resetArms(e) { if (!e.arrested) { e.m.armL.rotation.set(0, 0, 0); e.m.armR.rotation.set(0, 0, 0); } }
+function wreckSmoke(e, dt) {
+    const s = halkSmoke(); if (!s || (e.smokeT = (e.smokeT || 0) - dt) > 0) return; e.smokeT = 0.22;
+    s.emit({ x: e.pos.x + rand(-0.3, 0.3), y: e.pos.y + (e.T.height || 1.9) * 0.8, z: e.pos.z + rand(-0.3, 0.3) }, { x: rand(-0.2, 0.2), y: 1.5, z: 0 }, 0.5, 2.4, 2.6, [0.05, 0.05, 0.055], 0.6, 0, 0.2);
 }
 
 // Balyoz vuruşu: önündeki düşmanlar

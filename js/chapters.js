@@ -124,7 +124,7 @@ function applyExilePose(ctx, en) {
     ctx.globalAlpha = Math.max(0, Math.min(1, (DEATH_FRAMES - en.deathT) / 15));
 }
 function drawSuitcase(ctx, en) {
-    if (curLevel().exile === 'tutuklama') return;   // 4. bölüm: bavul yok, kelepçe var (drawSoldier)
+    if (curLevel().exile === 'tutuklama') return;   // 5. bölüm: bavul yok, kelepçe var (drawSoldier)
     const x = en.x + en.w / 2 + en.fallDir * 40, y = en.y + en.h * 0.62;
     ctx.fillStyle = "#78350f"; ctx.fillRect(x - 18, y, 36, 26);
     ctx.fillStyle = "#451a03"; ctx.fillRect(x - 6, y - 6, 12, 6); ctx.fillRect(x - 18, y + 10, 36, 3);
@@ -198,7 +198,7 @@ function drawCivil(ctx, en) {
     }
 }
 
-// --- MİNİ TANK (5. bölüm) ---
+// --- MİNİ TANK (4. bölüm) ---
 function updateTank(en) {
     const toPlayer = (player.x + player.w / 2) - (en.x + en.w / 2);
     let speed = en.speed;

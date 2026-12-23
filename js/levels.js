@@ -17,7 +17,7 @@ function seededRandom(seed) {
     return () => (s = (s * 16807) % 2147483647) / 2147483647;
 }
 function buildLayout(level) {
-    const r = seededRandom(level * 7919 + 13);
+    const r = seededRandom((LEVELS[level].seed || level) * 7919 + 13)   /* seed: 4 ve 5 yer değiştirdi, yerleşimleri aynı kalsın */;
     const L = LEVELS[level], pitChance = L.pit, sniperChance = L.sniper;
     const plats = [], pitList = [], snipers = [], bags = [], spots = [];   // spots: nişancı konabilecek yüksek yerler
     // Polisler 1500 + i*1500'de durur; desenler ve çukurlar aralarına (c) yerleşir. Başlangıç bölgesi elle tasarlandı.
@@ -283,13 +283,14 @@ const LEVELS = {
     3: { target: 11, music: 'chiptune_level1.mp3', boss: 'kasa', speed: 2.8, fire: 145, kinds: i => i % 3 === 1 ? 'riot' : i % 4 === 3 ? 'gas' : 'police',
          bg: 'villa', pit: 0.5, sniper: 0.45, minSnipers: 3, item: 'tape',
          platforms: [[500, T1, 240, LEDGE], [800, T2, 180, LEDGE], [1040, T1, 180, LEDGE], [1800, T1, 300, LEDGE]] },
-    // 4. bölüm: 15 Temmuz; düşmanlar darbeci askerler (army), bazıları askeri öğrenci (cadet); yenilenler tutuklanır; canavar FETÖ (js/temmuz.js)
-    4: { target: 11, music: 'chiptune_level3.mp3', boss: 'feto', speed: 3.2, fire: 125, kinds: i => i % 2 === 1 ? 'riot' : i % 4 === 2 ? 'gas' : 'police',
-         army: true, cadet: i => i % 4 === 0, bg: 'temmuz', pit: 0.65, sniper: 0.6, minSnipers: 4, exile: 'tutuklama',
-         platforms: [[500, T1, 180, LEDGE], [740, T2, 240, LEDGE], [1040, T1, 240, LEDGE], [1700, T1, 180, LEDGE], [1940, T2, 300, LEDGE]] },
-    5: { target: 11, music: 'bozkir_dortnal.mp3', boss: 'darbetank', speed: 2.2, fire: 140, kinds: i => i % 2 === 0 ? 'tank' : 'police',
+    // 4. bölüm: Şarj Bitmesin (Marmaris); canavar DARBE TANKI (js/boss_darbetank.js)
+    4: { seed: 5, target: 11, music: 'bozkir_dortnal.mp3', boss: 'darbetank', speed: 2.2, fire: 140, kinds: i => i % 2 === 0 ? 'tank' : 'police',
          bg: 'coast', pit: 0.5, sniper: 0.4, minSnipers: 2, battery: true,
          platforms: [[600, T1, 240, LEDGE], [1100, T1, 240, LEDGE], [1400, T2, 240, LEDGE]] },
+    // 5. bölüm: 15 Temmuz; düşmanlar darbeci askerler (army), bazıları askeri öğrenci (cadet); yenilenler tutuklanır; canavar FETÖ (js/temmuz.js)
+    5: { seed: 4, target: 11, music: 'chiptune_level3.mp3', boss: 'feto', speed: 3.2, fire: 125, kinds: i => i % 2 === 1 ? 'riot' : i % 4 === 2 ? 'gas' : 'police',
+         army: true, cadet: i => i % 4 === 0, bg: 'temmuz', pit: 0.65, sniper: 0.6, minSnipers: 4, exile: 'tutuklama',
+         platforms: [[500, T1, 180, LEDGE], [740, T2, 240, LEDGE], [1040, T1, 240, LEDGE], [1700, T1, 180, LEDGE], [1940, T2, 300, LEDGE]] },
     6: { target: 12, music: 'intro_title.mp3', boss: 'tanker', mode: 'flight', bg: 'sky', speed: 0, fire: 0, kinds: () => 'police',
          pit: 0, sniper: 0, minSnipers: 0, platforms: [] },
     // 7. bölüm tamamen bulmaca: BYLOCK'un şifresi kırılınca geçilir (js/puzzle.js)
@@ -298,7 +299,7 @@ const LEVELS = {
     // 8. bölüm: Pensilvanya; bol platform (extraPlats), iki kat tuğla (bricks), canavar FETÖ: SON oyuncuyu kovalar, raflara zıplar; yenilince mezara girer (js/feto_son.js)
     8: { target: 11, music: 'chiptune_level1.mp3', boss: 'feto2', speed: 3.4, fire: 115, kinds: i => i % 2 === 1 ? 'riot' : i % 4 === 2 ? 'gas' : 'police',
          extraPlats: true, bricks: 3, bg: 'snow', pit: 0.65, sniper: 0.65, minSnipers: 4,
-         // 4. bölümden farklı başlangıç: iniş-çıkışlı merdiven
+         // 5. bölümden farklı başlangıç: iniş-çıkışlı merdiven
          platforms: [[450, T1, 220, LEDGE], [740, T2, 220, LEDGE], [1040, T1, 160, LEDGE], [1290, T2, 200, LEDGE], [1600, T1, 260, LEDGE], [1950, T2, 240, LEDGE]] },
     // 9. bölüm: Edirne F tipi cezaevi; canavar SELO (js/selo.js)
     9: { target: 11, music: 'bozkir_dortnal.mp3', boss: 'selo', speed: 3.3, fire: 120, kinds: i => i % 3 === 1 ? 'riot' : i % 4 === 2 ? 'gas' : 'police',

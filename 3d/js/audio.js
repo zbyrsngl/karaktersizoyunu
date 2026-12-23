@@ -1,5 +1,6 @@
 // HIRHIZ 3D: sesler (2D oyunun ses dosyaları kullanılır, ../sfx ve ana klasör)
 let ac = null, master = null, musicGain = null, voiceBus = null, muted = false;
+import { tr, lang } from './i18n.js?v=1.41';
 const BUF = {}, GAIN = {};
 // Konuşmalar: dosyalar çok farklı seviyede kaydedilmiş (bazısı -35 dB), yüklenirken aynı seviyeye getirilir
 // ve çalarken müzik kısılır (ducking).
@@ -35,12 +36,12 @@ const FILES = {
     makara: ['../sfx/makara_giris.mp3'],      // 2. bölüm sonu: Egemen Bağış'a benzeyen karakter kutlar (makara.mp3'ün ilk 10 sn'si)   // 2. bölüm SAYGILI gelince (kullanıcının verdiği sesin ilk 20 sn'si)
     sifirla: ['../sfx/sifirla.mp3'],          // 3. bölüm: kaset alınınca ve kasa sıfırlarken
     cengiz: ['../sfx/milletinminakoycaz.mp3'], // 3. bölüm sonu: Cengiz
-    hasret: ['../sfx/hasret.mp3'],            // 4. bölüm: FETÖ gelince HIRHIZ "Hocam gel, bu hasret bitsin!"
+    hasret: ['../sfx/hasret.mp3'],            // 5. bölüm: FETÖ gelince HIRHIZ "Hocam gel, bu hasret bitsin!"
     yaallah: ['../sfx/feto2_greet.mp3'],      // FETÖ öfkelenince "Ya Allah!"
-    savci: ['../sfx/savci.mp3'],              // 4. bölüm sonu: HIRHIZ "Bir savcı 2 polisle hepinizi bitiririm!"
-    peygamber: ['../sfx/sonpeygamber.mp3'],   // 4. bölüm sonu: kutlamaya gelen adam
+    savci: ['../sfx/savci.mp3'],              // 5. bölüm sonu: HIRHIZ "Bir savcı 2 polisle hepinizi bitiririm!"
+    peygamber: ['../sfx/sonpeygamber.mp3'],   // 5. bölüm sonu: kutlamaya gelen adam
     lutuf: ['../sfx/lutuf.mp3'],
-    yalarim: ['../sfx/yalarim.mp3'],          // 5. bölüm sonu: yalarım amca (2D'de 2. bölüm sonundaydı)              // 5. bölüm sonu: HIRHIZ "15 Temmuz Allah'ın bir lütfü!"
+    yalarim: ['../sfx/yalarim.mp3'],          // 4. bölüm sonu: yalarım amca (2D'de 2. bölüm sonundaydı)              // 4. bölüm sonu: HIRHIZ "15 Temmuz Allah'ın bir lütfü!"
     granny: ['../sfx/gotununkili.mp3'],       // 1. bölüm sonu: koşarak gelen teyzelerin tezahüratı
     hashasi: ['../sfx/hashasi.mp3'],          // 6. bölüm sonu: HIRHIZ "Bunlar haşhaşi! Bunlar sülük!"
     selo: ['../sfx/selo_giris.mp3'],          // 9. bölüm SELO gelince (kullanıcının verdiği sesin 25-35 sn'si)
@@ -183,6 +184,41 @@ export function chestBeat(n = 6, gap = 0.13) {
         g.gain.setValueAtTime(0.55, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
         o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.13);
     }
+}
+// Tencere tokuşturma: metalin birbirine uymayan titreşimleri + kısa vuruş gürültüsü
+export function clang(vol = 0.3, seed = 0) {
+    if (!ac || muted || vol <= 0.01) return;
+    const t = ac.currentTime, f0 = 520 + (seed * 137 % 1) * 380, out = ac.createGain(); out.gain.value = vol; out.connect(master);
+    [1, 1.52, 2.27, 2.93, 4.1].forEach((r, i) => { const o = ac.createOscillator(), g = ac.createGain(), d = 0.42 / (1 + i * 0.55); o.type = i ? 'sine' : 'triangle'; o.frequency.value = f0 * r * (1 + Math.random() * 0.012); g.gain.setValueAtTime(0.3 / (1 + i * 0.4), t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.02); });
+    noise(t, 0.035, 3800, 0.5, out);
+}
+function noise(t, dur, freq, vol, dest, type = 'bandpass') {
+    if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; f.type = type; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(f); f.connect(g); g.connect(dest); s.start(t, Math.random()); s.stop(t + dur + 0.02);
+}
+// Yumurta / domates patlaması: ıslak şap
+export function splatSound(vol = 1) {
+    if (!ac || muted) return; const t = ac.currentTime; noise(t, 0.13, 900, 0.5 * vol, master, 'lowpass');
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.1); g.gain.setValueAtTime(0.22 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.14);
+}
+// Balkondan bağırma: cihazın kendi konuşma sesi (Türkçe ya da seçili dil); o dilde ses yoksa sentezlenmiş "yuuuh"
+let voices = [];
+const synth = () => window.speechSynthesis;
+const loadVoices = () => { try { voices = synth() ? synth().getVoices() : []; } catch (e) { voices = []; } };
+if (typeof window !== 'undefined' && window.speechSynthesis) { loadVoices(); try { synth().addEventListener('voiceschanged', loadVoices); } catch (e) {} }
+export function shout(text, { woman = false, seed = 0, vol = 1 } = {}) {
+    if (!ac || muted) return;
+    if (!voices.length) loadVoices();
+    const L = voices.filter(v => v.lang.toLowerCase().startsWith(lang)), local = L.filter(v => v.localService), all = local.length ? local : L;
+    if (!all.length || !window.SpeechSynthesisUtterance) { boo(woman, seed, vol); return; }
+    const s = synth(); if (s.speaking || s.pending) return;
+    try { const u = new SpeechSynthesisUtterance(tr(text).toLocaleLowerCase(lang)), r = seed * 7.3 % 1; u.voice = all[Math.floor(seed * 13.7) % all.length]; u.lang = u.voice.lang; u.pitch = woman ? 1.45 + r * 0.4 : 0.65 + r * 0.55; u.rate = 1.05 + r * 0.25; u.volume = Math.min(1, vol); duck(1.8); s.speak(u); } catch (e) { boo(woman, seed, vol); }
+}
+export function stopShouts() { try { if (window.speechSynthesis) synth().cancel(); } catch (e) {} }
+function boo(woman, seed, vol) {
+    const t = ac.currentTime, f = (woman ? 250 : 145) * (0.9 + (seed * 3.1 % 1) * 0.25), g = ac.createGain(), d = 0.95; g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.16 * vol, t + 0.1); g.gain.setValueAtTime(0.16 * vol, t + d * 0.6); g.gain.exponentialRampToValueAtTime(0.001, t + d); g.connect(master);
+    const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 1.1, t); o.frequency.linearRampToValueAtTime(f * 1.3, t + 0.2); o.frequency.linearRampToValueAtTime(f * 0.85, t + d);
+    [[340, 9, 1], [820, 8, 0.6], [2300, 10, 0.12]].forEach(([q, Q, a]) => { const b = ac.createBiquadFilter(), k = ac.createGain(); b.type = 'bandpass'; b.frequency.value = q * (woman ? 1.15 : 1); b.Q.value = Q; k.gain.value = a * 2.2; o.connect(b); b.connect(k); k.connect(g); }); o.start(t); o.stop(t + d + 0.02);
 }
 // Siren: iki tonlu (TOMA meydana girerken)
 export function siren(dur = 2.4) {
