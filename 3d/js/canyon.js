@@ -3,7 +3,7 @@
 // başa sarar: oyun sırasında işlemciye yük binmez, telefonda da akar. Uçak hep merkezde durur; yer altından akar ve
 // kanyonun kıvrımına göre döner (kanyon uçağın olduğu yerde hep -Z yönüne bakar).
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=45';
+import { G } from './state.js?v=54';
 
 const LEN = 2400, CHUNK = 200, N = LEN / CHUNK;      // döngü boyu ve parça boyu (m)
 const WATER = -28;                                    // suyun yüksekliği
@@ -96,7 +96,7 @@ function bake() {
 
 // --- DOKULAR ---
 // Kaya dokusu (sarar): rg = eğim, b = yükseklik, a = iri lekeler
-function rockTexture() {
+export function rockTexture() {
     const S = COARSE ? 256 : 512, h = new Float32Array(S * S), d = new Uint8Array(S * S * 4);
     const wrapN = (x, y, f, o) => {   // iki yönde saran fbm: x yönü için iki örnek karıştırılır
         const k = x, a = fbm(k * f, y * f, f, o), b = fbm((k - 1) * f, y * f, f, o); return a * (1 - k) + b * k;
@@ -130,22 +130,12 @@ function strataTexture() {
 
 // --- GÖK: bir kez dokuya çizilir (bulutlar her karede hesaplanmasın); jetlerin üstündeki yansıma da buradan ---
 const SKY_FRAG = `
-varying vec2 vUv; uniform vec3 uSun;
+varying vec2 vUv; uniform vec3 uSun; uniform float uWarm, uNight;
 float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
 float fb(vec2 p){ float s=0.,a=.5; for(int i=0;i<7;i++){ s+=a*n(p); p=mat2(1.6,1.2,-1.2,1.6)*p; a*=.5; } return s; }
 float cum(vec2 q){ return n(q*.9+3.)*.5+n(q*2.3)*.22+fb(q*3.4)*.62; }
-void main(){
-    float az=(vUv.x-.5)*6.2831853, el=(vUv.y-.5)*3.14159265;
-    vec3 d=vec3(cos(el)*cos(az),sin(el),cos(el)*sin(az));
-    float y=max(d.y,0.);
-    vec3 c=mix(vec3(.60,.76,.95),vec3(.21,.44,.86),pow(smoothstep(0.,.55,y),.75));
-    c=mix(c,vec3(.10,.27,.66),smoothstep(.4,1.,y));
-    float s=max(dot(d,uSun),0.); c+=vec3(1.,.85,.6)*(pow(s,8.)*.18+pow(s,300.)*1.5);
-    // ince tüy bulutlar
-    vec2 p=d.xz/(d.y+.18); float ci=fb(vec2(p.x*.7+p.y*.35,p.y*2.6-p.x*.5)+fb(p*1.3)*.8);
-    c=mix(c,vec3(.93,.96,1.),smoothstep(.52,.86,ci)*.55*smoothstep(.06,.3,d.y));
-    // kabarık bulutlar: ufka yakın, altı düz ve gölgeli
+vec3 cumulus(vec3 c,float az,float el){
     for(int k=0;k<2;k++){
         float fk=float(k), sc=mix(2.6,4.6,fk), base=mix(.30,.13,fk), top=mix(.34,.16,fk);
         vec2 q=vec2(az*sc+fk*17.,el*sc*1.7);
@@ -156,14 +146,49 @@ void main(){
         vec3 cc=mix(vec3(.60,.68,.80),vec3(1.,.985,.95),smoothstep(.15,.8,li));
         c=mix(c,mix(cc,vec3(.72,.82,.95),fk*.25),a*.97);
     }
-    c=mix(c,vec3(.74,.82,.93),smoothstep(.13,-.01,d.y)*.75);
+    return c;
+}
+void main(){
+    float az=(vUv.x-.5)*6.2831853, el=(vUv.y-.5)*3.14159265;
+    if(uNight>1.5) el=abs(el);                                  // gün batımı: ufkun altı göğün aynası (deniz)
+    vec3 d=vec3(cos(el)*cos(az),sin(el),cos(el)*sin(az));
+    float y=max(d.y,0.);
+    vec3 c=mix(vec3(.60,.76,.95),vec3(.21,.44,.86),pow(smoothstep(0.,.55,y),.75));
+    c=mix(c,vec3(.10,.27,.66),smoothstep(.4,1.,y));
+    float s=max(dot(d,uSun),0.); c+=vec3(1.,.85,.6)*(pow(s,8.)*.18+pow(s,300.)*1.5);
+    // ince tüy bulutlar
+    vec2 p=d.xz/(d.y+.18); float ci=fb(vec2(p.x*.7+p.y*.35,p.y*2.6-p.x*.5)+fb(p*1.3)*.8);
+    c=mix(c,vec3(.93,.96,1.),smoothstep(.52,.86,ci)*.55*smoothstep(.06,.3,d.y));
+    // kabarık bulutlar: ufka yakın, altı düz ve gölgeli
+    vec3 c0=c; c=cumulus(c0,az,el); if(az>2.6) c=mix(c,cumulus(c0,az-6.2831853,el),smoothstep(2.6,3.1415,az));   // dikiş görünmesin
+    c=mix(c,mix(vec3(.74,.82,.93),vec3(.93,.87,.78),uWarm),smoothstep(.13+uWarm*.12,-.01,d.y)*.75);
     if(d.y<0.) c=mix(vec3(.70,.76,.86),vec3(.36,.22,.16),smoothstep(-.12,-.5,d.y));
+    if(uNight>2.5){                                             // yaz gecesi: berrak lacivert, yıldızlar, Samanyolu, dolunay
+        c=mix(vec3(.050,.085,.150),vec3(.014,.026,.066),smoothstep(0.,.45,y)); c+=vec3(.060,.052,.050)*exp(-y*9.);
+        float s3=max(dot(d,uSun),0.); vec3 mb=normalize(vec3(.62,.38,.35)); float bw=dot(d,mb), mw=exp(-bw*bw*14.)*smoothstep(.10,.5,y); c+=vec3(.040,.046,.070)*mw*(.25+1.3*fb(d.xz*5.+d.y*3.))*smoothstep(.2,.75,fb(d.zx*9.+4.)+.15);
+        vec2 g=vec2(az*cos(el)*150.,el*150.); for(int k=0;k<2;k++){ vec2 q=g*(k==0?1.:1.9)+float(k)*31.7, i=floor(q), f=fract(q)-.5; float r=h(i), z=step(mix(.93,.86,mw),r)*smoothstep(.02,.16,y); vec2 o=vec2(h(i+3.1),h(i+7.7))*.6-.3; c+=mix(vec3(.75,.85,1.),vec3(1.,.9,.75),h(i+1.3))*z*smoothstep(.22,.0,length(f-o))*pow(h(i+5.5),4.)*1.5; }
+        c+=vec3(.30,.36,.48)*(pow(s3,30.)*.20+pow(s3,400.)*.55); float md=smoothstep(.99905,.99930,s3); c=mix(c,vec3(1.,.97,.88)*(.80+.25*fb(d.xy*46.)),md);
+        float tc=smoothstep(.60,.90,ci)*smoothstep(.05,.2,d.y); c=mix(c,vec3(.10,.12,.17)+vec3(.35,.38,.42)*pow(s3,14.),tc*.35);
+        if(vUv.y<.5) c*=.7;
+    } else if(uNight>1.5){                                             // gün batımı: ufuk turuncu, yukarısı pembe-mor-lacivert, bulutların altı alev rengi
+        float s2=max(dot(d,uSun),0.), t=pow(s2,2.5);
+        c=mix(mix(vec3(.90,.42,.30),vec3(1.,.62,.26),t),mix(vec3(.66,.30,.40),vec3(.95,.46,.32),t),smoothstep(0.,.16,y));
+        c=mix(c,mix(vec3(.30,.22,.44),vec3(.52,.32,.46),t),smoothstep(.10,.42,y)); c=mix(c,vec3(.085,.115,.27),smoothstep(.34,.95,y));
+        c=mix(c,mix(vec3(.86,.42,.46),vec3(1.,.62,.36),t),smoothstep(.50,.84,ci)*.62*smoothstep(.05,.22,d.y)*(1.-.55*y));
+        vec3 a0=cumulus(vec3(0.),az,el), a1=cumulus(vec3(1.),az,el); if(az>2.6){ float w=smoothstep(2.6,3.1415,az); a0=mix(a0,cumulus(vec3(0.),az-6.2831853,el),w); a1=mix(a1,cumulus(vec3(1.),az-6.2831853,el),w); }
+        float al=clamp(1.-(a1.x-a0.x),0.,1.), li=dot(a0,vec3(.33))/max(al,.02); vec3 cl=mix(vec3(.27,.17,.29),mix(vec3(.92,.42,.36),vec3(1.,.66,.36),t),smoothstep(.62,1.,li)); c=mix(c,cl,al*.92);
+        c+=vec3(1.,.55,.22)*(pow(s2,7.)*.34+pow(s2,60.)*.5)+vec3(1.,.9,.65)*smoothstep(.99955,.99975,s2)*2.;
+        if(vUv.y<.5) c*=.62;
+    } else if(uNight>.5){                                              // gece: koyu mavi, bulutların altı şehir ışığından turuncu
+        float l=dot(c,vec3(.3,.5,.2)); c=mix(vec3(.020,.036,.075),vec3(.105,.105,.13),smoothstep(.45,1.,l));
+        c+=vec3(.30,.165,.085)*exp(-max(d.y,0.)*6.)*(.55+.6*l); if(d.y<0.) c=vec3(.10,.075,.06);
+    }
     gl_FragColor=vec4(c,1.);
 }`;
-function bakeSky(renderer) {
+export function bakeSky(renderer, sun = SUN, warm = 0, night = 0) {
     const W = 2048, H = 1024, rt = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false });
     const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new THREE.Scene();
-    const m = new THREE.ShaderMaterial({ uniforms: { uSun: { value: SUN } }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: SKY_FRAG, depthTest: false });
+    const m = new THREE.ShaderMaterial({ uniforms: { uSun: { value: sun }, uWarm: { value: warm }, uNight: { value: night } }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: SKY_FRAG, depthTest: false });
     const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; sc.add(q);
     const old = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.render(sc, cam);
     const px = new Uint8Array(W * H * 4); renderer.readRenderTargetPixels(rt, 0, 0, W, H, px);   // okunup saklanır: telefon grafik belleğini geri alsa da gök kaybolmaz
@@ -171,6 +196,17 @@ function bakeSky(renderer) {
     const t = new THREE.DataTexture(px, W, H); t.colorSpace = THREE.SRGBColorSpace; t.mapping = THREE.EquirectangularReflectionMapping;
     t.magFilter = t.minFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true;
     return t;
+}
+
+// Göğü gösteren kubbe (kamerayı izler)
+export function skyDome(sky) {
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { t: { value: sky } },
+        vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+        fragmentShader: `uniform sampler2D t; varying vec3 d; void main(){ vec3 n=normalize(d); gl_FragColor=texture2D(t,vec2(atan(n.z,n.x)*.15915494+.5,asin(clamp(n.y,-1.,1.))*.31830989+.5));
+            #include <colorspace_fragment>
+        }` }));
+    dome.renderOrder = -10; dome.frustumCulled = false;
+    return dome;
 }
 
 // --- GÖLGELENDİRİCİLER ---
@@ -303,12 +339,7 @@ function make() {
     }
     // gök kubbesi
     const sky = bakeSky(G.renderer);
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { t: { value: sky } },
-        vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-        fragmentShader: `uniform sampler2D t; varying vec3 d; void main(){ vec3 n=normalize(d); gl_FragColor=texture2D(t,vec2(atan(n.z,n.x)*.15915494+.5,asin(clamp(n.y,-1.,1.))*.31830989+.5));
-            #include <colorspace_fragment>
-        }` }));
-    dome.renderOrder = -10; dome.frustumCulled = false;
+    const dome = skyDome(sky);
     const pm = new THREE.PMREMGenerator(G.renderer), env = pm.fromEquirectangular(sky).texture; pm.dispose();
     return { group, chunks, dome, env, uni, s: 120 };
 }

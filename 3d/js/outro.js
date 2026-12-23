@@ -4,12 +4,12 @@
 //   3. bölüm: Cengiz (../resimler/cengiz.png) "Bu milletin a. koyacağız"
 //   4. bölüm: HIRHIZ "Bir savcı 2 polisle hepinizi bitiririm!", sonra sonpeygamber resmindeki adam parmağını sallayarak konuşur
 import * as THREE from '../vendor/three.module.min.js';
-import { G, toast } from './state.js?v=45';
-import { burst } from './fx.js?v=45';
-import { limb, walkPose, sharpen } from './models.js?v=45';
-import { playSfx } from './audio.js?v=45';
-import { box, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp } from './util.js?v=45';
-import { ARENA } from './world.js?v=45';
+import { G, toast } from './state.js?v=54';
+import { burst } from './fx.js?v=54';
+import { limb, walkPose, sharpen } from './models.js?v=54';
+import { playSfx } from './audio.js?v=54';
+import { rbox as box, bodyPart, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp } from './util.js?v=54';
+import { ARENA } from './world.js?v=54';
 
 // Fotoğraftan elips kesimli kafa dokusu: src içindeki [sx, sy, sw, sh] kutusu, elips [cx, cy, rx, ry] (kutuya göre).
 // İsteğe bağlı [.., rxB, ryB]: alt yarı ayrı ölçülerle (yumurta biçimi: çeneye doğru daralır, yaka/arka plan girmez)
@@ -39,7 +39,7 @@ function suitMan({ suit, suitD, shirt, tie, tex, faceW, faceH, pin }) {
     const legL = limb(body, -0.12, 0.72, 0, 0.18, 0.7, 0.2, suitD, '#0a0a0a');
     const legR = limb(body, 0.12, 0.72, 0, 0.18, 0.7, 0.2, suitD, '#0a0a0a');
     const torso = new THREE.Group(); torso.position.y = 0.72; body.add(torso);
-    torso.add(box(0.6, 0.66, 0.34, suit, 0, 0.33, 0));
+    torso.add(bodyPart('torso', 0.62, 0.7, 0.35, suit, 0, 0.33, 0)); torso.add(box(0.15, 0.16, 0.14, '#e0a98a', 0, 0.68, 0));
     torso.add(box(0.18, 0.26, 0.02, shirt, 0, 0.52, 0.175, false));
     torso.add(box(0.06, 0.34, 0.02, tie, 0, 0.44, 0.186, false));
     if (pin) torso.add(box(0.05, 0.05, 0.02, pin, -0.18, 0.5, 0.18, false));

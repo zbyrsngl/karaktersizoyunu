@@ -4,39 +4,33 @@
 //   VRRROOOM! (her üçüncü): titreyerek hazırlanır, sonra dümdüz hızla ileri sürer (yolundan çekil ya da kalkanla karşıla)
 // Hasar: üstüne zıplamak 2, balyoz 1, rüşvet 1. Yenilince kapağından beyaz bayrak çıkar: TESLİM!
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff, addScore, toast } from './state.js?v=45';
-import { hurtPlayer, blockFx, bouncePlayer } from './player.js?v=45';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=45';
-import { playSfx } from './audio.js?v=45';
-import { makeFire } from './hazards.js?v=45';
-import { box, mat, angDiff, dampAngle, clamp, rand } from './util.js?v=45';
-import { ARENA } from './world.js?v=45';
-import { throwLob } from './enemies.js?v=45';
-import { showBossBar, setBossBar } from './boss_core.js?v=45';
-import { tankCamo } from './tanks.js?v=45';
+import { G, diff, addScore, toast } from './state.js?v=54';
+import { hurtPlayer, blockFx, bouncePlayer } from './player.js?v=54';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=54';
+import { playSfx } from './audio.js?v=54';
+import { makeFire } from './hazards.js?v=54';
+import { rbox as box, mat, angDiff, dampAngle, clamp, rand } from './util.js?v=54';
+import { ARENA } from './world.js?v=54';
+import { throwLob } from './enemies.js?v=54';
+import { showBossBar, setBossBar } from './boss_core.js?v=54';
+import { tankCamo } from './tanks.js?v=54';
+import { tankParts, tankMeshes } from './kopru.js?v=54';
 
 const HX = 1.55, HZ = 3.0, HULL_TOP = 1.5, TOP = 2.35;
 
 function buildBigTank() {
     const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
     const cm = tankCamo();
-    const wheels = [];
-    [-1.3, 1.3].forEach(x => {
-        body.add(box(0.6, 0.85, 6.2, '#111827', x, 0.43, 0));
-        for (let i = 0; i < 7; i++) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.62, 10), mat('#6b7280')); w.rotation.z = Math.PI / 2; w.position.set(x, 0.38, -2.5 + i * 0.83); body.add(w); wheels.push(w); }
-    });
-    const hull = new THREE.Mesh(new THREE.BoxGeometry(3, 0.75, 6), cm); hull.position.y = 1.12; hull.castShadow = true; body.add(hull);
-    const turretG = new THREE.Group(); turretG.position.set(0, HULL_TOP, -0.4); body.add(turretG);
-    const turret = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.85, 2.5), cm); turret.position.y = 0.42; turret.castShadow = true; turretG.add(turret);
-    const barrel = new THREE.Group(); barrel.position.set(0, 0.45, 1.2); turretG.add(barrel);
-    const gun = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 2.8, 10), mat('#2b2f1a')); gun.rotation.x = Math.PI / 2; gun.position.z = 1.4; gun.castShadow = true; barrel.add(gun);
-    barrel.add(box(0.4, 0.4, 0.25, '#1f2937', 0, 0, 2.8));
+    const wheels = [], P = tankParts(), at = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
+    tankMeshes(body, P.hull);
+    const turretG = new THREE.Group(); turretG.position.set(0, HULL_TOP, -0.4); body.add(turretG); tankMeshes(turretG, P.turret, at(0, -HULL_TOP, 0.4));
+    const barrel = new THREE.Group(); barrel.position.set(0, 0.45, 1.2); turretG.add(barrel); tankMeshes(barrel, P.gun, at(0, -1.95, -0.8));
     // komik kızgın gözler ve kaşlar (kulenin önünde)
     const brows = [];
     [-0.42, 0.42].forEach((x, i) => {
-        turretG.add(box(0.42, 0.3, 0.04, '#ffffff', x, 0.48, 1.26, false));
-        turretG.add(box(0.17, 0.17, 0.03, '#111111', x + (i ? -0.06 : 0.06), 0.46, 1.285, false));
-        const br = box(0.5, 0.08, 0.05, '#111111', x, 0.7, 1.27, false); br.rotation.z = i ? 0.3 : -0.3; turretG.add(br); brows.push(br);
+        turretG.add(box(0.46, 0.34, 0.5, '#ffffff', x * 1.08, 0.52, 1.04, false));
+        turretG.add(box(0.17, 0.17, 0.03, '#111111', x + (i ? -0.06 : 0.06), 0.5, 1.29, false));
+        const br = box(0.54, 0.09, 0.12, '#111111', x * 1.08, 0.74, 1.28, false); br.rotation.z = i ? 0.3 : -0.3; turretG.add(br); brows.push(br);
     });
     const hatch = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.12, 12), cm); hatch.position.set(-0.4, 0.9, -0.5); turretG.add(hatch);
     // teslim bayrağı

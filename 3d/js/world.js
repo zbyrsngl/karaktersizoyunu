@@ -3,10 +3,10 @@
 // Tuğla raflar (T1 = 1.8 m, T2 = 3.2 m), kafayla kırılan tuğlalar, toplanacaklar, yarı yolda kontrol noktası,
 // sonunda kapı/barikat (hedef sayıda düşman yenilince iner) ve canavar meydanı.
 import * as THREE from '../vendor/three.module.min.js';
-import { box, mat, canvasTex, fitText, AABB } from './util.js?v=45';
-import { tr, tf, lang } from './i18n.js?v=45';
-import { buildStreets } from './streets.js?v=45';
-import { extraScenes } from './levelscenes.js?v=45';
+import { box, mat, canvasTex, fitText, AABB } from './util.js?v=54';
+import { tr, tf, lang } from './i18n.js?v=54';
+import { buildStreets } from './streets.js?v=54';
+import { extraScenes } from './levelscenes.js?v=54';
 
 export const T1 = 1.8, T2 = 3.2;
 export const HW = 8;                                            // yolun yarı genişliği
@@ -147,16 +147,16 @@ export function entrySign(scene, text, bg) {
     scene.add(box(0.25, 6, 0.25, '#44403c', -HW - 0.3, 3, z)); scene.add(box(0.25, 6, 0.25, '#44403c', HW + 0.3, 3, z));
 }
 const glowBall = (color, r, y) => {
-    const g = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.18, depthWrite: false }));
+    const g = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.15, depthWrite: false }));
     g.position.y = y; return g;
 };
 
 // --- TOPLANACAKLAR ---
 function makeFidan() {   // çınar fidanı (1. bölüm)
     const g = new THREE.Group();
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.3, 8), mat('#b45309')); pot.position.y = 0.15; g.add(pot);
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.3, 20), mat('#b45309')); pot.position.y = 0.15; g.add(pot);
     g.add(box(0.04, 0.5, 0.04, '#78350f', 0, 0.5, 0, false));
-    const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22, 0), mat('#16a34a'));
+    const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22, 2), mat('#16a34a'));
     leaf.position.y = 0.8; g.add(leaf);
     const l2 = leaf.clone(); l2.scale.setScalar(0.7); l2.position.set(0.16, 0.62, 0); g.add(l2);
     const l3 = leaf.clone(); l3.scale.setScalar(0.7); l3.position.set(-0.16, 0.66, 0); g.add(l3);
@@ -257,7 +257,9 @@ export function buildWorld(scene, L) {
         const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z0 - z1), new THREE.MeshLambertMaterial({ map: tiled(L.outer, (x1 - x0) / oRep, (z0 - z1) / oRep) }));
         m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, 0.0, (z0 + z1) / 2); m.receiveShadow = true; scene.add(m);
     };
-    if (!L.noOuter) {   // köprü bölümünde yolun yanı boşluk (aşağıda deniz)
+    const HQ = L.hq;   // gerçekçi görünümlü bölüm: zemini, kenarları ve mahalleyi L.hq.build kurar (taksim.js)
+    if (HQ) W.solids.forEach(a => { if (a.type === 'ground' && a.mesh) { const d = HQ.mats().dirt; a.mesh.material = [d, d, d, d, d, d]; a.mesh.position.y -= 0.02; } });
+    if (!L.noOuter && !HQ) {   // köprü bölümünde yolun yanı boşluk (aşağıda deniz)
         flat(-90, -HW - 0.01, EXT_Z0 + 40, ARENA.z0); flat(HW + 0.01, 90, EXT_Z0 + 40, ARENA.z0);
         flat(-90, -ARENA.hw, ARENA.z0, -320); flat(ARENA.hw, 90, ARENA.z0, -320); flat(-ARENA.hw, ARENA.hw, ARENA.z1, -320);
         flat(-HW, HW, EXT_Z0 + 40, EXT_Z0);
@@ -277,7 +279,7 @@ export function buildWorld(scene, L) {
     // ara sokaklar: zemin, iki yan duvar ve dip duvarı
     plan.junctions.forEach(j => {
         const x0 = j.s * HW, x1 = j.s * (HW + j.len), lo = Math.min(x0, x1), hi = Math.max(x0, x1);
-        const m = slab(lo, hi, -3, 0.02, j.z + j.hw, j.z - j.hw, G0.top === 'road' ? 'pave' : G0.top, G0.side, 0.5, G0.top === 'road' ? null : G0.rep); scene.add(m);
+        const m = slab(lo, hi, -3, 0.02, j.z + j.hw, j.z - j.hw, G0.top === 'road' ? 'pave' : G0.top, G0.side, 0.5, G0.top === 'road' ? null : G0.rep); scene.add(m); if (HQ) m.visible = false;
         addSolid(new AABB(lo, -3, j.z - j.hw, hi, 0, j.z + j.hw, 'ground'), m);
         wall(lo, hi, j.z + j.hw + 1, j.z + j.hw); wall(lo, hi, j.z - j.hw, j.z - j.hw - 1);
         wall(j.s < 0 ? lo - 1 : hi, j.s < 0 ? lo : hi + 1, j.z + j.hw, j.z - j.hw);
@@ -288,16 +290,19 @@ export function buildWorld(scene, L) {
 
     // Yol kenarı (çit ya da demir bariyer) ve meydanın kenarında alçak duvar
     const edge = L.edge, edgeM = mat(edge.color);
-    segs.forEach(([z0, z1]) => [-1, 1].forEach(s => along(s, z0, z1, (a, b) => {
+    if (!HQ) segs.forEach(([z0, z1]) => [-1, 1].forEach(s => along(s, z0, z1, (a, b) => {
         if (a - b < 0.2) return;
         const h = new THREE.Mesh(new THREE.BoxGeometry(edge.w, edge.h, Math.abs(a - b)), edgeM);
         h.position.set(s * (HW + edge.w / 2), edge.h / 2, (a + b) / 2); h.castShadow = h.receiveShadow = true; scene.add(h);
     })));
-    [-1, 1].forEach(s => scene.add(box(0.6, 0.7, ARENA.z0 - ARENA.z1, '#a8a29e', s * (ARENA.hw + 0.3), 0.35, (ARENA.z0 + ARENA.z1) / 2)));
-    scene.add(box(ARENA.hw * 2, 0.7, 0.6, '#a8a29e', 0, 0.35, ARENA.z1 - 0.3));
+    if (!HQ) [-1, 1].forEach(s => scene.add(box(0.6, 0.7, ARENA.z0 - ARENA.z1, '#a8a29e', s * (ARENA.hw + 0.3), 0.35, (ARENA.z0 + ARENA.z1) / 2)));
+    if (!HQ) scene.add(box(ARENA.hw * 2, 0.7, 0.6, '#a8a29e', 0, 0.35, ARENA.z1 - 0.3));
 
     // Çukur kenarlarında dubalar ve tabela
     const pits = segs.slice(0, -1).map(([, z1], i) => (z1 + segs[i + 1][0]) / 2);
+    if (HQ && !L.noOuter && !L.openPits) segs.slice(0, -1).forEach(([, z1], i) => [-1, 1].forEach(s => {   // çukurun yan duvarları (toprak)
+        const b = segs[i + 1][0], m = new THREE.Mesh(new THREE.PlaneGeometry(z1 - b, 3.3), HQ.mats().dirt); m.position.set(s * (HW + 0.02), -1.65, (z1 + b) / 2); m.rotation.y = -s * Math.PI / 2; m.receiveShadow = true; scene.add(m);
+    }));
     pits.forEach((pz, i) => {
         [-1, 1].forEach(s => [-1.9, 1.9].forEach(dz => {
             const cone = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.55, 6), mat('#f97316'));
@@ -313,6 +318,7 @@ export function buildWorld(scene, L) {
     // Tuğla raflar
     L.shelves.forEach(([x, top, z, w, d]) => {
         const m = slab(x - w / 2, x + w / 2, top - 0.35, top, z - d / 2, z + d / 2, 'brick', 'brick', 1);
+        if (HQ) HQ.shelf(m, w, d);
         m.castShadow = true; scene.add(m);
         addSolid(new AABB(x - w / 2, top - 0.35, z - d / 2, x + w / 2, top, z + d / 2, 'shelf'), m);
     });
@@ -322,7 +328,7 @@ export function buildWorld(scene, L) {
     // Kırılabilir tuğlalar (alttan kafa, balyoz ya da mermiyle); ortadaki altın tuğladan kul hakkı torbası çıkar
     L.brickRows.forEach(([cx, z]) => [-1, 0, 1].forEach(k => {
         const gold = k === 0, x = cx + k;
-        const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ map: gold ? TEX.gold : TEX.brick }));
+        const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), HQ && !gold ? HQ.brick() : new THREE.MeshLambertMaterial({ map: gold ? TEX.gold : TEX.brick }));
         m.position.set(x, BRICK_Y + 0.5, z); m.castShadow = true; scene.add(m);
         const a = addSolid(new AABB(x - 0.5, BRICK_Y, z - 0.5, x + 0.5, BRICK_Y + 1, z + 0.5, 'brick'), m);
         W.bricks.push({ aabb: a, mesh: m, gold, broken: false });
@@ -365,6 +371,7 @@ export function buildWorld(scene, L) {
 
     buildStreets(scene, W, L);   // mahalle, ara sokaklar, engeller (siper), güç tuğlaları, pusu düşmanları
     L.decorate(scene, W);
+    if (HQ) HQ.build(scene, W);
     extraScenes(scene, W, L);   // hikâyeye göre canlı arka plan sahneleri (levelscenes.js)
     return W;
 }

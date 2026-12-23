@@ -5,15 +5,16 @@
 //   SIFIRLA!: üstteki sayaç sıfırlanır (sıfırlama sesi), oyuncunun çevresine gökten dolar yağar (kalkan yukarıdan da korur)
 // Saldırıdan sonra kapak bir süre AÇIK kalır: o sırada balyoz (1), kapaktan içeri rüşvet (1) ya da üstüne zıplamak (2) işler.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff, addScore, toast } from './state.js?v=45';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=45';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=45';
-import { playSfx } from './audio.js?v=45';
-import { groundAt } from './physics.js?v=45';
-import { box, mat, canvasTex, angDiff, dampAngle, clamp, rand } from './util.js?v=45';
-import { ARENA } from './world.js?v=45';
-import { throwLob, hitsPlayer, killProj } from './enemies.js?v=45';
-import { showBossBar, setBossBar } from './boss_core.js?v=45';
+import { G, diff, addScore, toast } from './state.js?v=54';
+import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=54';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=54';
+import { playSfx } from './audio.js?v=54';
+import { groundAt } from './physics.js?v=54';
+import { roundGeo } from './look.js?v=54';
+import { rbox as box, mat, canvasTex, angDiff, dampAngle, clamp, rand } from './util.js?v=54';
+import { ARENA } from './world.js?v=54';
+import { throwLob, hitsPlayer, killProj } from './enemies.js?v=54';
+import { showBossBar, setBossBar } from './boss_core.js?v=54';
 
 const HX = 1.1, HZ = 0.8, TOP = 2.4;          // gövdenin yarı eni, yarı derinliği, tepe yüksekliği
 const OPEN_T = 0.57, EXPOSED_T = 1.9, RESET_T = 0.85;
@@ -22,7 +23,7 @@ const OPEN_T = 0.57, EXPOSED_T = 1.9, RESET_T = 0.85;
 function buildKasa() {
     const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
     const steel = mat('#94a3b8'), dark = mat('#475569');
-    const add = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; b.receiveShadow = true; body.add(b); return b; };
+    const add = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(roundGeo(w, h, d, Math.min(0.05, Math.min(w, h, d) * 0.3)), m); b.position.set(x, y, z); b.castShadow = true; b.receiveShadow = true; body.add(b); return b; };
     add(2.2, 2.15, 0.15, steel, 0, 1.325, -0.725);                 // arka
     add(0.15, 2.15, 1.6, steel, -1.025, 1.325, 0); add(0.15, 2.15, 1.6, steel, 1.025, 1.325, 0);   // yanlar
     add(2.2, 0.15, 1.6, steel, 0, 0.325, 0);                        // taban

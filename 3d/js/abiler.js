@@ -5,14 +5,14 @@
 //   TAKKELİ ABİ: takkesini başından çıkarıp atar; takke düştüğü yerde bomba gibi patlar (kırmızı halkadan çık)
 // Rüşvetle ya da balyozla yenilen abi "İTİRAFÇI OLDU!" diye gider.
 import * as THREE from '../vendor/three.module.min.js';
-import { limb, walkPose, labelTorso } from './models.js?v=45';
-import { G, diff } from './state.js?v=45';
-import { hurtPlayer, blockFx, shieldBlocks } from './player.js?v=45';
-import { burst, floatText, addTrauma } from './fx.js?v=45';
-import { playSfx, beep } from './audio.js?v=45';
-import { makeBomb, blast } from './hazards.js?v=45';
-import { box, mat, angDiff, dampAngle, rand } from './util.js?v=45';
-import { TYPES, patrol, keepRange, go, finish, handPos, shootStraight, throwLob, hitsPlayer, killProj } from './enemies.js?v=45';
+import { limb, walkPose, labelTorso } from './models.js?v=54';
+import { G, diff } from './state.js?v=54';
+import { hurtPlayer, blockFx, shieldBlocks } from './player.js?v=54';
+import { burst, floatText, addTrauma } from './fx.js?v=54';
+import { playSfx, beep } from './audio.js?v=54';
+import { makeBomb, blast } from './hazards.js?v=54';
+import { rbox as box, bodyPart, mat, angDiff, dampAngle, rand } from './util.js?v=54';
+import { TYPES, patrol, keepRange, go, finish, handPos, shootStraight, throwLob, hitsPlayer, killProj } from './enemies.js?v=54';
 
 const SKIN = '#e0ac69';
 const SUITS = { kitap: '#1f2937', tesbih: '#334155', takke: '#3f3f46' };
@@ -44,14 +44,14 @@ function buildAbi(kind) {
     const legL = limb(body, -0.11, 0.7, 0, 0.17, 0.68, 0.19, '#1f2937', '#0a0a0a');
     const legR = limb(body, 0.11, 0.7, 0, 0.17, 0.68, 0.19, '#1f2937', '#0a0a0a');
     const torso = new THREE.Group(); torso.position.y = 0.7; body.add(torso);
-    torso.add(box(0.54, 0.62, 0.3, SUIT, 0, 0.31, 0));
-    torso.add(box(0.16, 0.36, 0.02, '#f8fafc', 0, 0.42, 0.155, false));    // gömlek
-    torso.add(box(0.06, 0.3, 0.02, '#111827', 0, 0.4, 0.168, false));       // kravat
-    [-1, 1].forEach(s => { const l = box(0.06, 0.34, 0.02, '#111827', s * 0.1, 0.45, 0.16, false); l.rotation.z = s * 0.3; torso.add(l); });   // yaka
+    torso.add(bodyPart('torso', 0.54, 0.64, 0.31, SUIT, 0, 0.31, 0));
+    torso.add(box(0.16, 0.36, 0.02, '#f8fafc', 0, 0.42, 0.166, false));    // gömlek
+    torso.add(box(0.06, 0.3, 0.02, '#111827', 0, 0.4, 0.182, false));       // kravat
+    [-1, 1].forEach(s => { const l = box(0.06, 0.34, 0.02, '#111827', s * 0.13, 0.45, 0.172, false); l.rotation.z = s * 0.3; torso.add(l); });   // yaka
     labelTorso(torso, 'ABİ', '#fde68a', SUIT, { backY: 0.36 }).front.visible = false;   // sırtta ABİ yazısı
     const head = new THREE.Group(); head.position.y = 0.62; torso.add(head);
     head.add(box(0.12, 0.1, 0.12, SKIN, 0, 0.02, 0));
-    head.add(box(0.34, 0.38, 0.32, SKIN, 0, 0.25, 0));
+    head.add(bodyPart('head', 0.33, 0.42, 0.34, SKIN, 0, 0.25, 0));
     head.add(box(0.05, 0.05, 0.02, '#111', -0.08, 0.28, 0.165, false)); head.add(box(0.05, 0.05, 0.02, '#111', 0.08, 0.28, 0.165, false));
     head.add(box(0.2, 0.05, 0.03, '#1c1917', 0, 0.16, 0.17, false));       // bıyık
     head.add(box(0.36, 0.08, 0.34, '#1c1917', 0, 0.44, -0.01));             // kısa saç

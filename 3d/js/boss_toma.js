@@ -7,16 +7,16 @@
 // hasar aldıkça motordan duman ve kıvılcım; yenilince patlamalar ve tankından fışkıran su.
 // Yenilince enkaz katı olur: üstüne çıkılır, çıkan HIRHIZ Türk bayrağı sallar (bölüm sonu sahnesi bunu bekler, en çok 15 sn).
 import * as THREE from '../vendor/three.module.min.js';
-import { tr } from './i18n.js?v=45';
-import { G, diff, addScore, toast } from './state.js?v=45';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=45';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=45';
-import { playSfx, hiss, siren } from './audio.js?v=45';
-import { groundAt } from './physics.js?v=45';
-import { makeCloud } from './hazards.js?v=45';
-import { box, mat, canvasTex, fitText, angDiff, dampAngle, clamp, rand, AABB } from './util.js?v=45';
-import { ARENA } from './world.js?v=45';
-import { showBossBar, setBossBar } from './boss_core.js?v=45';
+import { tr } from './i18n.js?v=54';
+import { G, diff, addScore, toast } from './state.js?v=54';
+import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=54';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=54';
+import { playSfx, hiss, siren } from './audio.js?v=54';
+import { groundAt } from './physics.js?v=54';
+import { makeCloud } from './hazards.js?v=54';
+import { rbox as box, mat, canvasTex, fitText, angDiff, dampAngle, clamp, rand, AABB } from './util.js?v=54';
+import { ARENA } from './world.js?v=54';
+import { showBossBar, setBossBar } from './boss_core.js?v=54';
 
 const HX = 1.3, HZ = 3.1, ROOF = 2.3;          // gövdenin yarı eni, yarı boyu, tavan yüksekliği
 const WATER_G = 19, GAS_G = 19, FIRE = 2.0;
@@ -40,7 +40,7 @@ function buildToma() {
     const body = new THREE.Group(); root.add(body);
     body.add(box(2.4, 0.45, 6.2, '#1f2937', 0, 0.75, 0));
     const wheels = [];
-    const wg = new THREE.CylinderGeometry(0.55, 0.55, 0.4, 12);
+    const wg = new THREE.CylinderGeometry(0.55, 0.55, 0.4, 28);
     [-2.1, -0.9, 2.1].forEach(z => [-1, 1].forEach(s => {
         const w = new THREE.Mesh(wg, mat('#111827')); w.rotation.z = Math.PI / 2; w.position.set(s * 1.2, 0.55, z); w.castShadow = true;
         w.add(box(0.42, 0.3, 0.3, '#9ca3af', 0, 0, 0, false)); body.add(w); wheels.push(w);
@@ -61,6 +61,20 @@ function buildToma() {
     const beacon = new THREE.PointLight('#3b82f6', 9, 16, 1.6); beacon.position.set(0, 2.8, 2.2); body.add(beacon);
     const beamM = new THREE.MeshBasicMaterial({ color: '#fef9c3', transparent: true, opacity: 0.06, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
     [-0.9, 0.9].forEach(x => { const c = new THREE.Mesh(new THREE.ConeGeometry(0.9, 5, 12, 1, true), beamM); c.rotation.x = -Math.PI / 2; c.position.set(x, 1.0, 5.6); body.add(c); });
+    // Gerçek araç ayrıntıları: önde çelik kepçe, ızgara, çamurluklar, aynalar, yan merdiven, tank kenarları, jantlar, kapılar
+    const plow = box(2.75, 0.8, 0.12, '#64748b', 0, 0.68, 3.42); plow.rotation.x = -0.28; body.add(plow);
+    [-0.8, 0.8].forEach(x => body.add(box(0.12, 0.14, 0.5, '#334155', x, 0.7, 3.2, false)));
+    for (let k = 0; k < 5; k++) body.add(box(1.3, 0.05, 0.05, '#334155', 0, 1.05 + k * 0.09, 3.07, false));
+    [-2.1, -0.9, 2.1].forEach(z => [-1, 1].forEach(s => {
+        const f = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.07, 6, 18, Math.PI), mat('#1f2937')); f.rotation.y = Math.PI / 2; f.position.set(s * 1.27, 0.58, z); f.scale.z = 2.4; body.add(f);
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.3, 0.44, 18), mat('#94a3b8')); rim.rotation.z = Math.PI / 2; rim.position.set(s * 1.2, 0.55, z); body.add(rim);
+    }));
+    [-1, 1].forEach(s => {
+        body.add(box(0.09, 0.42, 0.24, '#1f2937', s * 1.5, 1.95, 2.85, false)); body.add(box(0.3, 0.05, 0.05, '#1f2937', s * 1.36, 2.1, 2.85, false));   // ayna
+        body.add(box(0.03, 0.5, 0.62, '#22384f', s * 1.255, 1.86, 2.25, false)); body.add(box(0.03, 0.04, 0.2, '#475569', s * 1.27, 1.5, 1.95, false));   // kapı camı ve kolu
+        for (let k = 0; k < 7; k++) body.add(box(0.06, 0.05, 0.42, '#64748b', s * 1.3, 0.95 + k * 0.2, 0.86, false)); [-0.2, 0.2].forEach(z => body.add(box(0.06, 1.4, 0.05, '#64748b', s * 1.3, 1.55, 0.86 + z, false)));   // merdiven
+        body.add(box(0.07, 0.07, 3.86, '#94a3b8', s * 1.24, 2.27, -1.1, false)); body.add(box(0.05, 0.05, 3.7, '#94a3b8', s * 1.1, 2.55, -1.1, false)); for (let k = 0; k < 5; k++) body.add(box(0.05, 0.3, 0.05, '#94a3b8', s * 1.1, 2.4, -2.9 + k * 0.9, false));   // korkuluk
+    });
     // Egzoz borusu (arka sol)
     body.add(box(0.12, 0.12, 0.4, '#374151', -1.0, 0.6, -3.2, false));
     // Gaz kapsülü rampası (tank üstünde, arkada)

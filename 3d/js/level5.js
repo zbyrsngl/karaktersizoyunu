@@ -4,15 +4,16 @@
 // cankurtaran kulelerinde nişancılar. Kum torbalı kontrol noktası açılınca canavar DARBE TANKI (boss_darbetank.js);
 // yenilince HIRHIZ: "15 Temmuz Allah'ın bir lütfü!", sonra yalarım amca gelir (outro.js yalarimOutro).
 import * as THREE from '../vendor/three.module.min.js';
-import { tr } from './i18n.js?v=45';
-import { box, mat, canvasTex, fitText, rand } from './util.js?v=45';
-import { T1, T2, HW, ARENA, signBoard, entrySign } from './world.js?v=45';
-import { getHeadTex } from './models.js?v=45';
-import { spawnDarbeTank } from './boss_darbetank.js?v=45';
-import { yalarimOutro } from './outro.js?v=45';
-import { crowd, poseCycle, bubbleTalk, looks, HOLD, Batch, table, chair } from './decor.js?v=45';
-import './police.js?v=45';
-import './tanks.js?v=45';
+import { tr } from './i18n.js?v=54';
+import { rbox as box, mat, canvasTex, fitText, rand } from './util.js?v=54';
+import { T1, T2, HW, ARENA, signBoard } from './world.js?v=54';
+import { getHeadTex } from './models.js?v=54';
+import { spawnDarbeTank } from './boss_darbetank.js?v=54';
+import { yalarimOutro } from './outro.js?v=54';
+import { crowd, poseCycle, bubbleTalk, looks, HOLD, Batch, table, chair } from './decor.js?v=54';
+import { MARMARIS, checkpoint } from './marmaris.js?v=54';
+import './police.js?v=54';
+import './tanks.js?v=54';
 
 const TOWERS = [-52, -122], TOWER_X = -4, DECK = 2.6;
 const NEWS = ['CANLI: CUMHURBAŞKANI FACETIME İLE BAĞLANDI', "BOĞAZ KÖPRÜSÜ'NDE TANKLAR", "TRT'DE DARBE BİLDİRİSİ OKUNDU"];
@@ -22,7 +23,8 @@ export const LEVEL5 = {
     desc: 'Telefonun şarjı azalıyor! Şarj aletlerini topla, tankları rüşvetle teslim al, DARBE TANKI\'nı durdur!',
     mission: 'ŞARJ BİTMEDEN TANKLARI TESLİM AL!',
     music: '../bozkir_dortnal.mp3',
-    sky: ['#020617', '#111a4a', '#2b3a7a'], fog: '#101a42', hemi: ['#a5b4fc', '#1e1b4b', 1.1], sun: ['#dbeafe', 1.4],
+    sky: ['#020617', '#111a4a', '#2b3a7a'], fog: '#131c33', hemi: ['#7488ba', '#42382e', 1.0], sun: ['#b9cdf7', 1.25],
+    hq: MARMARIS, far: 900, fogRange: [70, 760],   // gerçekçi dünya: marmaris.js
     ground: { top: 'boards', side: 'concrete', arena: 'pave' }, outer: 'sand', outerRep: 3, pitFloor: '#0b1433',
     edge: { color: '#e7e5e4', h: 0.6, w: 0.3 }, pitSign: 'TEKNE KANALI',
     battery: true,
@@ -57,15 +59,7 @@ export const LEVEL5 = {
     boss: (scene) => spawnDarbeTank(scene, new THREE.Vector3(0, 0, -220)),
     outro: (scene) => yalarimOutro(scene),   // HIRHIZ "15 Temmuz Allah'ın bir lütfü!", ardından yalarım amca gelir
     wonTitle: 'BÖLÜM 5 TAMAM!', wonNote: 'FaceTime bağlantısı kopmadı! Şimdi uçağa!',
-    buildGate(g) {   // kum torbalı askeri kontrol noktası
-        for (let r = 0; r < 4; r++) for (let i = 0; i < 11; i++) {
-            const s = box(1.45, 0.42, 0.9, ['#a8946a', '#9a865d', '#b5a275'][(i + r) % 3], -HW + 0.8 + i * 1.45 + (r % 2) * 0.35, 0.21 + r * 0.42, 0);
-            g.add(s);
-        }
-        g.add(box(0.15, 2.8, 0.15, '#6b7280', -HW + 0.5, 1.4, 0.4)); g.add(box(0.15, 2.8, 0.15, '#6b7280', HW - 0.5, 1.4, 0.4));
-        const stripe = canvasTex(64, 16, (c) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#f8fafc' : '#dc2626'; c.fillRect(i * 8, 0, 8, 16); } }, { pixel: true });
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(HW * 2 - 1, 0.18, 0.18), new THREE.MeshLambertMaterial({ map: stripe })); bar.position.set(0, 2.6, 0.4); g.add(bar);
-    },
+    buildGate: checkpoint,   // kum torbalı askeri kontrol noktası
     decorate
 };
 
@@ -122,66 +116,14 @@ function watchers(scene, W, sx, sz, rot, n, seed = 0) {
 }
 
 function decorate(scene, W) {
-    // Gece denizi (yolun solunda, kumsalın ötesinde), ay ve yıldızlar
-    const seaTex = canvasTex(128, 128, (g) => {
-        g.fillStyle = '#0b1433'; g.fillRect(0, 0, 128, 128);
-        for (let i = 0; i < 60; i++) { g.fillStyle = ['#13224d', '#1e3a8a', '#fde68a55'][i % 3]; g.fillRect(Math.random() * 128 | 0, Math.random() * 128 | 0, 8 + Math.random() * 14 | 0, 2); }
-    }, { repeat: [20, 70], pixel: true });
-    const seaM = new THREE.MeshLambertMaterial({ map: seaTex });
-    [[-HW - 9, 40, ARENA.z0], [-ARENA.hw - 9, ARENA.z0, -320]].forEach(([x1, z0, z1]) => {
-        const sea = new THREE.Mesh(new THREE.PlaneGeometry(90, z0 - z1), seaM); sea.rotation.x = -Math.PI / 2; sea.position.set(x1 - 45, 0.05, (z0 + z1) / 2); scene.add(sea);
-    });
-    W.movers.push((dt) => { seaTex.offset.x += dt * 0.015; seaTex.offset.y += dt * 0.04; });
-    const moon = new THREE.Mesh(new THREE.CircleGeometry(5, 24), new THREE.MeshBasicMaterial({ color: '#fef9c3', fog: false })); moon.position.set(-70, 45, -120); moon.lookAt(0, 0, -60); scene.add(moon);
-    const starG = new THREE.BufferGeometry(), sp = [];
-    for (let i = 0; i < 500; i++) { const a = Math.random() * Math.PI * 2, e = 0.15 + Math.random() * 1.2, r = 140; sp.push(Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, Math.sin(a) * Math.cos(e) * r - 80); }
-    starG.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
-    scene.add(new THREE.Points(starG, new THREE.PointsMaterial({ color: '#e0e7ff', size: 0.6, fog: false })));
-    // Işıklı yatlar
-    for (let i = 0; i < 7; i++) {
-        const y = new THREE.Group(); y.position.set(-HW - 22 - rand(0, 30), 0.05, 10 - i * 45 - rand(0, 15)); y.rotation.y = rand(0, 6); scene.add(y);
-        y.add(box(2.4, 0.8, 7, '#f8fafc', 0, 0.4, 0, false)); y.add(box(1.8, 0.7, 3.5, '#e2e8f0', 0, 1.15, -0.5, false)); y.add(box(0.08, 6, 0.08, '#cbd5e1', 0, 3.5, 0.8, false));
-        for (let k = 0; k < 4; k++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 4), new THREE.MeshBasicMaterial({ color: '#fde68a' })); l.position.set(0, 1.3, -1.8 + k * 0.9); y.add(l); }
-        const ph = rand(0, 6); W.movers.push((dt, t) => { y.position.y = 0.05 + Math.sin(t * 1.2 + ph) * 0.08; y.rotation.z = Math.sin(t + ph) * 0.03; });
-    }
-    // Oteller (sağda): beyaz bloklar, ışıklı pencereler, balkonlar
-    const win = canvasTex(64, 64, (g) => {
-        g.fillStyle = '#f5f5f4'; g.fillRect(0, 0, 64, 64);
-        for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { g.fillStyle = Math.random() < 0.55 ? '#fde68a' : '#1e293b'; g.fillRect(x * 32 + 6, y * 32 + 6, 20, 18); g.fillStyle = '#cbd5e1'; g.fillRect(x * 32 + 2, y * 32 + 26, 28, 4); }
-    }, { repeat: [1, 1], pixel: true });
-    for (let z = 16; z > -310; z -= 16) {
-        const arena = z < ARENA.z0 + 4, edge = arena ? ARENA.hw : HW;
-        const w = rand(10, 14), h = rand(9, 18), d = 10, x = edge + 9 + d / 2 + rand(0, 4);
-        const t = win.clone(); t.repeat.set(w / 3, h / 3); t.needsUpdate = true;
-        const fm = new THREE.MeshLambertMaterial({ map: t });
-        const m = new THREE.Mesh(new THREE.BoxGeometry(d, h, w), [mat('#e7e5e4'), fm, mat('#d6d3d1'), mat('#d6d3d1'), mat('#e7e5e4'), mat('#e7e5e4')]);
-        m.position.set(x, h / 2, z); scene.add(m);
-    }
-    // Palmiyeler (InstancedMesh: gövde + 6 yaprak)
-    const palms = [];
-    for (let z = 12; z > ARENA.z0; z -= 9) { palms.push([HW + rand(2, 5), z + rand(-2, 2)]); if (Math.random() < 0.7) palms.push([-HW - rand(2.5, 6), z + rand(-3, 3)]); }
-    for (let z = ARENA.z0 - 4; z > ARENA.z1; z -= 10) [-1, 1].forEach(s => palms.push([s * (ARENA.hw + rand(2, 4)), z]));
-    const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.24, 6, 6), mat('#8b6a47'), palms.length);
-    const fronds = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.06, 2.6), mat('#166534'), palms.length * 6);
-    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(1, 1, 1), P = new THREE.Vector3();
-    palms.forEach(([x, z], i) => {
-        const lean = rand(-0.12, 0.12);
-        M.compose(P.set(x, 3, z), Q.setFromEuler(E.set(lean, 0, lean)), S.set(1, 1, 1)); trunks.setMatrixAt(i, M);
-        for (let k = 0; k < 6; k++) {
-            const a = k / 6 * Math.PI * 2 + i;
-            M.compose(P.set(x + Math.sin(a) * 1.1 + lean * 6, 5.9, z + Math.cos(a) * 1.1 + lean * 6), Q.setFromEuler(E.set(0.45, a, 0, 'YXZ')), S.set(1, 1, 1));
-            fronds.setMatrixAt(i * 6 + k, M);
-        }
-    });
-    scene.add(trunks, fronds);
-
     // Cankurtaran kuleleri (üstünde nişancı; platforma zıplanır)
     TOWERS.forEach(z => {
         [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]].forEach(([dx, dz]) => scene.add(box(0.14, DECK - 0.3, 0.14, '#f8fafc', TOWER_X + dx, (DECK - 0.3) / 2, z + dz)));
         scene.add(box(2.2, 0.3, 2.2, '#dc2626', TOWER_X, DECK - 0.15, z));
-        scene.add(box(2.4, 0.12, 2.4, '#dc2626', TOWER_X, DECK + 1.9, z, false));
+        scene.add(box(2.4, 0.12, 2.4, '#dc2626', TOWER_X, DECK + 1.9, z, false)); const rf = new THREE.Mesh(new THREE.ConeGeometry(1.75, 0.6, 4), mat('#dc2626')); rf.rotation.y = Math.PI / 4; rf.position.set(TOWER_X, DECK + 2.25, z); scene.add(rf);
+        for (let i = 0; i < 6; i++) scene.add(box(0.7, 0.06, 0.1, '#f8fafc', TOWER_X, 0.3 + i * 0.4, z + 1.15 + (5 - i) * 0.09, false)); [-0.38, 0.38].forEach(d => { const l = box(0.07, 2.6, 0.07, '#f8fafc', TOWER_X + d, 1.2, z + 1.36, false); l.rotation.x = -0.21; scene.add(l); });
         [[-1.05, -1.05], [1.05, -1.05], [-1.05, 1.05], [1.05, 1.05]].forEach(([dx, dz]) => scene.add(box(0.08, 1.9, 0.08, '#f8fafc', TOWER_X + dx, DECK + 0.95, z + dz, false)));
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.09, 6, 14), mat('#f97316')); ring.position.set(TOWER_X + 1.12, DECK - 0.6, z); ring.rotation.y = Math.PI / 2; scene.add(ring);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.09, 12, 30), mat('#f97316')); ring.position.set(TOWER_X + 1.12, DECK - 0.6, z); ring.rotation.y = Math.PI / 2; scene.add(ring);
         const sign = signBoard('CANKURTARAN', '#f8fafc', '#dc2626', 2, 0.4); sign.position.set(TOWER_X, DECK + 0.5, z + 1.12); scene.add(sign);
     });
     // Son dakika ekranları, FaceTime ekranları, giriş tabelası
@@ -209,13 +151,6 @@ function decorate(scene, W) {
         newsScreen(scene, x0 + 5.2, z - 2.4, -Math.PI / 2, NEWS[(k + 1) % NEWS.length]);
     });
     faceTimeScreen(scene, 0, 9, ARENA.z1 - 6, 0, 2);
-    entrySign(scene, 'MARMARİS', '#1e3a8a');
-
-    // Meydanın arkasında büyük otel
-    {
-        const z = ARENA.z1 - 14, t = win.clone(); t.repeat.set(16, 5); t.needsUpdate = true;
-        const m = new THREE.Mesh(new THREE.BoxGeometry(70, 16, 12), [mat('#e7e5e4'), mat('#e7e5e4'), mat('#d6d3d1'), mat('#d6d3d1'), new THREE.MeshLambertMaterial({ map: t }), mat('#e7e5e4')]);
-        m.position.set(0, 8, z); scene.add(m);
-        const s = signBoard('GRAND OTEL', '#fde68a', '#1e3a8a', 14, 2); s.position.set(0, 17.3, z + 6.1); scene.add(s);
-    }
+    [[0.08, 0], [-0.08, Math.PI]].forEach(([dz, r]) => { const b = signBoard('MARMARİS', '#f8fafc', '#1e3a8a', 6, 1.3); b.position.set(0, 6.2, -5 + dz); b.rotation.y = r; scene.add(b); });
+    scene.add(box(HW * 2 + 1.4, 0.2, 0.2, '#8a6444', 0, 7, -5)); [-1, 1].forEach(q => scene.add(box(0.26, 7, 0.26, '#8a6444', q * (HW + 0.55), 3.5, -5)));
 }

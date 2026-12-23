@@ -7,12 +7,12 @@
 //  • Güç tuğlaları (mavi ★): içinden el bombası (her bölümde 3 sabit yerde), can, kalkan gücü, hız, dev balyoz çıkar (powerups.js).
 // Yerleşim bölüm numarasıyla tohumlanmış rastgele sayılarla yapılır: her açılışta aynı.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, toast } from './state.js?v=45';
-import { box, mat, canvasTex, AABB } from './util.js?v=45';
-import { HW, ARENA, EXT_Z0, START_Z, BRICK_Y, signBoard, TEX } from './world.js?v=45';
-import { powerBrickTex, POWER_KINDS } from './powerups.js?v=45';
-import { groundAt } from './physics.js?v=45';
-import { DAG_PROPS } from './barricades.js?v=45';
+import { G, toast } from './state.js?v=54';
+import { box, mat, canvasTex, AABB } from './util.js?v=54';
+import { HW, ARENA, EXT_Z0, START_Z, BRICK_Y, signBoard, TEX } from './world.js?v=54';
+import { powerBrickTex, POWER_KINDS } from './powerups.js?v=54';
+import { groundAt } from './physics.js?v=54';
+import { DAG_PROPS } from './barricades.js?v=54';
 
 // --- TEMALAR (bölüme göre) ---
 const THEMES = {
@@ -128,7 +128,7 @@ export function buildStreets(scene, W, L) {
     const far = (o) => { W.cull.push({ o, x: o.position.x, z: o.position.z }); return o; };
 
     // 1) Binalar (köprüde yok)
-    if (!L.noOuter) buildDistrict(scene, W, L, R, T, night, J);
+    if (!L.noOuter) buildDistrict(L.hq ? new THREE.Group() : scene, W, L, R, T, night, J);   // hq: binaları taksim.js çizer; burası yalnız rastgele sırayı tüketir (siperlerin yeri değişmesin)
 
     // 2) Mahalledeki ve ara sokaklardaki düşmanlar (pusu): bölümün kendi düşman türlerinden
     const kinds = L.spawns.filter(s => s.length === 3 && s[0] !== 'duran').map(s => s[0]);
@@ -160,7 +160,7 @@ export function buildStreets(scene, W, L) {
         return true;
     };
     const place = (kind, x, z, rotY) => {
-        const P = PROPS[kind], along = Math.abs(Math.sin(rotY)) > 0.5;   // 90° dönükse w ile d yer değiştirir
+        const P = L.hq && L.hq.props[kind] ? { ...PROPS[kind], ...L.hq.props[kind] } : PROPS[kind], along = Math.abs(Math.sin(rotY)) > 0.5;   // 90° dönükse w ile d yer değiştirir
         const w = along ? P.d : P.w, d = along ? P.w : P.d;
         const x0 = x - w / 2, x1 = x + w / 2, z0 = z - d / 2, z1 = z + d / 2;
         if (!okAt(x0, x1, z0, z1)) return false;
@@ -203,7 +203,7 @@ export function buildStreets(scene, W, L) {
         return true;
     };
     const brick = (x, z, power) => {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ map: power ? powerBrickTex() : TEX.brick, emissive: power ? '#1e3a8a' : '#000', emissiveIntensity: power ? 0.35 : 0 }));
+        const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), L.hq && !power ? L.hq.brick() : new THREE.MeshLambertMaterial({ map: power ? powerBrickTex() : TEX.brick, emissive: power ? '#1e3a8a' : '#000', emissiveIntensity: power ? 0.35 : 0 }));
         m.position.set(x, BRICK_Y + 0.5, z); m.castShadow = true; add(m);
         const a = new AABB(x - 0.5, BRICK_Y, z - 0.5, x + 0.5, BRICK_Y + 1, z + 0.5, 'brick'); a.mesh = m; W.solids.push(a);
         W.bricks.push({ aabb: a, mesh: m, gold: false, power: power || null, broken: false });
@@ -232,7 +232,7 @@ export function buildStreets(scene, W, L) {
     W.powerSpots = W.bricks.filter(b => b.power).map(b => [b.power, +b.mesh.position.x.toFixed(1), +b.mesh.position.z.toFixed(1)]);
 
     // 5) Köprüde (4. bölüm) mahalle yerine köprü korkulukları ve lambalar devam eder
-    if (L.noOuter) for (let z = EXT_Z0 - 4; z > 12; z -= 12) [-1, 1].forEach(s => {
+    if (L.noOuter && !L.hq) for (let z = EXT_Z0 - 4; z > 12; z -= 12) [-1, 1].forEach(s => {
         add(box(0.12, 4.2, 0.12, '#64748b', s * (HW + 0.3), 2.1, z));
         add(box(1.0, 0.1, 0.1, '#64748b', s * (HW - 0.2), 4.2, z));
         const l = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), new THREE.MeshBasicMaterial({ color: '#fde68a' })); l.position.set(s * (HW - 0.6), 4.05, z); add(l);
@@ -247,6 +247,7 @@ function buildDistrict(scene, W, L, R, T, night, J) {
     const signs = [];
     const building = (x0, x1, z0, z1, h, faceS) => {
         const v = variants[Math.floor(R() * variants.length)];
+        if (!L.hq) (W.camBoxes = W.camBoxes || []).push({ x0, x1, z0, z1, h, y: 0 });   // kamera binaya giremez
         v.m.box(x0, x1, z0, z1, h); roofs.top(x0, x1, z0, z1, h);
         if (faceS !== undefined && R() < 0.75) signs.push([faceS, faceS < 0 ? x0 : x1, (z0 + z1) / 2, Math.min(z1 - z0 - 1, 5)]);
     };

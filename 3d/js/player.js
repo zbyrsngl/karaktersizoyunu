@@ -1,15 +1,15 @@
 // HIRHIZ 3D: oyuncu — kameraya göre yürüme, zıplama (tolerans, tampon, değişken yükseklik, tepede süzülme),
 // balyoz (yakındaki düşmana kendiliğinden döner), kalkan (önden ve yukarıdan geleni durdurur), rüşvet atma, can sistemi.
 import * as THREE from '../vendor/three.module.min.js';
-import { buildHirhiz, walkPose } from './models.js?v=45';
-import { moveBody } from './physics.js?v=45';
-import { input } from './input.js?v=45';
-import { G, diff, toast } from './state.js?v=45';
-import { burst, addTrauma, floatText, spawnFx, hitStop } from './fx.js?v=45';
-import { playSfx, beep } from './audio.js?v=45';
-import { clamp, damp, dampAngle, angDiff, canvasTex } from './util.js?v=45';
-import { throwGrenade } from './grenade.js?v=45';
-import { resetPowers } from './powerups.js?v=45';
+import { buildHirhiz, walkPose } from './models.js?v=54';
+import { moveBody } from './physics.js?v=54';
+import { input } from './input.js?v=54';
+import { G, diff, toast } from './state.js?v=54';
+import { burst, addTrauma, floatText, spawnFx, hitStop } from './fx.js?v=54';
+import { playSfx, beep } from './audio.js?v=54';
+import { clamp, damp, dampAngle, angDiff, canvasTex } from './util.js?v=54';
+import { throwGrenade } from './grenade.js?v=54';
+import { resetPowers } from './powerups.js?v=54';
 
 const RUN = 6.5, ACC_G = 55, ACC_A = 24, DEC_G = 45, SPRINT = 1.6;   // Shift: hızlı koşu
 const GRAV = 30, JUMP_V = 13.4, FALL_MULT = 1.6, APEX_V = 2.5, MAX_FALL = 22, CUT_V = 7.5;

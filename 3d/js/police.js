@@ -6,14 +6,14 @@
 //   KÖPRÜNÜN ÜSTÜNDEKİ SINAYPIRCI: köprüde diz çöker; kırmızı lazerle seni izler, lazer yanıp sönünce kilitlenmiştir → kaç!
 // Rüşvet destesiyle (nişanlı atış) yenilen polis parayı alıp gider: "DOSYA KAPANDI!"
 import * as THREE from '../vendor/three.module.min.js';
-import { limb, walkPose, labelTorso } from './models.js?v=45';
-import { G, diff } from './state.js?v=45';
-import { hurtPlayer, blockFx } from './player.js?v=45';
-import { burst, addTrauma } from './fx.js?v=45';
-import { playSfx, beep } from './audio.js?v=45';
-import { makeCloud } from './hazards.js?v=45';
-import { box, mat, canvasTex, fitText, angDiff, dampAngle, rand } from './util.js?v=45';
-import { TYPES, patrol, keepRange, stepToward, go, finish, stun, shieldFacing, midPoint, handPos, shootStraight, shootAt, throwLob } from './enemies.js?v=45';
+import { limb, walkPose, labelTorso } from './models.js?v=54';
+import { G, diff } from './state.js?v=54';
+import { hurtPlayer, blockFx } from './player.js?v=54';
+import { burst, addTrauma } from './fx.js?v=54';
+import { playSfx, beep } from './audio.js?v=54';
+import { makeCloud } from './hazards.js?v=54';
+import { rbox as box, bodyPart, mat, canvasTex, fitText, angDiff, dampAngle, rand } from './util.js?v=54';
+import { TYPES, patrol, keepRange, stepToward, go, finish, stun, shieldFacing, midPoint, handPos, shootStraight, shootAt, throwLob } from './enemies.js?v=54';
 
 // --- MODELLER ---
 const UNI = '#1e40af', UNI_D = '#172554', ARM = '#1e3a8a', SKIN = '#e8b48f';
@@ -43,7 +43,7 @@ export function buildPolice(variant) {
     const legL = limb(body, -0.11, 0.7, 0, 0.17, 0.68, 0.19, UNI_D, '#0a0a0a');
     const legR = limb(body, 0.11, 0.7, 0, 0.17, 0.68, 0.19, UNI_D, '#0a0a0a');
     const torso = new THREE.Group(); torso.position.y = 0.7; body.add(torso);
-    torso.add(box(0.52, 0.62, 0.3, UNI, 0, 0.31, 0));
+    torso.add(bodyPart('torso', 0.54, 0.64, 0.31, UNI, 0, 0.31, 0));
     torso.add(box(0.14, 0.12, 0.02, '#93c5fd', 0, 0.56, 0.155, false));                 // yaka
     for (let i = 0; i < 3; i++) torso.add(box(0.04, 0.04, 0.02, '#facc15', 0.03, 0.44 - i * 0.1, 0.16, false));   // düğmeler
     torso.add(box(0.08, 0.08, 0.02, '#fbbf24', 0.15, 0.48, 0.16, false));                // rozet
@@ -56,7 +56,7 @@ export function buildPolice(variant) {
     }
     const head = new THREE.Group(); head.position.y = 0.62; torso.add(head);
     head.add(box(0.12, 0.1, 0.12, SKIN, 0, 0.02, 0));
-    head.add(box(0.34, 0.38, 0.32, SKIN, 0, 0.25, 0));
+    head.add(bodyPart('head', 0.33, 0.42, 0.34, SKIN, 0, 0.25, 0));
     if (variant === 'gas') {   // gaz maskesi
         head.add(box(0.3, 0.26, 0.1, '#374151', 0, 0.22, 0.17, false));
         head.add(box(0.1, 0.06, 0.02, '#a5f3fc', -0.07, 0.28, 0.225, false)); head.add(box(0.1, 0.06, 0.02, '#a5f3fc', 0.07, 0.28, 0.225, false));
@@ -67,7 +67,7 @@ export function buildPolice(variant) {
     }
     if (variant === 'saygili') head.add(box(0.32, 0.08, 0.03, '#0f172a', 0, 0.29, 0.175, false));   // güneş gözlüğü
     if (variant === 'riot') {   // kask + vizör
-        const hm = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 8, 0, Math.PI * 2, 0, Math.PI / 1.7), mat('#0f172a'));
+        const hm = new THREE.Mesh(new THREE.SphereGeometry(0.25, 24, 14, 0, Math.PI * 2, 0, Math.PI / 1.7), mat('#0f172a'));
         hm.position.y = 0.3; hm.castShadow = true; head.add(hm);
         const v = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.22), new THREE.MeshLambertMaterial({ color: '#93c5fd', transparent: true, opacity: 0.45 }));
         v.position.set(0, 0.26, 0.2); head.add(v);

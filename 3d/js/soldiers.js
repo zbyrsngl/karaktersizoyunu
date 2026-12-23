@@ -6,11 +6,11 @@
 //   TANKIN ÜSTÜNDEKİ NİŞANCI: tankın kulesinde diz çöker, lazerle izler
 // Yenilen asker silahını bırakır, elleri arkadan kelepçelenir ve götürülür: "TUTUKLANDI!"
 import * as THREE from '../vendor/three.module.min.js';
-import { limb, labelTorso } from './models.js?v=45';
-import { tr } from './i18n.js?v=45';
-import { box, mat, canvasTex } from './util.js?v=45';
-import { TYPES } from './enemies.js?v=45';
-import { POLICE_AI } from './police.js?v=45';
+import { limb, labelTorso } from './models.js?v=54';
+import { tr } from './i18n.js?v=54';
+import { rbox as box, bodyPart, mat, canvasTex } from './util.js?v=54';
+import { TYPES } from './enemies.js?v=54';
+import { POLICE_AI } from './police.js?v=54';
 
 const OLIVE = '#4d5b2a', OLIVE_D = '#3a4520', SKIN = '#e8b48f';
 let camoTex = null, flagTex = null;
@@ -54,7 +54,7 @@ export function buildSoldier(variant) {
     labelTorso(torso, tr('ASKER'), '#f8fafc', '#2b3316', { frontY: 0.34, backY: 0.38 });   // göğüste ve sırtta ASKER (dile göre)
     const head = new THREE.Group(); head.position.y = 0.62; torso.add(head);
     head.add(box(0.12, 0.1, 0.12, SKIN, 0, 0.02, 0));
-    head.add(box(0.34, 0.38, 0.32, SKIN, 0, 0.25, 0));
+    head.add(bodyPart('head', 0.33, 0.42, 0.34, SKIN, 0, 0.25, 0));
     if (variant === 'gas') {
         head.add(box(0.3, 0.26, 0.1, '#374151', 0, 0.22, 0.17, false));
         head.add(box(0.1, 0.06, 0.02, '#a5f3fc', -0.07, 0.28, 0.225, false)); head.add(box(0.1, 0.06, 0.02, '#a5f3fc', 0.07, 0.28, 0.225, false));

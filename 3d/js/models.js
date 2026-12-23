@@ -1,14 +1,14 @@
 // HIRHIZ 3D: karakter modelleri (kutulardan, kodla; resim dosyası yalnızca HIRHIZ'ın kafası: ../recep.jpg)
 // Bütün karakterler yerel +Z yönüne bakar; ayak tabanı y=0'dadır.
 import * as THREE from '../vendor/three.module.min.js';
-import { tr, HAMMER_WORD, SHIELD_WORD } from './i18n.js?v=45';
-import { box, mat, canvasTex, textSprite } from './util.js?v=45';
+import { tr, HAMMER_WORD, SHIELD_WORD } from './i18n.js?v=54';
+import { rbox as box, bodyPart, mat, canvasTex, textSprite } from './util.js?v=54';
 
 // Eklem: dönme noktası p olan grup; parça aşağı sarkar
 export function limb(parent, x, y, z, w, h, d, color, shoe) {
     const pv = new THREE.Group(); pv.position.set(x, y, z); parent.add(pv);
-    pv.add(box(w, h, d, color, 0, -h / 2, 0));
-    if (shoe) pv.add(box(w * 1.1, 0.1, d * 1.5, shoe, 0, -h + 0.03, d * 0.25));
+    pv.add(bodyPart('limb', w * 1.12, h + 0.04, d * 1.08, color, 0, -h / 2 + 0.02, 0));
+    if (shoe) pv.add(box(w * 0.92, 0.11, d * 1.6, shoe, 0, -h + 0.035, d * 0.28));
     return pv;
 }
 
@@ -178,11 +178,11 @@ export function buildHirhiz() {
     const root = new THREE.Group();    // dünyadaki konum ve yön
     const body = new THREE.Group();    // ezilme/uzama ve eğilme
     root.add(body);
-    const SUIT = '#334155', SUIT_D = '#1e293b', SKIN = '#e8b48f';
+    const SUIT = '#43546e', SUIT_D = '#334259', SKIN = '#e8b48f';
     const legL = limb(body, -0.12, 0.62, 0, 0.17, 0.6, 0.2, SUIT_D, '#0f172a');
     const legR = limb(body, 0.12, 0.62, 0, 0.17, 0.6, 0.2, SUIT_D, '#0f172a');
     const torso = new THREE.Group(); torso.position.y = 0.62; body.add(torso);
-    torso.add(box(0.52, 0.56, 0.3, SUIT, 0, 0.28, 0));
+    torso.add(bodyPart('torso', 0.54, 0.6, 0.31, SUIT, 0, 0.28, 0));
     torso.add(box(0.16, 0.24, 0.02, '#f8fafc', 0, 0.43, 0.155, false));    // gömlek
     torso.add(box(0.05, 0.3, 0.02, '#1e3a8a', 0, 0.36, 0.166, false));     // kravat
     const strap = box(0.06, 0.62, 0.03, '#7c5a2b', 0, 0.3, 0.16, false); strap.rotation.z = 0.55; torso.add(strap);   // çuval ipi
@@ -237,13 +237,13 @@ export function buildHero(skin) {
     const torso = new THREE.Group(); torso.position.y = 0.7; body.add(torso);
     let skirt = null;
     if (skin === 'sema') {   // dönen geniş tennure
-        skirt = new THREE.Mesh(new THREE.ConeGeometry(0.62, 1.0, 10, 1, true), new THREE.MeshLambertMaterial({ color: C.top, side: THREE.DoubleSide }));
+        skirt = new THREE.Mesh(new THREE.ConeGeometry(0.62, 1.0, 28, 1, true), new THREE.MeshLambertMaterial({ color: C.top, side: THREE.DoubleSide }));
         skirt.position.y = -0.2; skirt.castShadow = true; torso.add(skirt);
-        torso.add(box(0.42, 0.5, 0.26, C.top, 0, 0.28, 0));
+        torso.add(bodyPart('torso', 0.46, 0.54, 0.28, C.top, 0, 0.29, 0));
     } else if (skin === 'kirmizi') {   // kırmızı yazlık elbise
-        const dress = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.36, 0.78, 8), mat(C.top));
+        const dress = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.36, 0.78, 20), mat(C.top));
         dress.position.y = 0.2; dress.castShadow = true; torso.add(dress);
-    } else torso.add(box(0.5, 0.6, 0.28, C.top, 0, 0.3, 0));
+    } else torso.add(bodyPart('torso', 0.52, 0.62, 0.29, C.top, 0, 0.3, 0));
     if (skin === 'carsi') {
         const t = frontText('ÇARŞI', 0.42, 0.14, '#f8fafc'); t.position.set(0, 0.36, 0.145); torso.add(t);
         for (let k = 0; k < 6; k++) torso.add(box(0.08, 0.1, 0.3, k % 2 ? '#f8fafc' : '#111827', -0.2 + k * 0.08, 0.58, 0, false));   // atkı
@@ -253,7 +253,7 @@ export function buildHero(skin) {
     if (skin === 'duran') torso.add(box(0.05, 0.4, 0.02, '#cbd5e1', 0, 0.35, 0.145, false));
     const head = new THREE.Group(); head.position.y = 0.62; torso.add(head);
     head.add(box(0.12, 0.1, 0.12, C.skin, 0, 0.02, 0));
-    head.add(box(0.34, 0.38, 0.32, C.skin, 0, 0.25, 0));
+    head.add(bodyPart('head', 0.33, 0.42, 0.34, C.skin, 0, 0.25, 0));
     head.add(box(0.05, 0.05, 0.02, '#111', -0.08, 0.28, 0.165, false));
     head.add(box(0.05, 0.05, 0.02, '#111', 0.08, 0.28, 0.165, false));
     if (skin !== 'sema' && skin !== 'capulcu') head.add(box(0.36, 0.1, 0.34, C.hair, 0, 0.45, -0.01));
@@ -338,7 +338,7 @@ export function nameLabel(text, y) {
 }
 
 // Çok oyunculu: 2. oyuncu HIRHIZ'ın renkli kopyası (bordo takım, altın kravat). Paylaşılan renk malzemeleri değiştirilir.
-export const P2_COLORS = { '#334155': '#7f1d1d', '#1e293b': '#5b1414', '#1e3a8a': '#d4a017' };
+export const P2_COLORS = { '#43546e': '#7f1d1d', '#334259': '#5b1414', '#1e3a8a': '#d4a017' };
 export function recolorHirhiz(m, map) {
     m.root.traverse(o => {
         if (!o.isMesh || Array.isArray(o.material)) return;

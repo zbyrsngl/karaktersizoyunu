@@ -5,11 +5,11 @@
 //   10 Saraçhane: sloganlar, miting otobüsü, pankartlı öğrenciler, tencere çalanlar, İPTAL damgalı dev sandık, simit-çay, ambulans, meşaleler
 // (3, 5, 7, 8, 9: sahneleri kendi dosyalarında; 6 uçuş: flight_fx.js)
 import * as THREE from '../vendor/three.module.min.js';
-import { HW, ARENA, signBoard } from './world.js?v=45';
-import { box } from './util.js?v=45';
-import { G } from './state.js?v=45';
-import { beep } from './audio.js?v=45';
-import { Batch, crowd, poseCycle, bubbleTalk, looks, HOLD, table, chair, mat4, rand } from './decor.js?v=45';
+import { HW, ARENA, signBoard } from './world.js?v=54';
+import { box } from './util.js?v=54';
+import { G } from './state.js?v=54';
+import { beep } from './audio.js?v=54';
+import { Batch, crowd, poseCycle, bubbleTalk, looks, HOLD, table, chair, mat4, rand } from './decor.js?v=54';
 
 export function extraScenes(scene, W, L) {
     const f = { 1: gezi, 2: aralik, 4: temmuz, 10: sarachane }[L.id];
@@ -108,6 +108,7 @@ function sarachane(scene, W) {
 
 // Miting otobüsü: damında mikrofonla konuşan, yanında el sallayanlar; balonlarda konuşma
 function rallyBus(scene, W, x, z) {
+    if (!G.level.hq) {   // gerçekçi görünümde otobüsü sarachane.js çizer
     const b = new Batch(), M = mat4(x, 0, z, 0);
     b.box(M, 2.6, 2.8, 11, '#f8fafc', 0, 1.8, 0); b.box(M, 2.64, 0.8, 10.6, '#1e293b', 0, 2.5, 0);
     b.box(M, 2.66, 0.35, 11, '#dc2626', 0, 1.0, 0);
@@ -115,6 +116,7 @@ function rallyBus(scene, W, x, z) {
     b.box(M, 2.8, 0.1, 6, '#475569', 0, 3.25, -1); b.box(M, 0.05, 0.9, 6, '#cbd5e1', 1.35, 3.7, -1); b.box(M, 0.05, 0.9, 6, '#cbd5e1', -1.35, 3.7, -1);   // dam korkuluğu
     for (let i = 0; i < 3; i++) b.box(M, 0.6, 0.8, 0.6, '#111827', -1.0, 3.7, -3.4 + i * 2.4);   // hoparlörler
     scene.add(b.mesh());
+    }
     const sign = signBoard('HER ŞEY ÇOK GÜZEL OLACAK', '#fef3c7', '#7c2d12', 9, 1.1); sign.position.set(x + 1.34, 1.9, z); sign.rotation.y = Math.PI / 2; scene.add(sign);
     const top = [{ ...looks.press(), jacket: '#1f2937', shirt: '#f8fafc', x: x + 0.4, y: 3.3, z: z - 1, yaw: Math.PI / 2, hold: HOLD.mic },
                  { ...looks.man(), x: x - 0.3, y: 3.3, z: z - 2.6, yaw: Math.PI / 2 }, { ...looks.woman(), x: x - 0.3, y: 3.3, z: z + 0.8, yaw: Math.PI / 2 }];
@@ -147,6 +149,7 @@ function potBangers(scene, W, x, z) {
 }
 // Dev sandık: üstünde kırmızı "İPTAL" damgası
 function ballotBox(scene, x, z) {
+    if (G.level.hq) return;   // sarachane.js: saydam dev sandık
     const b = new Batch(), M = mat4(x, 0, z, 0.3);
     b.box(M, 2.4, 2.4, 2.4, '#e0f2fe', 0, 1.2, 0); b.box(M, 2.5, 0.12, 2.5, '#1d4ed8', 0, 2.45, 0); b.box(M, 0.9, 0.06, 0.12, '#111827', 0, 2.52, 0);
     scene.add(b.mesh());
@@ -156,12 +159,14 @@ function ballotBox(scene, x, z) {
 }
 // Simit-çay arabası
 function simitCart(scene, W, x, z) {
+    if (!G.level.hq) {
     const b = new Batch(), M = mat4(x, 0, z, 0);
     b.box(M, 1.2, 1.0, 2.0, '#b91c1c', 0, 0.9, 0); b.box(M, 1.25, 0.08, 2.1, '#fde68a', 0, 1.42, 0);
     b.box(M, 1.1, 0.6, 1.9, '#fef3c7', 0, 1.8, 0);
     for (let i = 0; i < 6; i++) b.box(M, 0.25, 0.06, 0.25, '#b45309', -0.3 + (i % 2) * 0.6, 1.5 + Math.floor(i / 2) * 0.17, -0.6 + Math.floor(i / 2) * 0.5);
     [-0.7, 0.7].forEach(dz => b.box(M, 0.12, 0.5, 0.5, '#111827', 0.62, 0.3, dz));
     scene.add(b.mesh());
+    }
     const sg = signBoard('SİMİT · ÇAY', '#fef3c7', '#b91c1c', 1.8, 0.4); sg.position.set(x + 0.62, 2.35, z); sg.rotation.y = Math.PI / 2; scene.add(sg);
     poseCycle(scene, W, [{ ...looks.man(), mustache: '#292524', x: x - 1, z, yaw: Math.PI / 2, hold: HOLD.cup },
                         { ...looks.woman(), x: x + 1.4, z: z - 0.6, yaw: -Math.PI / 2, hold: HOLD.cup }, { ...looks.man(), x: x + 1.5, z: z + 0.7, yaw: -Math.PI / 2 }],
@@ -169,6 +174,7 @@ function simitCart(scene, W, x, z) {
 }
 // Ambulans: yanıp sönen lambalar
 function ambulance(scene, W, x, z) {
+    if (G.level.hq) return;   // sarachane.js
     const b = new Batch(), M = mat4(x, 0, z, 0);
     b.box(M, 2.2, 2.4, 5.6, '#f8fafc', 0, 1.5, 0); b.box(M, 2.22, 0.3, 5.62, '#dc2626', 0, 1.2, 0);
     [-1.8, 1.8].forEach(dz => [-1, 1].forEach(dx => b.box(M, 0.3, 0.8, 0.8, '#111827', dx, 0.4, dz)));
@@ -181,6 +187,7 @@ function ambulance(scene, W, x, z) {
 }
 // Kalabalığın içinde yanan meşaleler (kırmızı titrek ışık)
 function flares(scene, W, spots) {
+    if (G.level.hq) return;   // sarachane.js: dumanlı meşaleler
     spots.forEach(([s, z], i) => {
         const x = s * (HW + 3.2);
         const f = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 4), new THREE.MeshBasicMaterial({ color: '#ff3b1f' })); f.position.set(x, 2.5, z); scene.add(f);

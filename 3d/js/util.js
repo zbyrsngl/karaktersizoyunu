@@ -1,6 +1,7 @@
 // HIRHIZ 3D: ortak araçlar (malzemeler, yazı dokuları, matematik)
 import * as THREE from '../vendor/three.module.min.js';
-import { tr } from './i18n.js?v=45';
+import { tr } from './i18n.js?v=54';
+import { roundGeo, bodyGeo } from './look.js?v=54';
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const lerp = (a, b, k) => a + (b - a) * k;
@@ -29,6 +30,20 @@ export function box(w, h, d, color, cx = 0, cy = 0, cz = 0, shadow = true) {
     const m = new THREE.Mesh(BOXGEO, typeof color === 'string' || typeof color === 'number' ? mat(color) : color);
     m.scale.set(w, h, d); m.position.set(cx, cy, cz);
     m.castShadow = shadow; m.receiveShadow = shadow;
+    return m;
+}
+
+// Kenarları yuvarlatılmış kutu (karakterler ve TOMA): box ile aynı sıra
+export function rbox(w, h, d, color, cx = 0, cy = 0, cz = 0, shadow = true) {
+    const m = new THREE.Mesh(roundGeo(w, h, d), typeof color === 'string' || typeof color === 'number' ? mat(color) : color);
+    m.position.set(cx, cy, cz); m.castShadow = shadow; m.receiveShadow = shadow;
+    return m;
+}
+
+// Kol/bacak, gövde, kafa biçimli parça (shape: 'limb' | 'torso' | 'head'); ölçüler box ile aynı
+export function bodyPart(shape, w, h, d, color, cx = 0, cy = 0, cz = 0, shadow = true) {
+    const m = new THREE.Mesh(bodyGeo(shape, w, h, d), mat(color));
+    m.position.set(cx, cy, cz); m.castShadow = shadow; m.receiveShadow = shadow;
     return m;
 }
 

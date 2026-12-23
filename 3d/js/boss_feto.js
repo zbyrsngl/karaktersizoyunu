@@ -7,17 +7,17 @@
 // Hasar: balyoz 2, üstüne zıplama 2, kelepçe 1.
 // 8. bölüm FETÖ: SON (opts.son): "YA ALLAH!" diye gelir, daha hızlı kovalar, oyuncu rafa çıkınca zıplayıp peşinden gelir (moveBody fiziği).
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff, addScore, toast } from './state.js?v=45';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=45';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=45';
-import { playSfx } from './audio.js?v=45';
-import { makeRing } from './hazards.js?v=45';
-import { limb, walkPose } from './models.js?v=45';
-import { groundAt, moveBody } from './physics.js?v=45';
-import { box, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=45';
-import { ARENA } from './world.js?v=45';
-import { hitsPlayer, killProj } from './enemies.js?v=45';
-import { showBossBar, setBossBar } from './boss_core.js?v=45';
+import { G, diff, addScore, toast } from './state.js?v=54';
+import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=54';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=54';
+import { playSfx } from './audio.js?v=54';
+import { makeRing } from './hazards.js?v=54';
+import { limb, walkPose } from './models.js?v=54';
+import { groundAt, moveBody } from './physics.js?v=54';
+import { rbox as box, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=54';
+import { ARENA } from './world.js?v=54';
+import { hitsPlayer, killProj } from './enemies.js?v=54';
+import { showBossBar, setBossBar } from './boss_core.js?v=54';
 
 const TOP = 1.9, SKIN = '#e8c4a0';
 
@@ -28,10 +28,10 @@ function buildFeto() {
     const legL = limb(body, -0.12, 0.7, 0, 0.19, 0.68, 0.21, '#1f2430', '#0b0b0b');
     const legR = limb(body, 0.12, 0.7, 0, 0.19, 0.68, 0.21, '#2a303c', '#0b0b0b');
     // Uzun palto: etek dizlere kadar iner (gövdeye bağlı, bacaklar altından görünür)
-    const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.38, 0.5, 10), mat(COAT)); skirt.position.y = 0.52; skirt.castShadow = true; body.add(skirt);
+    const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.38, 0.5, 24), mat(COAT)); skirt.position.y = 0.52; skirt.castShadow = true; body.add(skirt);
     const torso = new THREE.Group(); torso.position.y = 0.72; torso.rotation.x = TILT; body.add(torso);
-    const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.31, 0.62, 10), mat(COAT)); chest.position.y = 0.3; chest.castShadow = true; torso.add(chest);
-    const hump = new THREE.Mesh(new THREE.SphereGeometry(0.27, 10, 8), mat(COAT)); hump.scale.set(1.1, 0.8, 0.8); hump.position.set(0, 0.56, -0.08); torso.add(hump);   // kambur sırt
+    const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.31, 0.62, 24), mat(COAT)); chest.position.y = 0.3; chest.castShadow = true; torso.add(chest);
+    const hump = new THREE.Mesh(new THREE.SphereGeometry(0.27, 20, 14), mat(COAT)); hump.scale.set(1.1, 0.8, 0.8); hump.position.set(0, 0.56, -0.08); torso.add(hump);   // kambur sırt
     torso.add(box(0.15, 0.24, 0.03, '#f8fafc', 0, 0.48, 0.28, false));                         // gömlek
     torso.add(box(0.05, 0.26, 0.03, '#7f1d1d', 0, 0.42, 0.295, false));                        // kırmızı kravat
     [-1, 1].forEach(s => { const l = box(0.09, 0.3, 0.03, COAT_D, s * 0.1, 0.44, 0.285, false); l.rotation.z = s * 0.35; torso.add(l); });   // yakalar

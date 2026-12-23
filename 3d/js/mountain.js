@@ -2,9 +2,9 @@
 // Yükseklik bir ızgaraya pişirilir; hem çizilen ağ hem yürüme (physics.js: type 'terrain', heightAt) aynı ızgarayı okur.
 // Meydanın girişi (z > ARENA.z0 - 3) düzdür: kapı, doğuş yeri ve tekrar deneme orada y = 0 bekler.
 import * as THREE from '../vendor/three.module.min.js';
-import { canvasTex, mat, AABB } from './util.js?v=45';
-import { ARENA } from './world.js?v=45';
-import { Sculpt, kitMat, soft } from './sculpt.js?v=45';
+import { canvasTex, mat, AABB } from './util.js?v=54';
+import { ARENA } from './world.js?v=54';
+import { Sculpt, kitMat, soft } from './sculpt.js?v=54';
 
 const X0 = -48, X1 = 48, ZT = ARENA.z0, ZB = -296, ST = 1, NX = (X1 - X0) / ST + 1, NZ = (ZT - ZB) / ST + 1;
 const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -40,7 +40,9 @@ function groundTex() {   // çakıllı toprak (iki yönde sarar)
         for (let i = 0; i < 380; i++) { const x = Math.random() * 256, y = Math.random() * 256, r = 0.8 + Math.random() * 2.6; dot(x + 0.8, y + 1, r, 'rgba(50,40,30,0.45)'); dot(x, y, r, ['#c9c2b6', '#a79f93', '#eee9df'][i % 3]); }
     }, { repeat: [1, 1] });
 }
-export function buildMountain(scene, W) {
+export function buildMountain(scene, W, coverRocks) {   // coverRocks: kayaları çizen işlev (dag.js); verilirse zemini ve taşları da dag.js çizer
+    const HQ = !!coverRocks;
+    if (!HQ) {
     const g0 = grid(), pos = new Float32Array(NX * NZ * 3), col = new Float32Array(NX * NZ * 3), uv = new Float32Array(NX * NZ * 2), idx = [];
     const c = new THREE.Color(), DIRT = new THREE.Color('#8a6b48'), GRASS = new THREE.Color('#6f7f42'), ROCK = new THREE.Color('#8b8580'), DARK = new THREE.Color('#5d5854'), SNOW = new THREE.Color('#f3f6fa');
     for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
@@ -53,18 +55,21 @@ export function buildMountain(scene, W) {
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: groundTex(), vertexColors: true })); m.receiveShadow = true; scene.add(m);
+    }
     const a = new AABB(X0, -3, ZB, X1, -0.05, ZT, 'terrain'); a.heightAt = heightAt; W.solids.push(a); W.terrain = heightAt;
     // Kapışma sırasında siper ve basamak olan kayalar: [x, z, en, derinlik, zeminden boy]
     const S = new Sculpt(), R = [[-5.5, -198, 2.6, 2.2, 1.3], [6.5, -200.5, 2.4, 2.4, 1.5], [0.5, -210.5, 3.0, 2.0, 1.2], [-13.5, -214, 2.6, 2.6, 1.7], [14, -218, 2.6, 2.8, 1.6], [-4.5, -219, 2.2, 2.0, 1.1], [5.5, -231, 2.6, 2.2, 1.4]];
     W.rocks = [];
-    const G = [soft(0.42, 14, 9), soft(0.5, 12, 8), soft(0.36, 12, 9)];
+    const cover = [], G = [soft(0.42, 14, 9), soft(0.5, 12, 8), soft(0.36, 12, 9)];
     G.forEach((q, k) => { const p = q.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = 1 + (noise(x * 5 + k * 9, y * 5 + z * 7) - 0.5) * 0.2; p.setXYZ(i, x * n, y > 0.42 ? y : y * n, z * n); } q.computeVertexNormals(); });
     R.forEach(([x, z, w, d, h], i) => {
         const lo = Math.min(heightAt(x - w / 2, z), heightAt(x + w / 2, z), heightAt(x, z - d / 2), heightAt(x, z + d / 2)) - 0.4, top = heightAt(x, z) + h;
-        S.add(G[i % 3], ['#8f8982', '#7d7770', '#9a938a'][i % 3], [w * 1.06, top - lo, d * 1.06], [x, (top + lo) / 2, z], { tex: 'stone' });
-        S.add('softBox', '#6f6962', [w * 0.45, h * 0.5, d * 0.4], [x + w * 0.55, heightAt(x + w * 0.55, z + d * 0.4) + h * 0.12, z + d * 0.4], { rot: [0.2, i, 0.1], tex: 'stone' });
+        if (HQ) cover.push([x, lo, z, w, top - lo, d]);
+        else S.add(G[i % 3], ['#8f8982', '#7d7770', '#9a938a'][i % 3], [w * 1.06, top - lo, d * 1.06], [x, (top + lo) / 2, z], { tex: 'stone' });
+        if (!HQ) S.add('softBox', '#6f6962', [w * 0.45, h * 0.5, d * 0.4], [x + w * 0.55, heightAt(x + w * 0.55, z + d * 0.4) + h * 0.12, z + d * 0.4], { rot: [0.2, i, 0.1], tex: 'stone' });
         W.solids.push(new AABB(x - w / 2, lo, z - d / 2, x + w / 2, top, z + d / 2, 'solid')); W.rocks.push([x, z, Math.max(w, d) / 2 + 0.55]);
     });
+    if (HQ) { coverRocks(scene, cover); return S; }
     // yamaçlarda iri kayalar, yerde taşlar
     for (let i = 0; i < 46; i++) { const s = i % 2 ? 1 : -1, x = s * (18.5 + hash(i, 1) * 15), z = -188 - hash(i, 2) * 62, k = 1 + hash(i, 3) * 2.6; S.add(G[i % 3], ['#7d7770', '#8f8982', '#6b655f'][i % 3], [k * 1.3, k, k * 1.1], [x, heightAt(x, z) - k * 0.08, z], { rot: [hash(i, 4) * 0.6, hash(i, 5) * 6, 0], tex: 'stone' }); }
     for (let i = 0; i < 90; i++) { const x = (hash(i, 6) - 0.5) * 34, z = -188 - hash(i, 7) * 47, k = 0.12 + hash(i, 8) * 0.25; S.add('softBox', i % 2 ? '#a09a91' : '#79736c', [k * 1.4, k, k], [x, heightAt(x, z) + k * 0.15, z], { rot: [0, i, 0.2] }); }

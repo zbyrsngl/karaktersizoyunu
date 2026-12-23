@@ -173,6 +173,16 @@ body.in-menu #battery { visibility: hidden; }
 @keyframes pzTicker { from { transform: translateX(0); } to { transform: translateX(-100%); } }
 @media (pointer: coarse) and (max-height: 540px), (max-height: 460px) { .pz-ticker { font-size: 10px; } .pz-ticker b { padding: 3px 8px; } }
 #puzzle { padding-top: max(52px, env(safe-area-inset-top)); }
+/* Panel sağda durur, solda oda ve HIRHIZ görünür (dik telefonda panel altta) */
+#puzzle { justify-content: flex-end; padding-right: max(28px, env(safe-area-inset-right)); background: linear-gradient(90deg, rgba(2,6,23,0) 45%, rgba(2,6,23,0.55) 100%); }
+.pz-phone { width: min(570px, 56vw); background: linear-gradient(160deg, rgba(13,24,44,0.93), rgba(5,10,24,0.95)); border-color: #1fb8a6; box-shadow: 0 0 46px rgba(20,184,166,0.38), 0 18px 60px rgba(0,0,0,0.6), inset 0 0 0 2px #020617, inset 0 1px 0 3px rgba(255,255,255,0.06); }
+.pz-cell { background: rgba(6,12,26,0.85); box-shadow: inset 0 2px 6px rgba(0,0,0,0.55); }
+.pz-cell.g { box-shadow: 0 0 12px rgba(34,197,94,0.45), inset 0 1px 0 rgba(255,255,255,0.25); } .pz-cell.y { box-shadow: 0 0 12px rgba(234,179,8,0.4), inset 0 1px 0 rgba(255,255,255,0.25); } .pz-cell.x { box-shadow: none; }
+.pz-key { background: linear-gradient(180deg, #2a3a55, #182338); box-shadow: 0 3px 0 #0b1220, inset 0 1px 0 rgba(255,255,255,0.12); }
+.pz-key.g { background: linear-gradient(180deg, #1c8a48, #14532d); } .pz-key.y { background: linear-gradient(180deg, #a86a12, #713f12); } .pz-key.x { background: #18181b; box-shadow: none; }
+.pz-key.ok { background: linear-gradient(180deg, #14b8a6, #0f766e); } .pz-key.del { background: linear-gradient(180deg, #a52a2a, #6b1717); }
+@media (pointer: coarse) and (max-height: 540px), (max-height: 460px) { #puzzle { padding: 4px max(58px, env(safe-area-inset-right)) 4px 4px; } .pz-phone { width: min(430px, 56vw); } }
+@media (orientation: portrait) { #puzzle { align-items: flex-end; justify-content: center; padding: 8px !important; background: linear-gradient(0deg, rgba(2,6,23,0.6), rgba(2,6,23,0) 70%); } .pz-phone { width: min(560px, 100%); --c: min(44px, 4.8vh, 8.6vw); } .pz-body { grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 10px 12px; } .pz-row { gap: 4px; } .pz-board { gap: 4px; } .pz-sub { font-size: 13px; } .pz-legend { font-size: 11px; gap: 2px 8px; } .pz-keys { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .pz-key { height: min(46px, 5.2vh); font-size: 20px; padding: 0; min-width: 0; } }
 body.in-menu #puzzle { display: none !important; }
 /* Özel bölümler: uçuşta zıplama/balyoz yok; bulmacada oyun düğmeleri ve nişangâh yok */
 body.mode-flight #b-jump, body.mode-flight #b-hammer, body.mode-flight #cross { display: none; }

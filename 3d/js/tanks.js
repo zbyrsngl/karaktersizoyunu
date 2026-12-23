@@ -2,11 +2,12 @@
 // Ağır ağır döner ve yaklaşır; namluyu çevirip (başında kırmızı !) mermi atar. Üstüne zıplanır, balyozla vurulur;
 // rüşvet atılınca TESLİM olur: kapaktan beyaz bayrak çıkar, geri geri gidip kaybolur.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff } from './state.js?v=45';
-import { burst, addTrauma } from './fx.js?v=45';
-import { playSfx } from './audio.js?v=45';
-import { box, mat, canvasTex, dampAngle, angDiff } from './util.js?v=45';
-import { TYPES, patrol, stepToward, go, finish, handPos, shootStraight } from './enemies.js?v=45';
+import { G, diff } from './state.js?v=54';
+import { burst, addTrauma } from './fx.js?v=54';
+import { playSfx } from './audio.js?v=54';
+import { rbox as box, mat, canvasTex, dampAngle, angDiff } from './util.js?v=54';
+import { tankParts, tankMeshes } from './kopru.js?v=54';
+import { TYPES, patrol, stepToward, go, finish, handPos, shootStraight } from './enemies.js?v=54';
 
 let camoTex = null;
 export function tankCamo() {
@@ -21,15 +22,10 @@ export function tankCamo() {
 // Mini tank modeli (+z yönüne bakar). armL/armR/legL/legR ortak kodun beklediği boş eklemler.
 function buildMiniTank() {
     const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
-    const cm = tankCamo();
-    [-0.62, 0.62].forEach(x => {   // paletler + tekerlekler
-        body.add(box(0.36, 0.45, 2.3, '#1c1917', x, 0.23, 0));
-        for (let i = 0; i < 4; i++) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.38, 8), mat('#4b5563')); w.rotation.z = Math.PI / 2; w.position.set(x, 0.2, -0.8 + i * 0.53); body.add(w); }
-    });
-    const hull = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.5, 2.2), cm); hull.position.y = 0.65; hull.castShadow = true; body.add(hull);
-    const turretG = new THREE.Group(); turretG.position.set(0, 0.9, -0.15); body.add(turretG);
-    const turret = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.4, 1.0), cm); turret.position.y = 0.2; turret.castShadow = true; turretG.add(turret);
-    const gun = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 1.3, 8), mat('#2b2f1a')); gun.rotation.x = Math.PI / 2; gun.position.set(0, 0.22, 1.05); turretG.add(gun);
+    const cm = tankCamo(), P = tankParts(), K = 0.5, at = (x, y, z) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion(), new THREE.Vector3(K, K * 1.16, K * 0.9));   // büyük tankın küçüğü
+    tankMeshes(body, P.hull, at(0, 0, 0));
+    const turretG = new THREE.Group(); turretG.position.set(0, 0.9, -0.15); body.add(turretG); tankMeshes(turretG, P.turret, at(0, -0.9, 0.15));
+    const gun = new THREE.Group(); gun.position.set(0, 0.22, 1.05); turretG.add(gun); tankMeshes(gun, P.gun, at(0, -1.12, -0.9));
     // kapaktan çıkan asker başı
     turretG.add(box(0.26, 0.24, 0.24, '#e8b48f', 0.22, 0.52, -0.2));
     const hm = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 6, 0, Math.PI * 2, 0, Math.PI / 1.9), cm); hm.position.set(0.22, 0.63, -0.2); turretG.add(hm);

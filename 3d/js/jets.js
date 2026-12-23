@@ -1,7 +1,7 @@
 // HIRHIZ 3D — 6. bölümün uçakları: kesitlerden örülen savaş jetleri (kamuflaj, altın kokpit, art yakıcı), tanker uçak
 // ve yumuşak duman / alev parçacıkları. Geometri ve malzemeler bir kez kurulur, bütün jetler paylaşır.
 import * as THREE from '../vendor/three.module.min.js';
-import { canvasTex, rand } from './util.js?v=45';
+import { canvasTex, rand } from './util.js?v=54';
 
 // --- GEOMETRİ ARAÇLARI ---
 // Kesitlerden gövde: [z, x, y, yarı en, üst yükseklik, alt yükseklik, köşelilik (2 = elips, 4 = kutuya yakın)]
@@ -205,7 +205,8 @@ export function buildTankerBody(body) {
 // --- DUMAN VE ALEV: tek çizimde yüzlerce kameraya dönük yumuşak parçacık ---
 const MAX = 420;
 let puffT = null;
-export function makeSmoke(scene) {
+// wind: havanın +Z hızı (uçuşta 30: duman arkaya akar; yerde 0)
+export function makeSmoke(scene, wind = 30) {
     const g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1);
     g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv);
     const at = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4), co = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4), ex = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 2), 2);
@@ -217,10 +218,10 @@ export function makeSmoke(scene) {
     const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
         uniforms: { t: { value: tex } }, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
         vertexShader: `attribute vec4 aAt,aCol; attribute vec2 aEx; varying vec2 u; varying vec4 c; varying float ad;
-            void main(){ u=uv; c=aCol; ad=aEx.y; vec4 p=viewMatrix*vec4(aAt.xyz,1.); float s=sin(aEx.x),k=cos(aEx.x); c.a*=smoothstep(4.,13.,-p.z); p.xy+=mat2(k,s,-s,k)*position.xy*aAt.w; gl_Position=projectionMatrix*p; }`,
+            void main(){ u=uv; c=aCol; ad=aEx.y; vec4 p=viewMatrix*vec4(aAt.xyz,1.); float s=sin(aEx.x),k=cos(aEx.x); c.a*=smoothstep(${wind ? '4.,13.' : '1.,5.'},-p.z); p.xy+=mat2(k,s,-s,k)*position.xy*aAt.w; gl_Position=projectionMatrix*p; }`,
         fragmentShader: `uniform sampler2D t; varying vec2 u; varying vec4 c; varying float ad;
             void main(){ vec4 s=texture2D(t,u); float a=mix(s.a,s.a*s.a,ad)*c.a; gl_FragColor=vec4(c.rgb*mix(s.r,s.r*s.r*1.5,ad)*a,a*(1.-ad));
-            #include <colorspace_fragment>
+            ${wind ? '#include <colorspace_fragment>' : 'gl_FragColor.rgb=pow(clamp(c.rgb*mix(s.r,s.r*s.r*1.5,ad),0.,1.),vec3(.4545))*a;'}
             }`
     }));
     m.frustumCulled = false; m.renderOrder = 4; scene.add(m);
@@ -235,7 +236,7 @@ export function makeSmoke(scene) {
             let n = 0;
             for (let i = 0; i < list.length; i++) {
                 const o = list[i]; o.t += dt; if (o.t >= o.life) continue;
-                const k = o.t / o.life, d = Math.exp(-o.drag * dt); o.vx *= d; o.vy *= d; o.vz = o.vz + (30 - o.vz) * (1 - d);   // hava yere göre durur: sürüklenen duman arkaya akar
+                const k = o.t / o.life, d = Math.exp(-o.drag * dt); o.vx *= d; o.vy *= d; o.vz = o.vz + (wind - o.vz) * (1 - d);   // hava yere göre durur: sürüklenen duman arkaya akar
                 o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt; list[n] = o;
                 at.setXYZW(n, o.x, o.y, o.z, o.s0 + (o.s1 - o.s0) * Math.sqrt(k)); co.setXYZW(n, o.c[0], o.c[1], o.c[2], o.a * Math.min(1, k * 12) * (1 - k) * (1 - k * 0.3)); ex.setXY(n, o.r + o.w * o.t, o.add); n++;
             }

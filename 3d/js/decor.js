@@ -3,9 +3,11 @@
 // Pozlar: stand, sit (yere oturmuş, piknik), chair (sandalyede), ruku, secde, kneel (tahiyyat), cheer (kollar havada), point (vaaz).
 // Hareket: bir grubun farklı pozlu kopyaları sırayla gösterilir (namaz, alkış, vaaz), ya da ağ topluca sallanır.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=45';
-import { textSprite, disposeSprite, rand } from './util.js?v=45';
+import { G } from './state.js?v=54';
+import { textSprite, disposeSprite, rand } from './util.js?v=54';
+import { roundVerts } from './look.js?v=54';
 
+const COARSE = matchMedia('(pointer: coarse)').matches;
 const BOX = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
 const BP = BOX.attributes.position.array, BN = BOX.attributes.normal.array;
 const _m = new THREE.Matrix4(), _n = new THREE.Matrix3(), _v = new THREE.Vector3(), _c = new THREE.Color();
@@ -13,9 +15,16 @@ const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector
 
 // Kutuları biriktirir; mesh() hepsini tek ağ yapar
 export class Batch {
-    constructor() { this.p = []; this.n = []; this.c = []; }
+    constructor() { this.p = []; this.n = []; this.c = []; this.i = G.level && (G.level.hq || G.level.round) && !COARSE ? [] : null; }   // i: gerçekçi bölümde yuvarlatılmış kutu, dizinli
     // M: eklem matrisi; (ox,oy,oz) eklem içinde kutunun ortası
     box(M, w, h, d, color, ox = 0, oy = 0, oz = 0, rx = 0, ry = 0, rz = 0) {
+        if (this.i) {
+            _m.compose(_p.set(ox, oy, oz), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(1, 1, 1)).premultiply(M); _n.getNormalMatrix(_m); _c.set(color);
+            const v = roundVerts(w, h, d, Math.min(w, h, d) * 0.38), o = this.p.length / 3;
+            for (let i = 0; i < v.pos.length; i += 3) { _v.fromArray(v.pos, i).applyMatrix4(_m); this.p.push(_v.x, _v.y, _v.z); _v.fromArray(v.nor, i).applyMatrix3(_n).normalize(); this.n.push(_v.x, _v.y, _v.z); this.c.push(_c.r, _c.g, _c.b); }
+            for (const k of v.idx) this.i.push(o + k);
+            return this;
+        }
         _m.compose(_p.set(ox, oy, oz), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(w, h, d)).premultiply(M);
         _n.getNormalMatrix(_m); _c.set(color);
         for (let i = 0; i < BP.length; i += 3) {
@@ -30,6 +39,7 @@ export class Batch {
         g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
         g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
         g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
+        if (this.i) g.setIndex(this.i);
         g.computeBoundingSphere();
         const m = new THREE.Mesh(g, VC_MAT); m.castShadow = shadow; m.receiveShadow = false;
         return m;
