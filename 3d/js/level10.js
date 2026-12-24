@@ -3,12 +3,12 @@
 // otobüslerinin üstünde nişancılar. 11 polis → bariyer → canavar EKREM (boss_human.js). İlk yenilgide "YSK: SEÇİM İPTAL!",
 // SEÇİM TEKRARI ile büyüyüp geri gelir; ikinci kez yenilince diploma iptal, Silivri hücresi: "15 MİLYON OY: ADAY!" — HIRHIZ: "ADAY OLAMAZ!"
 import * as THREE from '../vendor/three.module.min.js';
-import { box } from './util.js?v=1.41';
-import { T1, T2, HW, signBoard } from './world.js?v=1.41';
-import { spawnEkrem, ekremJail } from './boss_human.js?v=1.41';
-import './police.js?v=1.41';
-import { SARACHANE, BUSES, BUS_TOP } from './sarachane.js?v=1.41';
-import { policeGate } from './vatan.js?v=1.41';
+import { box } from './util.js?v=1.42';
+import { T1, T2, HW, signBoard } from './world.js?v=1.42';
+import { spawnEkrem, ekremJail } from './boss_human.js?v=1.42';
+import './police.js?v=1.42';
+import { SARACHANE, BUSES, BUS_TOP } from './sarachane.js?v=1.42';
+import { policeGate } from './vatan.js?v=1.42';
 
 export const LEVEL10 = {
     id: 10, name: 'EKREM', menuTitle: '10 · EKREM',

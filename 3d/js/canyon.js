@@ -3,7 +3,7 @@
 // başa sarar: oyun sırasında işlemciye yük binmez, telefonda da akar. Uçak hep merkezde durur; yer altından akar ve
 // kanyonun kıvrımına göre döner (kanyon uçağın olduğu yerde hep -Z yönüne bakar).
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.41';
+import { G } from './state.js?v=1.42';
 
 const LEN = 2400, CHUNK = 200, N = LEN / CHUNK;      // döngü boyu ve parça boyu (m)
 const WATER = -28;                                    // suyun yüksekliği

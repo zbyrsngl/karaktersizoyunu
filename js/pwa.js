@@ -1,4 +1,4 @@
-// Telefon uygulaması: 2D ve 3D sayfalarının ortak dosyası (iki index.html de yükler).
+// Telefon uygulaması: 3d/index.html yükler.
 //  • sw.js'i kaydeder: oyun bir kez açılınca internetsiz de çalışır, sonraki açılışlar hızlı olur
 //  • "UYGULAMAYI KUR" düğmesi: Android/bilgisayarda tarayıcının kurma penceresi, iPhone'da Ana Ekrana Ekle tarifi
 //  • iPhone'da iki parmakla yakınlaştırmayı ve uzun basınca çıkan menüyü engeller (oyun düğmelerine basılı tutuluyor)

@@ -115,7 +115,8 @@ body.in-menu #battery { visibility: hidden; }
 .pz-bar { display: flex; align-items: center; gap: 10px; padding: 10px 18px; background: linear-gradient(90deg, #0f766e, #115e59); font-size: 20px; letter-spacing: 1px; }
 .pz-bar b { color: #fff; }
 .pz-lock { font-size: 20px; }
-.pz-round { margin-left: auto; font-size: 14px; font-weight: bold; color: #ccfbf1; background: rgba(0,0,0,0.3); padding: 3px 10px; border-radius: 999px; }
+.pz-clock { margin-left: auto; font-size: 15px; font-weight: bold; color: #fde68a; letter-spacing: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pz-round { white-space: nowrap; font-size: 14px; font-weight: bold; color: #ccfbf1; background: rgba(0,0,0,0.3); padding: 3px 10px; border-radius: 999px; }
 .pz-body { display: grid; grid-template-columns: auto 1fr; gap: 22px; padding: 14px 20px; align-items: center; min-height: 0; }
 .pz-board { display: flex; flex-direction: column; gap: 6px; }
 .pz-row { display: flex; gap: 6px; }
@@ -155,6 +156,7 @@ body.in-menu #battery { visibility: hidden; }
     #puzzle { padding: 4px; }
     .pz-phone { --c: min(44px, calc((100vh - 94px) / 8 - 4px)); border-radius: 14px; border-width: 2px; }
     .pz-bar { padding: 4px 12px; font-size: 15px; }
+    .pz-clock { font-size: 13px; }
     .pz-body { gap: 14px; padding: 6px 12px; }
     .pz-board, .pz-row { gap: 4px; }
     .pz-sub { font-size: 12px; }
@@ -243,6 +245,10 @@ body.rush #hud .hud-r .hud-row:not(#rush-time) { display: none; }
 #ranks-card { max-height: calc(100vh - 32px); overflow-y: auto; }
 #ranks-card h2 { margin: 0 0 8px; color: #fde047; }
 #rank-btn { border-color: #38bdf8; color: #bae6fd; }
+.lb-tabs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 4px 0 8px; }
+.lb-tab { font: bold 15px Arial, sans-serif; min-width: 38px; min-height: 36px; padding: 4px 10px; border-radius: 8px; border: 2px solid #475569; background: #0f172a; color: #e2e8f0; cursor: pointer; }
+.lb-tab.on { background: #facc15; border-color: #facc15; color: #111827; }
+.lb-head { margin: 6px 0; color: #fde68a; font-weight: bold; font-size: 15px; }
 .lb-table { width: 100%; border-collapse: collapse; font: 14px Arial, sans-serif; margin: 6px 0; }
 .lb-table th { color: #fde047; font-size: 11px; text-transform: uppercase; padding: 4px 6px; border-bottom: 1px solid #334155; }
 .lb-table td { padding: 5px 6px; border-bottom: 1px solid #1e293b; }

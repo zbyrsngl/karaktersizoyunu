@@ -1,4 +1,4 @@
-// OTOMATİK ÜRETİLDİ: node tools/build_story3d.js (elle değiştirme; kaynak 2D js/ klasörü)
+// Bölüm başı hikâyeleri (eskiden 2D oyundan üretilirdi; 2D silindi, artık kaynak bu dosyadır: elle değiştirilebilir)
 // ===== js/story_faces.js =====
 // Hikâye karakterleri: fotoğraftan blok yüzler, elle çizilmiş piksel yüzler, kıyafetler ve blok insan çizimi
 // Yeni fotoğraf eklemek için: resimler/ klasörüne koy, STORY_FACES'e kaynak + kırpma kutusu (x, y, w, h) yaz.

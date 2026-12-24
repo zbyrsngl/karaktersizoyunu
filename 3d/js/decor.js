@@ -3,9 +3,9 @@
 // Pozlar: stand, sit (yere oturmuş, piknik), chair (sandalyede), ruku, secde, kneel (tahiyyat), cheer (kollar havada), point (vaaz).
 // Hareket: bir grubun farklı pozlu kopyaları sırayla gösterilir (namaz, alkış, vaaz), ya da ağ topluca sallanır.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.41';
-import { textSprite, disposeSprite, rand } from './util.js?v=1.41';
-import { roundVerts } from './look.js?v=1.41';
+import { G } from './state.js?v=1.42';
+import { textSprite, disposeSprite, rand } from './util.js?v=1.42';
+import { roundVerts } from './look.js?v=1.42';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const BOX = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();

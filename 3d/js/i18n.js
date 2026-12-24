@@ -1,4 +1,4 @@
-// HIRHIZ 3D: diller (2D oyunla aynı 6 dil ve aynı seçim: localStorage 'lang').
+// HIRHIZ 3D: diller (6 dil; seçim localStorage 'lang').
 // Sözlüğün anahtarı Türkçe yazının kendisidir: tr('TOMA ÖFKELENDİ!') seçili dildeki karşılığını verir, yoksa Türkçesi kalır.
 // Yazılar ekrana çıkarken çevrilir (toast, uçan yazılar, isim etiketleri, tabelalar: util.js textSprite / fitText).
 // Değişkenli yazılar: tf('{0}. BÖLÜME GEÇ', 3). Yeni yazı eklenince: node tools/strings3d.js --missing
@@ -29,7 +29,6 @@ const D = {
     'Canın bitti.': ['Out of lives.', 'Plus de vies.', 'Geen levens meer.', 'Keine Leben mehr.', 'Жизни кончились.'],
     'TEKRAR DENE': ['TRY AGAIN', 'RÉESSAYER', 'OPNIEUW PROBEREN', 'NOCHMAL VERSUCHEN', 'ЕЩЁ РАЗ'],
     'TEKRAR OYNA': ['PLAY AGAIN', 'REJOUER', 'OPNIEUW SPELEN', 'NOCHMAL SPIELEN', 'ИГРАТЬ СНОВА'],
-    '← 2D OYUN': ['← 2D GAME', '← JEU 2D', '← 2D-SPEL', '← 2D-SPIEL', '← 2D ИГРА'],
     '🔇 SES KAPALI': ['🔇 SOUND OFF', '🔇 SON COUPÉ', '🔇 GELUID UIT', '🔇 TON AUS', '🔇 ЗВУК ВЫКЛ'],
     '🔊 SES AÇIK': ['🔊 SOUND ON', '🔊 SON ACTIVÉ', '🔊 GELUID AAN', '🔊 TON AN', '🔊 ЗВУК ВКЛ'],
     'Sürüm {0}': ['Version {0}', 'Version {0}', 'Versie {0}', 'Version {0}', 'Версия {0}'],
@@ -565,8 +564,8 @@ const D = {
     'ŞİFRE ÇÖZÜLDÜ! Liste hazır: herkes ihraç!': ['CODE CRACKED! The list is ready: everyone purged!', 'CODE CASSÉ ! La liste est prête : tout le monde révoqué !', 'CODE GEKRAAKT! De lijst is klaar: iedereen ontslagen!', 'CODE GEKNACKT! Die Liste steht: alle entlassen!', 'КОД ВЗЛОМАН! Список готов: всех уволить!'],
     'ŞİFRE ÇÖZÜLDÜ!': ['CODE CRACKED!', 'CODE CASSÉ !', 'CODE GEKRAAKT!', 'CODE GEKNACKT!', 'КОД ВЗЛОМАН!'],
     'İNDİRDİN Mİ?! Şifre {0} idi, değiştirildi!': ['DID YOU DOWNLOAD IT?! The code was {0}, it\'s been changed!', 'TU L\'AS TÉLÉCHARGÉE ?! Le code était {0}, il a changé !', 'HEB JE HEM GEDOWNLOAD?! De code was {0}, hij is gewijzigd!', 'HAST DU SIE GELADEN?! Der Code war {0}, er wurde geändert!', 'СКАЧАЛ?! Код был {0}, его сменили!'],
-    'Tahmin: {0} · Tur: {1} · ⭐ çöz · ⭐ ilk turda · ⭐ en çok {2} tahmin': ['Guesses: {0} · Round: {1} · ⭐ solve · ⭐ first round · ⭐ at most {2} guesses', 'Essais : {0} · Manche : {1} · ⭐ résoudre · ⭐ 1re manche · ⭐ au plus {2} essais', 'Pogingen: {0} · Ronde: {1} · ⭐ oplossen · ⭐ eerste ronde · ⭐ hoogstens {2} pogingen', 'Versuche: {0} · Runde: {1} · ⭐ lösen · ⭐ erste Runde · ⭐ höchstens {2} Versuche', 'Попыток: {0} · Раунд: {1} · ⭐ решить · ⭐ с первого раунда · ⭐ не больше {2} попыток'],
-    'Şifre 4 farklı rakam. Kır, liste çıksın!': ['The code is 4 different digits. Crack it, release the list!', 'Le code a 4 chiffres différents. Casse-le !', 'De code is 4 verschillende cijfers. Kraak hem!', 'Der Code hat 4 verschiedene Ziffern. Knack ihn!', 'Код — 4 разные цифры. Взломай!'],
+    'Tahmin: {0} · Süre: {1} · Tur: {2} · ⭐ çöz · ⭐ ilk turda · ⭐ en çok {3} tahmin': ['Guesses: {0} · Time: {1} · Round: {2} · ⭐ solve · ⭐ first round · ⭐ at most {3} guesses', 'Essais : {0} · Temps : {1} · Manche : {2} · ⭐ résoudre · ⭐ 1re manche · ⭐ au plus {3} essais', 'Pogingen: {0} · Tijd: {1} · Ronde: {2} · ⭐ oplossen · ⭐ eerste ronde · ⭐ hoogstens {3} pogingen', 'Versuche: {0} · Zeit: {1} · Runde: {2} · ⭐ lösen · ⭐ erste Runde · ⭐ höchstens {3} Versuche', 'Попыток: {0} · Время: {1} · Раунд: {2} · ⭐ решить · ⭐ с первого раунда · ⭐ не больше {3} попыток'],
+    'Şifre 4 farklı rakam. Az tahmin + hızlı çözüm = çok puan!': ['4 different digits. Fewer guesses + faster = more points!', '4 chiffres différents. Moins d\'essais + plus vite = plus de points !', '4 verschillende cijfers. Minder pogingen + sneller = meer punten!', '4 verschiedene Ziffern. Weniger Versuche + schneller = mehr Punkte!', '4 разные цифры. Меньше попыток + быстрее = больше очков!'],
     'doğru yer': ['right spot', 'bonne place', 'goede plek', 'richtige Stelle', 'на месте'],
     'var, yeri yanlış': ['in it, wrong spot', 'présent, mal placé', 'zit erin, verkeerde plek', 'drin, falsche Stelle', 'есть, не там'],
     'yok': ['not in it', 'absent', 'zit er niet in', 'nicht drin', 'нет'],
@@ -633,8 +632,10 @@ const D = {
     'EV SAHİBİ BAŞLATACAK': ['THE HOST WILL START', 'L\'HÔTE VA LANCER', 'DE HOST START', 'DER GASTGEBER STARTET', 'ЗАПУСТИТ ХОЗЯИН'],
     'Ev sahibi sonraki bölümü seçecek.': ['The host will pick the next level.', 'L\'hôte choisira le niveau suivant.', 'De host kiest het volgende level.', 'Der Gastgeber wählt das nächste Level.', 'Следующий уровень выберет хозяин.'],
     'YAKALANDIN! ARKADAŞININ YANINDA DOĞACAKSIN...': ['BUSTED! YOU\'LL RESPAWN NEXT TO YOUR FRIEND...', 'ATTRAPÉ ! TU VAS RÉAPPARAÎTRE PRÈS DE TON AMI...', 'BETRAPT! JE KOMT TERUG NAAST JE VRIEND...', 'ERWISCHT! DU KOMMST NEBEN DEINEM FREUND ZURÜCK...', 'ПОПАЛСЯ! ВОЗРОДИШЬСЯ РЯДОМ С ДРУГОМ...'],
-    // --- DÜNYA SIRALAMASI (leaderboard.js; 2D js/leaderboard.js ile aynı yazılar) ---
+    // --- DÜNYA SIRALAMASI (leaderboard.js) ---
     '🌍 SIRALAMA': ['🌍 RANKING', '🌍 CLASSEMENT', '🌍 RANGLIJST', '🌍 RANGLISTE', '🌍 РЕЙТИНГ'],
+    'TOPLAM': ['TOTAL', 'TOTAL', 'TOTAAL', 'GESAMT', 'ИТОГО'],
+    '{0}. BÖLÜM': ['LEVEL {0}', 'NIVEAU {0}', 'LEVEL {0}', 'LEVEL {0}', 'УРОВЕНЬ {0}'],
     'DÜNYA SIRALAMASI': ['WORLD RANKING', 'CLASSEMENT MONDIAL', 'WERELDRANGLIJST', 'WELTRANGLISTE', 'МИРОВОЙ РЕЙТИНГ'],
     'Dünya sıralamasına girmek için adını yaz:': ['Type your name to join the world ranking:', 'Écris ton nom pour entrer dans le classement mondial :', 'Typ je naam om op de wereldranglijst te komen:', 'Gib deinen Namen ein, um in die Weltrangliste zu kommen:', 'Впиши своё имя, чтобы попасть в мировой рейтинг:'],
     'Adın': ['Your name', 'Ton nom', 'Je naam', 'Dein Name', 'Твоё имя'],

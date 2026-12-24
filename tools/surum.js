@@ -1,5 +1,5 @@
 // Yayından önce çalıştır: node tools/surum.js
-// 2D ve 3D aynı sürümü taşır: 1.41 → 1.42 → 1.43 ... (version.txt, bütün ?v= numaraları, 3d/js/main.js VER) ve sw.js'teki sürüm ile dosya listesi yenilenir.
+// Oyun 3d/ klasöründedir; js/ içinde onun kullandığı ortak dosyalar var. Sürüm: 1.41 → 1.42 → 1.43 ... (version.txt, bütün ?v= numaraları, 3d/js/main.js VER) ve sw.js'teki sürüm ile dosya listesi yenilenir.
 // Belli bir sürüme geçmek için: node tools/surum.js 2.0
 // Sürümü artırmadan yalnızca sw.js listesini yenilemek için: node tools/surum.js --liste
 const fs = require('fs'), path = require('path');
@@ -12,8 +12,6 @@ const next = v => { const [a, b] = v.split('.'); return `${a}.${+b + 1}`; };   /
 const v2 = asked || (process.argv.includes('--liste') ? now : next(now)), v3 = v2;
 
 write('version.txt', v2 + '\n'); write('3d/version.txt', v3 + '\n');
-write('index.html', read('index.html').replace(/\?v=[\d.]+/g, '?v=' + v2));
-// 3D sayfası 2D'nin bazı dosyalarını da kullanır (../js/...): onlar 2D sürümünü taşır, böylece önbellekte tek kopya olur
 write('3d/index.html', read('3d/index.html').replace(/(["'])([^"']+)\?v=[\d.]+/g, (m, q, f) => `${q}${f}?v=${f.startsWith('../') ? v2 : v3}`));
 const mods = ls('3d/js', /\.js$/);
 for (const f of mods) {
@@ -39,4 +37,4 @@ const list = a => '[\n' + a.map(f => `    '${f}'`).join(',\n') + '\n]';
 write('sw.js', read('sw.js').replace(/const VERSION = '[^']*'/, `const VERSION = '${v2}'`)
     .replace(/const CORE = \[[^\]]*\]/, 'const CORE = ' + list([...core]))
     .replace(/const MEDIA = \[[^\]]*\]/, 'const MEDIA = ' + list(media)));
-console.log(`Sürüm ${v2} (2D ve 3D) · sw.js: ${core.size} dosya + ${media.length} ses`);
+console.log(`Sürüm ${v2} · sw.js: ${core.size} dosya + ${media.length} ses`);
