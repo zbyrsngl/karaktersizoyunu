@@ -5,11 +5,11 @@
 //   10 Saraçhane: sloganlar, miting otobüsü, pankartlı öğrenciler, tencere çalanlar, İPTAL damgalı dev sandık, simit-çay, ambulans, meşaleler
 // (3, 4, 7, 8, 9: sahneleri kendi dosyalarında; 6 uçuş: flight_fx.js)
 import * as THREE from '../vendor/three.module.min.js';
-import { HW, ARENA, signBoard } from './world.js?v=1.42';
-import { box } from './util.js?v=1.42';
-import { G } from './state.js?v=1.42';
-import { beep } from './audio.js?v=1.42';
-import { Batch, crowd, poseCycle, bubbleTalk, looks, HOLD, table, chair, mat4, rand } from './decor.js?v=1.42';
+import { HW, ARENA, signBoard } from './world.js?v=1.43';
+import { box } from './util.js?v=1.43';
+import { G } from './state.js?v=1.43';
+import { beep } from './audio.js?v=1.43';
+import { Batch, crowd, poseCycle, bubbleTalk, looks, HOLD, table, chair, mat4, rand } from './decor.js?v=1.43';
 
 export function extraScenes(scene, W, L) {
     const f = { 1: gezi, 2: aralik, 5: temmuz, 10: sarachane }[L.id];
@@ -143,9 +143,9 @@ function potBangers(scene, W, x, z) {
     let t0 = 0;
     W.movers.push((dt, t) => {
         const p = G.player; if (!p || G.state !== 'play' || Math.hypot(p.pos.x - x, p.pos.z - z) > 26) return;
-        if (t - t0 > 0.44) { t0 = t; beep('pan'); }
+        if (t % 22 < 2.6 && Math.abs(t - t0) > 0.44) { t0 = t; beep('pan'); }   // ara sıra kısa bir tın tın
     });
-    bubbleTalk(scene, W, [[{ x, y: 2.6, z }, 'TIN TIN TIN!', 1.6]], { gap: 2.4, near: 26 });
+    bubbleTalk(scene, W, [[{ x, y: 2.6, z }, 'TIN TIN TIN!', 1.6]], { gap: 7, near: 26 });
 }
 // Dev sandık: üstünde kırmızı "İPTAL" damgası
 function ballotBox(scene, x, z) {

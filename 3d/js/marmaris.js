@@ -2,16 +2,16 @@
 // koy, yatlar, kale ve çamlı dağlar; sağda palmiyeler ve balkonlu oteller) → büyük otelin önündeki meydan.
 // Ölçüler ve çarpışmalar world.js / streets.js / level5.js'te. Koyun ötesindeki her şey suyun altına ters kopyayla yansır.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.42';
-import { canvasTex } from './util.js?v=1.42';
-import { bakeSky, skyDome, rockTexture } from './canyon.js?v=1.42';
-import { makeSmoke } from './jets.js?v=1.42';
-import { poseCycle, looks, HOLD } from './decor.js?v=1.42';
-import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=1.42';
-import { slot, camBox, camBoxes, Paint, Mesher, std, ground, litGlass, GLASSW, wall, clothMesh, flagTR, foliageMat, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.42';
-import { VATAN, mats as nightMats, flood, streetLamp, shopSign, makeHalo, haloFrame } from './vatan.js?v=1.42';
-import { gable, LEAF, boat } from './bogaz.js?v=1.42';
-import { KOPRU, heli, beam, boxUV } from './kopru.js?v=1.42';
+import { G } from './state.js?v=1.43';
+import { canvasTex } from './util.js?v=1.43';
+import { bakeSky, skyDome, rockTexture } from './canyon.js?v=1.43';
+import { makeSmoke } from './jets.js?v=1.43';
+import { poseCycle, looks, HOLD } from './decor.js?v=1.43';
+import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=1.43';
+import { slot, camBox, camBoxes, Paint, Mesher, std, ground, litGlass, GLASSW, wall, clothMesh, flagTR, foliageMat, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.43';
+import { VATAN, mats as nightMats, flood, streetLamp, shopSign, makeHalo, haloFrame } from './vatan.js?v=1.43';
+import { gable, LEAF, boat } from './bogaz.js?v=1.43';
+import { KOPRU, heli, beam, boxUV } from './kopru.js?v=1.43';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const MOON = new THREE.Vector3(-0.66, 0.40, -0.64).normalize();

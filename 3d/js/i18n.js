@@ -20,6 +20,7 @@ const IDX = LANGS.indexOf(lang) - 1;   // sözlükte tr yok: en=0, fr=1, nl=2, d
 const D = {
     // --- MENÜ, HUD, PANELLER ---
     'OYUNU BAŞLAT': ['START GAME', 'LANCER LE JEU', 'SPEL STARTEN', 'SPIEL STARTEN', 'НАЧАТЬ ИГРУ'],
+    'BÖLÜM HAZIRLANIYOR…': ['PREPARING LEVEL…', 'PRÉPARATION DU NIVEAU…', 'LEVEL WORDT VOORBEREID…', 'LEVEL WIRD VORBEREITET…', 'ПОДГОТОВКА УРОВНЯ…'],
     'DURAKLATILDI': ['PAUSED', 'PAUSE', 'GEPAUZEERD', 'PAUSIERT', 'ПАУЗА'],
     'DEVAM ET': ['CONTINUE', 'CONTINUER', 'VERDER', 'WEITER', 'ПРОДОЛЖИТЬ'],
     '↻ BÖLÜMÜ BAŞTAN BAŞLAT': ['↻ RESTART LEVEL', '↻ RECOMMENCER LE NIVEAU', '↻ LEVEL OPNIEUW', '↻ LEVEL NEU STARTEN', '↻ НАЧАТЬ УРОВЕНЬ ЗАНОВО'],

@@ -3,7 +3,7 @@
 // başa sarar: oyun sırasında işlemciye yük binmez, telefonda da akar. Uçak hep merkezde durur; yer altından akar ve
 // kanyonun kıvrımına göre döner (kanyon uçağın olduğu yerde hep -Z yönüne bakar).
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.42';
+import { G } from './state.js?v=1.43';
 
 const LEN = 2400, CHUNK = 200, N = LEN / CHUNK;      // döngü boyu ve parça boyu (m)
 const WATER = -28;                                    // suyun yüksekliği
@@ -185,14 +185,25 @@ void main(){
     }
     gl_FragColor=vec4(c,1.);
 }`;
+// Bütün bölümler aynı gök gölgelendiricisini kullanır: bir kez derlenir, silinmez. prepSky: dünyadan önce arkada derler (main.js)
+let skyS = null;
+function skyScene() {
+    if (skyS) return skyS;
+    const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new THREE.Scene();
+    const m = new THREE.ShaderMaterial({ uniforms: { uSun: { value: SUN }, uWarm: { value: 0 }, uNight: { value: 0 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: SKY_FRAG, depthTest: false });
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; sc.add(q);
+    return skyS = { cam, sc, m };
+}
+export function prepSky(renderer) {
+    const { sc, cam } = skyScene(), rt = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false }), old = renderer.getRenderTarget(); renderer.setRenderTarget(rt);
+    try { return renderer.compileAsync(sc, cam); } finally { renderer.setRenderTarget(old); rt.dispose(); }
+}
 export function bakeSky(renderer, sun = SUN, warm = 0, night = 0) {
     const W = 2048, H = 1024, rt = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false });
-    const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new THREE.Scene();
-    const m = new THREE.ShaderMaterial({ uniforms: { uSun: { value: sun }, uWarm: { value: warm }, uNight: { value: night } }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: SKY_FRAG, depthTest: false });
-    const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; sc.add(q);
+    const { cam, sc, m } = skyScene(); m.uniforms.uSun.value = sun; m.uniforms.uWarm.value = warm; m.uniforms.uNight.value = night;
     const old = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.render(sc, cam);
     const px = new Uint8Array(W * H * 4); renderer.readRenderTargetPixels(rt, 0, 0, W, H, px);   // okunup saklanır: telefon grafik belleğini geri alsa da gök kaybolmaz
-    renderer.setRenderTarget(old); rt.dispose(); m.dispose(); q.geometry.dispose();
+    renderer.setRenderTarget(old); rt.dispose();
     const t = new THREE.DataTexture(px, W, H); t.colorSpace = THREE.SRGBColorSpace; t.mapping = THREE.EquirectangularReflectionMapping;
     t.magFilter = t.minFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true;
     return t;

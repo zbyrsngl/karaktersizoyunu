@@ -1,7 +1,7 @@
 // HIRHIZ 3D — 6. bölümün uçakları: kesitlerden örülen savaş jetleri (kamuflaj, altın kokpit, art yakıcı), tanker uçak
 // ve yumuşak duman / alev parçacıkları. Geometri ve malzemeler bir kez kurulur, bütün jetler paylaşır.
 import * as THREE from '../vendor/three.module.min.js';
-import { canvasTex, rand } from './util.js?v=1.42';
+import { canvasTex, rand } from './util.js?v=1.43';
 
 // --- GEOMETRİ ARAÇLARI ---
 // Kesitlerden gövde: [z, x, y, yarı en, üst yükseklik, alt yükseklik, köşelilik (2 = elips, 4 = kutuya yakın)]

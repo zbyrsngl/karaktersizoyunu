@@ -283,3 +283,11 @@ body.rush #hud .hud-r .hud-row:not(#rush-time) { display: none; }
     .stars { font-size: 28px; margin: 2px 0; }
     .score-big { font-size: 22px; }
 }
+
+/* Bölüm hazırlanırken (main.js openLevel). Halka yalnız transform ile döner: ana döngü meşgulken de akar */
+#loading { position: fixed; inset: 0; z-index: 1400; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; text-align: center; background: #0b1020; color: #f8fafc; }
+#loading[hidden] { display: none; }
+#loading b { font: 900 clamp(20px, 4vw, 34px) Arial, sans-serif; color: #fde047; }
+#loading span { font: bold 15px Arial, sans-serif; color: #cbd5e1; }
+#loading .spin { width: 54px; height: 54px; border-radius: 50%; border: 6px solid #334155; border-top-color: #fde047; animation: load-spin .9s linear infinite; will-change: transform; }
+@keyframes load-spin { to { transform: rotate(360deg); } }

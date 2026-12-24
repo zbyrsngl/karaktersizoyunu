@@ -7,16 +7,16 @@
 // hasar aldıkça motordan duman ve kıvılcım; yenilince patlamalar ve tankından fışkıran su.
 // Yenilince enkaz katı olur: üstüne çıkılır, çıkan HIRHIZ Türk bayrağı sallar (bölüm sonu sahnesi bunu bekler, en çok 15 sn).
 import * as THREE from '../vendor/three.module.min.js';
-import { tr } from './i18n.js?v=1.42';
-import { G, diff, addScore, toast } from './state.js?v=1.42';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=1.42';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.42';
-import { playSfx, hiss, siren } from './audio.js?v=1.42';
-import { groundAt } from './physics.js?v=1.42';
-import { makeCloud } from './hazards.js?v=1.42';
-import { rbox as box, mat, canvasTex, fitText, angDiff, dampAngle, clamp, rand, AABB } from './util.js?v=1.42';
-import { ARENA } from './world.js?v=1.42';
-import { showBossBar, setBossBar } from './boss_core.js?v=1.42';
+import { tr } from './i18n.js?v=1.43';
+import { G, diff, addScore, toast } from './state.js?v=1.43';
+import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=1.43';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.43';
+import { playSfx, hiss, siren } from './audio.js?v=1.43';
+import { groundAt } from './physics.js?v=1.43';
+import { makeCloud } from './hazards.js?v=1.43';
+import { rbox as box, mat, canvasTex, fitText, angDiff, dampAngle, clamp, rand, AABB } from './util.js?v=1.43';
+import { ARENA } from './world.js?v=1.43';
+import { showBossBar, setBossBar } from './boss_core.js?v=1.43';
 
 const HX = 1.3, HZ = 3.1, ROOF = 2.3;          // gövdenin yarı eni, yarı boyu, tavan yüksekliği
 const WATER_G = 19, GAS_G = 19, FIRE = 2.0;
@@ -58,7 +58,7 @@ function buildToma() {
     const lampB = box(0.4, 0.16, 0.25, '#3b82f6', -0.5, 2.3, 2.2, false), lampR = box(0.4, 0.16, 0.25, '#ef4444', 0.5, 2.3, 2.2, false);
     body.add(lampB, lampR);
     // Tepe lambası ışığı (mavi/kırmızı döner) ve far hüzmeleri
-    const beacon = new THREE.PointLight('#3b82f6', 9, 16, 1.6); beacon.position.set(0, 2.8, 2.2); body.add(beacon);
+    const beacon = new THREE.Object3D(); beacon.position.set(0, 2.8, 2.2); body.add(beacon);   // ışığın yeri; ışık ortak (grenade.js G.spare)
     const beamM = new THREE.MeshBasicMaterial({ color: '#fef9c3', transparent: true, opacity: 0.06, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
     [-0.9, 0.9].forEach(x => { const c = new THREE.Mesh(new THREE.ConeGeometry(0.9, 5, 12, 1, true), beamM); c.rotation.x = -Math.PI / 2; c.position.set(x, 1.0, 5.6); body.add(c); });
     // Gerçek araç ayrıntıları: önde çelik kepçe, ızgara, çamurluklar, aynalar, yan merdiven, tank kenarları, jantlar, kapılar
@@ -132,7 +132,7 @@ function updateToma(b, dt) {
     // Lambalar yanıp söner
     const blink = Math.floor(G.time * 5) % 2;
     m.lampB.material = mat(blink ? '#60a5fa' : '#1e3a8a'); m.lampR.material = mat(blink ? '#7f1d1d' : '#ef4444');
-    m.beacon.color.set(blink ? '#3b82f6' : '#ef4444'); m.beacon.intensity = b.dead ? 0 : 9;
+    const L = G.spare; if (L && !L.userData.blast) { m.beacon.getWorldPosition(L.position); L.distance = 16; L.color.set(blink ? '#3b82f6' : '#ef4444'); L.intensity = b.dead ? 0 : 9; }
     updatePuddles(dt);
     // egzoz dumanı (hareket ederken), hasarlıyken motordan duman ve kıvılcım
     if (!b.dead) {

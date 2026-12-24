@@ -2,13 +2,13 @@
 // sağda yamaçta köşkler) → mermer avlu ve ışıklandırılmış saray gibi villa. Ölçüler ve çarpışmalar world.js / streets.js'te.
 // Deniz: gökyüzü dokusunu yansıtır; karşı kıyı, köprü ve cami suyun altına ters bir kopyayla yansır (sahne ikinci kez çizilmez).
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.42';
-import { canvasTex, fitText } from './util.js?v=1.42';
-import { bakeSky, skyDome, rockTexture } from './canyon.js?v=1.42';
-import { makeSmoke } from './jets.js?v=1.42';
-import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.42';
-import { slot, camBox, camBoxes, Paint, Mesher, std, ground, litGlass, GLASSW, wall, clothMesh, flagTR, treeGeo, foliageMat, leafTex, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.42';
-import { VATAN, mats as nightMats, flood, streetLamp, shopSign, policeLights, makeHalo, haloFrame, ex } from './vatan.js?v=1.42';
+import { G } from './state.js?v=1.43';
+import { canvasTex, fitText } from './util.js?v=1.43';
+import { bakeSky, skyDome, rockTexture } from './canyon.js?v=1.43';
+import { makeSmoke } from './jets.js?v=1.43';
+import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.43';
+import { slot, camBox, camBoxes, Paint, Mesher, std, ground, litGlass, GLASSW, wall, clothMesh, flagTR, treeGeo, foliageMat, leafTex, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.43';
+import { VATAN, mats as nightMats, flood, streetLamp, shopSign, policeLights, makeHalo, haloFrame, ex } from './vatan.js?v=1.43';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const SUN = new THREE.Vector3(-0.50, 0.30, -0.81).normalize();

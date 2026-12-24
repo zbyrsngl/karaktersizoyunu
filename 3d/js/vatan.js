@@ -3,14 +3,14 @@
 // Islak yol: caddenin iki yanı ve Emniyet'in cephesi bir kez düz resim olarak çizilir; asfalt, bakış ışınının o cepheye değdiği yeri
 // okur (yansıma ışık ve tabelalarla birebir oturur, sahne ikinci kez çizilmez).
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.42';
-import { canvasTex, fitText } from './util.js?v=1.42';
-import { tr } from './i18n.js?v=1.42';
-import { bakeSky, skyDome } from './canyon.js?v=1.42';
-import { makeSmoke } from './jets.js?v=1.42';
-import { poseCycle, looks, HOLD } from './decor.js?v=1.42';
-import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.42';
-import { slot, camBox, camBoxes, Paint, Mesher, materials, std, litGlass, GLASSW, wall, clothMesh, flagTR, treeGeo, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.42';
+import { G } from './state.js?v=1.43';
+import { canvasTex, fitText } from './util.js?v=1.43';
+import { tr } from './i18n.js?v=1.43';
+import { bakeSky, skyDome } from './canyon.js?v=1.43';
+import { makeSmoke } from './jets.js?v=1.43';
+import { poseCycle, looks, HOLD } from './decor.js?v=1.43';
+import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.43';
+import { slot, camBox, camBoxes, Paint, Mesher, materials, std, litGlass, GLASSW, wall, clothMesh, flagTR, treeGeo, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.43';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const MOON = new THREE.Vector3(0.34, 0.86, 0.38).normalize();
@@ -55,6 +55,17 @@ pud=smoothstep(${(0.60 - puddle * 0.22).toFixed(3)},${(0.68 - puddle * 0.2).toFi
     };
     m.customProgramCacheKey = () => 'wet' + puddle;
     return m;
+}
+// Bölüm açılırken: gölgelendiricileri arkada derlenince çizilir (yukle.js); G.bakes yoksa hemen
+export function queueElev(scene, owner, pts = []) {
+    if (WET.owner === owner) return;
+    const hide = v => pts.forEach(p => { p.visible = v; }), run = () => { hide(false); scene.updateMatrixWorld(true); bakeElev(G.renderer, scene); hide(true); WET.owner = owner; };
+    if (!G.bakes) { run(); return; }
+    G.bakes.push({ run, prep() {   // çizimle aynı koşullar: dokuya çizim, sis yok
+        const R = G.renderer, old = R.getRenderTarget(), fog = scene.fog, rt = ELEV.rt || (ELEV.rt = new THREE.WebGLRenderTarget(4, 4)); rt.texture.colorSpace = THREE.SRGBColorSpace;
+        scene.updateMatrixWorld(true); scene.fog = null; R.setRenderTarget(rt);
+        try { return R.compileAsync(scene, new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 60)); } finally { R.setRenderTarget(old); scene.fog = fog; }
+    } });
 }
 // Caddenin yan görünüşlerini ve Emniyet'in cephesini dokulara çizer
 export function bakeElev(renderer, scene) {
@@ -342,7 +353,7 @@ export const VATAN = {
         bakeStatic(G.renderer, w.casters, MOON, { x0: -34, x1: 34, z0: 112, z1: -262, h: 24 }, COARSE ? 1024 : 1536, 4096);
         LOOK.uNight.value = 1; LOOK.uExpo.value = 1.25;
         scene.onBeforeRender = (r, s, cam) => { lookFrame(cam); w.dome.position.setFromMatrixPosition(cam.matrixWorld); if (cam.isPerspectiveCamera) w.halo.material.uniforms.h.value = r.domElement.height * 0.5 * cam.projectionMatrix.elements[5]; };
-        if (WET.owner !== 'vatan') { scene.updateMatrixWorld(true); bakeElev(G.renderer, scene); WET.owner = 'vatan'; }   // 10. bölüm de aynı dokuları kullanır
+        queueElev(scene, 'vatan');   // 10. bölüm de aynı dokuları kullanır
         rain(scene);
         // kaldırımda ve meydanda gazeteciler, meraklılar: flaşlar patlar
         const F = (a, b) => a + Math.random() * (b - a), folk = (n, f) => Array.from({ length: COARSE ? Math.ceil(n * 0.6) : n }, (_, i) => ({ ...looks.press(), jacket: ['#1f2937', '#3b2f2a', '#22324a', '#2f3b33', '#4a3a2a', '#3a3a3c'][Math.random() * 6 | 0], hair: Math.random() < 0.5 ? '#292524' : '#6b4a2c', s: 0.94 + Math.random() * 0.14, hold: [HOLD.camera, HOLD.phone, HOLD.mic, null][i % 4], ...f() }));

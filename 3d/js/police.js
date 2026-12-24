@@ -6,14 +6,14 @@
 //   KÖPRÜNÜN ÜSTÜNDEKİ SINAYPIRCI: köprüde diz çöker; kırmızı lazerle seni izler, lazer yanıp sönünce kilitlenmiştir → kaç!
 // Rüşvet destesiyle (nişanlı atış) yenilen polis parayı alıp gider: "DOSYA KAPANDI!"
 import * as THREE from '../vendor/three.module.min.js';
-import { limb, walkPose, labelTorso } from './models.js?v=1.42';
-import { G, diff } from './state.js?v=1.42';
-import { hurtPlayer, blockFx } from './player.js?v=1.42';
-import { burst, addTrauma } from './fx.js?v=1.42';
-import { playSfx, beep } from './audio.js?v=1.42';
-import { makeCloud } from './hazards.js?v=1.42';
-import { rbox as box, bodyPart, mat, canvasTex, fitText, angDiff, dampAngle, rand } from './util.js?v=1.42';
-import { TYPES, patrol, keepRange, stepToward, go, finish, stun, shieldFacing, midPoint, handPos, shootStraight, shootAt, throwLob } from './enemies.js?v=1.42';
+import { limb, walkPose, labelTorso } from './models.js?v=1.43';
+import { G, diff } from './state.js?v=1.43';
+import { hurtPlayer, blockFx } from './player.js?v=1.43';
+import { burst, addTrauma } from './fx.js?v=1.43';
+import { playSfx, beep } from './audio.js?v=1.43';
+import { makeCloud } from './hazards.js?v=1.43';
+import { rbox as box, bodyPart, mat, canvasTex, fitText, angDiff, dampAngle, rand } from './util.js?v=1.43';
+import { TYPES, patrol, keepRange, stepToward, go, finish, stun, shieldFacing, midPoint, handPos, shootStraight, shootAt, throwLob } from './enemies.js?v=1.43';
 
 // --- MODELLER ---
 const UNI = '#1e40af', UNI_D = '#172554', ARM = '#1e3a8a', SKIN = '#e8b48f';

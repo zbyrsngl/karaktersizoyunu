@@ -1,23 +1,24 @@
 // HIRHIZ 3D: HALK — pencere ve balkonlardaki insanlar, öldürülebilen çevre insanları, kan, yumurta/domates izi, yıkılan binalar.
-//   Balkondakiler: tencereleri birbirine vurur, yumurta ya da domates atar (düştüğü yerde iz kalır), bağırıp söylenir.
+//   Balkondakiler (az kişi, ayrıntılı model: citizen): çoğu seyreder, çay içer; biri ara sıra tencere çalar, birkaçı yumurta ya da domates atar.
+//   Bağırma seyrektir. Söylenmelerin bir kısmı yoldaki kalabalığın üstünde sessiz balon olarak çıkar (streetTalk).
 //   El bombası: yakınındaki herkes ölür (balkondakiler, yol kenarındaki kalabalıklar); binaya çarparsa bina çöker.
 //   Ölen kimse kaybolmaz: yüzüstü yere uzanır, altında kan büyür (düşmanlar da: enemies.js updateDead → layBlood).
-// Çizim: bütün insanlar tek InstancedMesh'tir (her kişi ~15-30 yuvarlak kutu); hareketlinin matrisleri yeniden hesaplanır, durağanınki saklanır.
+// Çizim: bütün insanlar üç InstancedMesh'tir (yuvarlak kutu, küre, silindir); hareketlinin matrisleri yeniden hesaplanır, durağanınki saklanır.
 // Kalabalıklar (decor.js crowd/poseCycle) tek ağ olarak kalır; ölen kişinin köşeleri ağda büzülür, yerine buradan bir ceset konur.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, toast } from './state.js?v=1.42';
-import { person, looks, HOLD, CROWDS, SKINS, pick } from './decor.js?v=1.42';
-import { roundVerts, rebakeStatic } from './look.js?v=1.42';
-import { makeSmoke } from './jets.js?v=1.42';
-import { burst, floatText, addTrauma } from './fx.js?v=1.42';
-import { playSfx, clang, splatSound, hiss, shout } from './audio.js?v=1.42';
-import { canvasTex, textSprite, disposeSprite, clamp } from './util.js?v=1.42';
-import { groundAt } from './physics.js?v=1.42';
-import { shieldBlocks, blockFx } from './player.js?v=1.42';
+import { G, toast } from './state.js?v=1.43';
+import { person, looks, CROWDS, SKINS, TALK, pick } from './decor.js?v=1.43';
+import { roundVerts, rebakeStatic } from './look.js?v=1.43';
+import { makeSmoke } from './jets.js?v=1.43';
+import { burst, floatText, addTrauma } from './fx.js?v=1.43';
+import { playSfx, clang, splatSound, hiss, shout } from './audio.js?v=1.43';
+import { canvasTex, textSprite, disposeSprite, clamp } from './util.js?v=1.43';
+import { groundAt } from './physics.js?v=1.43';
+import { shieldBlocks, blockFx } from './player.js?v=1.43';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const MAX_BOX = COARSE ? 2600 : 5200, DRAW = COARSE ? 44 : 64, MAX_BLOOD = 260, MAX_SPLAT = 90;
-const RESIDENTS = COARSE ? 26 : 46;
+const MAX_BALL = COARSE ? 700 : 1100, MAX_CYL = 160, RESIDENTS = COARSE ? 8 : 13;
 const rnd = (a, b) => a + Math.random() * (b - a);
 let S = null;   // bu sahnenin halkı
 
@@ -33,15 +34,20 @@ function unitGeo() {
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _c = new THREE.Color(), cols = new Map();
 const rgb = c => { let v = cols.get(c); if (!v) { _c.set(c); cols.set(c, v = [_c.r, _c.g, _c.b]); } return v; };
 class Rec {
-    constructor() { this.m = []; this.c = []; }
-    box(M, w, h, d, color, ox = 0, oy = 0, oz = 0, rx = 0, ry = 0, rz = 0) {
+    constructor() { this.k = [0, 1, 2].map(() => ({ m: [], c: [] })); }
+    clear() { this.k.forEach(q => { q.m.length = q.c.length = 0; }); return this; }
+    done() { return this.k.map(q => ({ m: Float32Array.from(q.m), c: Float32Array.from(q.c), n: q.c.length / 3 })); }
+    box(...a) { return this.put(0, ...a); }
+    ball(...a) { return this.put(1, ...a); }
+    cyl(...a) { return this.put(2, ...a); }
+    put(kind, M, w, h, d, color, ox = 0, oy = 0, oz = 0, rx = 0, ry = 0, rz = 0) {
         _m.compose(_p.set(ox, oy, oz), rx || ry || rz ? _q.setFromEuler(_e.set(rx, ry, rz)) : _q.identity(), _s.set(w, h, d)).premultiply(M);
-        const e = _m.elements, o = this.m.length; for (let i = 0; i < 16; i++) this.m[o + i] = e[i];
-        const c = rgb(color); this.c.push(c[0], c[1], c[2]); return this;
+        const e = _m.elements, K = this.k[kind], o = K.m.length; for (let i = 0; i < 16; i++) K.m[o + i] = e[i];
+        const c = rgb(color); K.c.push(c[0], c[1], c[2]); return this;
     }
 }
 const rec = new Rec();
-function bake(p) { rec.m.length = 0; rec.c.length = 0; person(rec, p.o); p.m = Float32Array.from(rec.m); p.c = Float32Array.from(rec.c); p.n = p.c.length / 3; }
+function bake(p) { rec.clear(); if (p.o.lux) citizen(rec, p.o); else person(rec, p.o); p.k = rec.done(); }
 
 // o: decor.js person() seçenekleri; brain(p, dt, t): her adımda pozu değiştirir (yoksa durağan)
 export function addPerson(o, brain = null, extra = {}) {
@@ -52,24 +58,24 @@ export function addPerson(o, brain = null, extra = {}) {
 }
 export const livePose = () => ({ hip: 0.86, tilt: 0, thigh: 0, knee: 0, armL: [0, 0.08], armR: [0, -0.08], elL: 0, elR: 0, thL: 0, thR: 0, knL: 0, knR: 0, roll: 0, turn: 0 });
 
-function makePeopleMesh() {
-    const m = new THREE.InstancedMesh(unitGeo(), new THREE.MeshLambertMaterial(), MAX_BOX);
-    m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX_BOX * 3), 3);
+const BALL = new THREE.SphereGeometry(0.5, COARSE ? 12 : 16, COARSE ? 8 : 11), CYL = new THREE.CylinderGeometry(0.5, 0.5, 1, COARSE ? 12 : 18);
+function makePeopleMesh(geo, max) {
+    const m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial(), max);
+    m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.instanceColor.setUsage(THREE.DynamicDrawUsage);
-    m.frustumCulled = false; m.castShadow = !COARSE; m.count = 0; m.userData.halk = true; return m;
+    m.frustumCulled = false; m.castShadow = !COARSE; m.count = 0; m.userData = { halk: true, max }; return m;
 }
 const _f = new THREE.Vector3();
 function drawPeople() {
-    const M = S.mesh, A = M.instanceMatrix.array, C = M.instanceColor.array, c = G.camera.position; let n = 0;
+    const c = G.camera.position, n = [0, 0, 0];
     G.camera.getWorldDirection(_f);
     for (const p of S.people) {
         if (p.hidden) continue;
         const dx = p.x - c.x, dy = p.y - c.y, dz = p.z - c.z, d = Math.hypot(dx, dy, dz); p.far = d;
         if (d > DRAW || (d > 7 && dx * _f.x + dy * _f.y + dz * _f.z < d * 0.25)) continue;   // uzakta ya da arkada
-        if (n + p.n > MAX_BOX) break;
-        A.set(p.m, n * 16); C.set(p.c, n * 3); n += p.n;
+        p.k.forEach((q, i) => { const M = S.mesh[i]; if (!q.n || n[i] + q.n > M.userData.max) return; M.instanceMatrix.array.set(q.m, n[i] * 16); M.instanceColor.array.set(q.c, n[i] * 3); n[i] += q.n; });
     }
-    M.count = n; M.instanceMatrix.needsUpdate = M.instanceColor.needsUpdate = true;
+    S.mesh.forEach((M, i) => { M.count = n[i]; M.instanceMatrix.needsUpdate = M.instanceColor.needsUpdate = true; });
 }
 
 // ------------------------------------------------------------------ KAN VE YUMURTA / DOMATES İZLERİ
@@ -266,13 +272,70 @@ function restoreBuilding(b) {
     if (b.rubble) { S.scene.remove(b.rubble); b.rubble.dispose(); b.rubble = null; } if (b.frames) b.frames.hidden = false; b.parts = b.inst = null; S.dirty = true;
 }
 
+// ------------------------------------------------------------------ BALKON SAKİNİNİN MODELİ
+// Yuvarlak hatlı insan: küre ve silindirlerden (kind 1, 2). Eklemler decor.js figure() ile aynıdır: aynı pozlar, aynı ölüm.
+const JJ = (p, x, y, z, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(1, 1, 1)).premultiply(p);
+const _re = new THREE.Euler(0, 0, 0, 'YXZ');
+function citizen(b, o) {
+    const P = o.pose, k = o.s || 1, { skin, shirt, pants, lux: L } = o, mo = o.mouth || 0, B = (M, ...a) => b.ball(M, ...a);
+    const root = new THREE.Matrix4().compose(_p.set(o.x, o.y || 0, o.z), _q.setFromEuler(_re.set(o.pitch || 0, o.yaw || 0, 0)), _s.set(k, k, k));
+    const pel = JJ(root, 0, P.hip, 0), hip = JJ(pel, 0, 0, 0, P.tilt);
+    if (!o.half) {
+        [-1, 1].forEach(s => { const th = JJ(pel, s * 0.095, 0, 0, (s < 0 ? P.thL : P.thR) ?? P.thigh), kn = JJ(th, 0, -0.42, 0, (s < 0 ? P.knL : P.knR) ?? P.knee); B(th, 0.19, 0.56, 0.21, pants, 0, -0.18, 0); B(kn, 0.145, 0.52, 0.16, o.skirt ? '#3b332f' : pants, 0, -0.17, 0); B(kn, 0.125, 0.1, 0.27, '#2a211d', 0, -0.41, 0.05); });
+        if (o.skirt && !P.thL && !P.thR) { b.cyl(pel, 0.4, 0.62, 0.32, o.skirt, 0, -0.33, 0); B(pel, 0.42, 0.3, 0.33, o.skirt, 0, -0.02, 0); }
+    }
+    // gövde: bel, göğüs, omuzlar, boyun
+    b.cyl(hip, 0.32, 0.3, 0.2, L.top || shirt, 0, 0.14, 0); B(hip, 0.36, 0.2, 0.235, L.top || shirt, 0, 0.0, 0); B(hip, 0.41, 0.52, 0.25, L.top || shirt, 0, 0.36, 0); B(hip, 0.47, 0.17, 0.2, L.top || shirt, 0, 0.52, -0.005); b.cyl(hip, 0.1, 0.16, 0.1, skin, 0, 0.65, 0);
+    if (L.top) { B(hip, 0.15, 0.62, 0.05, shirt, 0, 0.3, 0.12); [0.16, 0.28, 0.4].forEach(y => B(hip, 0.022, 0.022, 0.014, L.trim, 0.095, y, 0.135)); }   // önü açık hırka / yelek, düğmeler
+    if (L.apron) { B(hip, 0.31, 0.44, 0.06, L.apron, 0, 0.17, 0.115); B(hip, 0.2, 0.2, 0.05, L.apron, 0, 0.42, 0.12); [-0.06, 0.07].forEach((x, i) => B(hip, 0.045, 0.045, 0.015, L.trim, x, 0.14 + i * 0.12, 0.146)); }
+    if (!o.scarf) [-1, 1].forEach(s => B(hip, 0.12, 0.045, 0.06, shirt === L.top ? '#f1ece2' : shirt, s * 0.05, 0.6, 0.075, 0.5, 0, s * 0.5));   // yaka
+    // kollar
+    [[-1, P.armL, P.elL, o.holdL], [1, P.armR, P.elR, o.hold]].forEach(([s, [ax, az], e, hold]) => {
+        const sh = JJ(hip, s * 0.245, 0.53, 0, ax, 0, az), el = JJ(sh, 0, -0.27, 0, e || 0), c = L.vest ? shirt : L.top || shirt;
+        B(sh, 0.135, 0.38, 0.14, c, 0, -0.13, 0); B(el, 0.1, 0.32, 0.105, L.bare ? skin : c, 0, -0.12, 0); if (L.bare) b.cyl(sh, 0.118, 0.07, 0.122, c, 0, -0.2, 0);
+        B(el, 0.08, 0.12, 0.055, skin, 0, -0.29, 0.005); B(el, 0.07, 0.085, 0.05, skin, 0, -0.345, 0.025); B(el, 0.03, 0.075, 0.032, skin, -s * 0.045, -0.3, 0.03);
+        if (hold) hold(b, JJ(el, 0, 0.27, 0));
+    });
+    // kafa: yüz ovali, çene, kulak, burun, gözler (kapaklı), kaş, dudak, yanak
+    const h = JJ(hip, 0, 0.67, 0, P.nod || 0, 0, P.roll || 0), br = o.hair || '#2b211c', fem = L.fem, by = 0.262 + mo * 0.008;
+    B(h, 0.255, 0.31, 0.27, skin, 0, 0.215, 0); B(h, 0.185, 0.2, 0.2, skin, 0, 0.115 - mo * 0.02, 0.028); B(h, 0.036, 0.075, 0.04, skin, 0, 0.192, 0.133); B(h, 0.05, 0.034, 0.045, skin, 0, 0.163, 0.138);
+    [-1, 1].forEach(s => {
+        B(h, 0.05, 0.032, 0.026, '#fbfaf6', s * 0.055, 0.219, 0.119); B(h, 0.025, 0.027, 0.014, L.eye, s * 0.054, 0.218, 0.13); B(h, 0.011, 0.012, 0.008, '#0c0a09', s * 0.054, 0.218, 0.1365);
+        B(h, 0.056, 0.014, 0.028, fem ? '#2a1a18' : skin, s * 0.055, 0.236, 0.119); B(h, 0.066, 0.013 + (fem ? 0 : 0.005), 0.02, br, s * 0.057, by, 0.118, 0, 0, s * (mo * 0.3 - 0.08));
+        B(h, 0.05, 0.036, 0.014, L.blush, s * 0.07, 0.165, 0.1055); if (!o.scarf && !L.long) B(h, 0.03, 0.068, 0.045, skin, s * 0.128, 0.2, 0);
+    });
+    if (mo > 0.12) { B(h, 0.07, 0.03 + mo * 0.055, 0.03, '#4a1613', 0, 0.112 - mo * 0.012, 0.118); B(h, 0.05, 0.012, 0.03, '#fbfaf6', 0, 0.126, 0.121); } else { B(h, 0.07, 0.014, 0.022, L.lip, 0, 0.118, 0.124); B(h, 0.055, 0.014, 0.022, L.lip, 0, 0.109, 0.123); }
+    if (o.scarf) {   // başörtüsü: yüzü çevreler, omza dökülür, önde düğüm
+        B(h, 0.315, 0.37, 0.31, o.scarf, 0, 0.225, -0.045); B(hip, 0.43, 0.22, 0.32, o.scarf, 0, 0.6, -0.01); B(h, 0.2, 0.13, 0.17, o.scarf, 0, 0.0, 0.05); B(hip, 0.09, 0.17, 0.05, o.scarf, 0.03, 0.5, 0.14, 0, 0, 0.25);
+    } else if (L.long) {   // uzun saç / topuz
+        B(h, 0.29, 0.24, 0.29, br, 0, 0.292, -0.028); B(h, 0.28, 0.4, 0.16, br, 0, 0.17, -0.09); [-1, 1].forEach(s => B(h, 0.07, 0.3, 0.15, br, s * 0.122, 0.17, -0.02)); B(h, 0.22, 0.06, 0.09, br, -0.03, 0.335, 0.09, 0.5, 0, 0.2); if (L.bun) B(h, 0.14, 0.13, 0.14, br, 0, 0.42, -0.1);
+    } else if (L.bald) { [-1, 1].forEach(s => B(h, 0.05, 0.13, 0.16, br, s * 0.112, 0.225, -0.03)); B(h, 0.24, 0.14, 0.1, br, 0, 0.21, -0.1); }
+    else { B(h, 0.272, 0.19, 0.285, br, 0, 0.312, -0.018); B(h, 0.255, 0.25, 0.14, br, 0, 0.235, -0.085); B(h, 0.2, 0.06, 0.09, br, 0.03, 0.345, 0.085, 0.4, 0, -0.15); [-1, 1].forEach(s => B(h, 0.03, 0.1, 0.08, br, s * 0.122, 0.245, 0.005)); }
+    if (L.kasket) { B(h, 0.31, 0.12, 0.33, L.kasket, 0, 0.35, -0.01); B(h, 0.21, 0.026, 0.15, L.kasket, 0, 0.325, 0.145, 0.22); }
+    if (o.mustache) { [-1, 1].forEach(s => B(h, 0.065, 0.028, 0.032, o.mustache, s * 0.026, 0.139, 0.13, 0, 0, -s * 0.22)); }
+    if (o.beard) { B(h, 0.17, 0.11, 0.13, o.beard, 0, 0.068 - mo * 0.02, 0.055); [-1, 1].forEach(s => B(h, 0.05, 0.14, 0.09, o.beard, s * 0.1, 0.125, 0.03)); }
+    if (L.glasses) { [-1, 1].forEach(s => { b.cyl(h, 0.068, 0.006, 0.06, '#1f2937', s * 0.055, 0.217, 0.139, Math.PI / 2); b.cyl(h, 0.055, 0.008, 0.048, '#dbe7ee', s * 0.055, 0.217, 0.139, Math.PI / 2); B(h, 0.022, 0.024, 0.006, L.eye, s * 0.054, 0.217, 0.145); }); B(h, 0.05, 0.008, 0.008, '#1f2937', 0, 0.222, 0.143); }
+}
+// Mahalleli: teyze, genç kadın, amca, genç adam (R: bölüme bağlı rastgele; her açılışta aynı insanlar)
+function resLook(R) {
+    const p = a => a[Math.floor(R() * a.length)], fem = R() < 0.5, old = R() < 0.5, skin = p(['#f0c8a0', '#e6b98f', '#d9a57c', '#c98f66']);
+    const L = { fem, eye: p(['#4a2f1d', '#5b3a1e', '#3f5a3a', '#46627a']), blush: { '#f0c8a0': '#efb898', '#e6b98f': '#e4a988', '#d9a57c': '#d59775' }[skin] || '#c4845f', lip: fem ? p(['#b8434a', '#c25a5a']) : '#a8644f', trim: p(['#f3e3c3', '#d9b25f', '#e9e4da']), bare: !old && R() < 0.6, glasses: old && R() < 0.5 };
+    const o = { lux: L, skin, shirt: p(['#5b7f95', '#b5534a', '#6f8f5e', '#e4dccb', '#c98d3f', '#7d6796', '#3f7f7a', '#c77f86']), pants: p(['#2f3a4a', '#4a4038', '#3b4a3f', '#57504a']) };
+    if (fem) { o.skirt = p(['#3c4658', '#6a4a4a', '#4f5a45', '#5a4c66']); if (old) { o.scarf = p(['#a85d6d', '#5f7fa0', '#7b8f5c', '#d8c9a8', '#8a6a9a']); if (R() < 0.6) L.apron = p(['#efe6d6', '#d9c7a0', '#c9d6d8']); else L.top = p(['#6b5a72', '#7a4f45', '#4f6472']); } else { L.long = true; L.bun = R() < 0.4; o.hair = p(['#3a261b', '#5a3a22', '#1f1a18', '#7a4a28']); if (R() < 0.4) { L.top = p(['#d8c3a0', '#7f9aa6', '#a86f6f']); L.bare = false; } } }
+    else { o.hair = old ? p(['#8d8a86', '#b9b5ae', '#5d5751']) : p(['#2b211c', '#3a2a1e', '#1a1614']); o.mustache = old || R() < 0.3 ? o.hair : null; o.beard = !old && R() < 0.4 ? o.hair : null; if (old) { if (R() < 0.5) L.kasket = p(['#5a5148', '#46505a']); else L.bald = R() < 0.6; L.top = p(['#5a4a3c', '#46536a', '#5f6b52']); L.vest = true; } }
+    return o;
+}
+
 // ------------------------------------------------------------------ BALKON SAKİNLERİ
-const LINES = ['Senin doğduğun güne lanet olsun!', 'Yuh sana, yuh!', 'Hırsız var!', 'Defol git mahallemizden!', 'Geçinemiyoruz be!', 'Bu faturayı sen öde!', 'Yeter artık, yeter!', 'Allah seni bildiği gibi yapsın!', 'Utan, utan!', 'Hakkımızı helal etmiyoruz!'];
-const POT = (b, sh) => { b.box(sh, 0.3, 0.2, 0.3, '#a7b0ba', 0, -0.68, 0.1); b.box(sh, 0.25, 0.03, 0.25, '#3b4148', 0, -0.575, 0.1); b.box(sh, 0.05, 0.05, 0.24, '#23272c', 0, -0.62, -0.12); };
-const EGG = (b, sh) => b.box(sh, 0.1, 0.13, 0.1, '#fbf3e4', 0, -0.64, 0.04), TOM = (b, sh) => b.box(sh, 0.14, 0.13, 0.14, '#d3281a', 0, -0.64, 0.04);
+const LINES = ['Senin doğduğun güne lanet olsun!', 'Yuh sana, yuh!', 'Hırsız var!', 'Defol git mahallemizden!', 'Allah seni bildiği gibi yapsın!', 'Utan, utan!'];
+const STREET = ['Geçinemiyoruz be!', 'Bu faturayı sen öde!', 'Yeter artık, yeter!', 'Hakkımızı helal etmiyoruz!', 'Hırsız var!'], STREET_LEVELS = [1, 2, 3, 4, 5, 10];   // yoldaki kalabalığın sessiz balonları
+const POT = (b, sh) => { b.cyl(sh, 0.27, 0.17, 0.27, '#b4bec8', 0, -0.72, 0.04); b.cyl(sh, 0.29, 0.02, 0.29, '#dfe5ea', 0, -0.64, 0.04); b.cyl(sh, 0.235, 0.012, 0.235, '#8b949d', 0, -0.808, 0.04); [-1, 1].forEach(s => b.ball(sh, 0.07, 0.035, 0.09, '#2a2f35', s * 0.155, -0.69, 0.04)); };
+const SPOON = (b, sh) => { b.cyl(sh, 0.022, 0.34, 0.022, '#a9743f', 0, -0.66, 0.1, 1.35); b.ball(sh, 0.075, 0.035, 0.1, '#b9834b', 0, -0.62, 0.29, 0.1); };
+const TEA = (b, sh) => { b.cyl(sh, 0.05, 0.085, 0.05, '#b5401c', 0, -0.63, 0.075, 1.2); b.cyl(sh, 0.11, 0.012, 0.11, '#f5f1e8', 0, -0.645, 0.03, 1.2); };
+const EGG = (b, sh) => b.ball(sh, 0.085, 0.115, 0.085, '#fbf3e4', 0, -0.65, 0.05), TOM = (b, sh) => { b.ball(sh, 0.13, 0.115, 0.13, '#d3281a', 0, -0.65, 0.05); b.ball(sh, 0.05, 0.02, 0.05, '#3f7a2c', 0, -0.705, 0.05); };
 const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // pencere / balkon parçaları da aynı ağda: hareketsiz bir "kişi" gibi saklanır
-function addFrames(b, draw) { const r = new Rec(); draw(r); const p = { x: b.front, y: b.h / 2, z: (b.z0 + b.z1) / 2, dead: true, prop: true, m: Float32Array.from(r.m), c: Float32Array.from(r.c), n: r.c.length / 3 }; if (p.n) { S.people.push(p); b.frames = p; } }
+function addFrames(b, draw) { const r = new Rec(); draw(r); const p = { x: b.front, y: b.h / 2, z: (b.z0 + b.z1) / 2, dead: true, prop: true, k: r.done() }; if (p.k[0].n) { S.people.push(p); b.frames = p; } }
 const _I = new THREE.Matrix4();
 function windowFrame(r, w, y) {   // açık pencere: koyu iç, beyaz pervaz, iki yana açık kanat, çiçekli denizlik
     const o = w.out, x = w.x, z = w.z, B = (dx, yy, dz, a, h, c, col) => r.box(_I, a, h, c, col, x + o * dx, yy, z + dz), lit = Math.random() < 0.6;
@@ -295,14 +358,14 @@ function populate(W) {
         }
         slots.forEach(q => P.push([b, q, R()]));
     }
-    // yolun başından sonuna eşit dağıt; aynı binada en çok 5 kişi, 5 m'den alçak katlar önce
+    // yolun başından sonuna eşit dağıt; aynı binada en çok 2 kişi, 16 m'de bir kişi, 5 m'den alçak katlar önce
     P.sort((p, q) => p[2] + (p[1].y > 9 ? 0.5 : 0) + (p[1].y > 14 ? 2 : 0) + (p[1].win ? 0.12 : 0) - (q[2] + (q[1].y > 9 ? 0.5 : 0) + (q[1].y > 14 ? 2 : 0) + (q[1].win ? 0.12 : 0)));
     const per = new Map(), chosen = [], zone = new Map();
-    for (const e of P) { const c = per.get(e[0]) || 0, k = Math.floor(e[1].z / 16) + ':' + e[0].s, z = zone.get(k) || 0; if (c >= 5 || z >= 6 || chosen.length >= RESIDENTS) continue; per.set(e[0], c + 1); zone.set(k, z + 1); chosen.push(e); }
-    const roles = ['pot', 'egg', 'tomato', 'pot', 'shout', 'tomato', 'egg', 'shout'], byB = new Map();
+    for (const e of P) { const c = per.get(e[0]) || 0, k = Math.floor(e[1].z / 16) + ':' + e[0].s, z = zone.get(k) || 0; if (c >= 2 || z >= 1 || chosen.length >= RESIDENTS) continue; per.set(e[0], c + 1); zone.set(k, z + 1); chosen.push(e); }
+    const roles = ['tomato', 'watch', 'shout', 'egg', 'watch', 'pot', 'watch', 'tomato', 'watch', 'shout', 'egg', 'watch', 'watch'], byB = new Map();
     chosen.forEach(([b, q], i) => {
-        const role = roles[i % roles.length], o = { ...(R() < 0.45 ? looks.woman() : looks.man()), hd: true, x: q.x + q.out * (q.win ? 0.2 : (q.d || 0.8) * 0.55), y: q.y + (q.win ? 0.02 : 0), z: q.z + (q.win ? 0 : (R() - 0.5) * Math.max(0, (q.w || 0.8) - 0.6)), yaw: q.out * Math.PI / 2, half: !!q.win, pose: livePose(), s: 0.95 + R() * 0.12 };
-        if (role === 'pot') { o.hold = POT; o.holdL = POT; } else if (role !== 'shout') o.hold = role === 'egg' ? EGG : TOM;
+        const role = roles[i % roles.length], o = { ...resLook(R), x: q.x + q.out * (q.win ? 0.2 : (q.d || 0.8) * 0.55), y: q.y + (q.win ? 0.02 : 0), z: q.z + (q.win ? 0 : (R() - 0.5) * Math.max(0, (q.w || 0.8) - 0.6)), yaw: q.out * Math.PI / 2, half: !!q.win, pose: livePose(), s: 0.95 + R() * 0.12 };
+        if (role === 'pot') { o.hold = SPOON; o.holdL = POT; } else if (role === 'watch') o.hold = i % 2 ? TEA : null; else if (role !== 'shout') o.hold = role === 'egg' ? EGG : TOM;
         addPerson(o, resident, { role, b, out: q.out, cd: rnd(1, 5), st: 0 });
         if (q.win || q.add) { if (!byB.has(b)) byB.set(b, []); byB.get(b).push(q); }
     });
@@ -318,9 +381,13 @@ function resident(p, dt, t) {
     P.tilt = 0.1 + Math.sin(q * 1.3) * 0.04; o.mouth = p.bub ? 0.5 + 0.5 * Math.sin(t * 17) : 0;
     p.cd -= dt;
     if (p.scare > 0) { p.scare -= dt; P.armL = [-2.7 + Math.sin(t * 15) * 0.3, 0.4]; P.armR = [-2.7 - Math.sin(t * 15) * 0.3, -0.4]; P.elL = P.elR = -0.4; o.mouth = 1; return; }
-    if (p.role === 'pot') {   // iki tencere göğüs hizasında çarpışır
-        const f = near ? 3.1 : 1.6, k = Math.pow(Math.abs(Math.cos(q * f * Math.PI)), 0.7), hit = Math.floor(q * f + 0.5); P.armL = [-1.15 - (1 - k) * 0.2, -0.42 + k * 0.62]; P.armR = [-1.15 - (1 - k) * 0.2, 0.42 - k * 0.62]; P.elL = P.elR = -0.55;
-        if (near && hit !== p.hit) { p.hit = hit; if (d < 26 && t - S.clangT > 0.07) { S.clangT = t; clang(0.34 * (1 - d / 30), p.ph); } }
+    if (p.role === 'pot') {   // sol elinde tencere, sağ elinde kaşık: iki saniye vurur, sonra uzun süre durur
+        if (near && t - S.potT > 26) { S.potT = t; p.bang = 2; }
+        const on = p.bang > 0, k = on ? Math.abs(Math.sin(q * 9)) : 0.55 + Math.sin(q) * 0.1, hit = Math.floor(q * 9 / Math.PI); if (on) p.bang -= dt;
+        P.armL = [-0.75, 0.42]; P.elL = -0.95; P.armR = [-0.8 - k * 0.35, -0.38]; P.elR = -0.75 - k * 0.45;
+        if (on && hit !== p.hit) { p.hit = hit; if (d < 22) clang(0.14 * (1 - d / 24), p.ph); }
+    } else if (p.role === 'watch') {   // korkuluğa dayanır, seyreder; çayından yudumlar ya da başını sallar
+        P.tilt = 0.16 + Math.sin(q * 0.8) * 0.03; P.armL = [-0.85, 0.12]; P.elL = -0.55; const sip = o.hold ? clamp(Math.sin(q * 0.55) * 4 - 2.6, 0, 1) : 0; P.armR = [-0.8 - sip * 0.35, -0.1 - sip * 0.12]; P.elR = -0.6 - sip * 1.35; P.nod = sip * -0.12 + Math.sin(q * 0.7) * 0.05; P.roll = o.hold ? 0 : Math.sin(q * 1.6) * 0.09;
     } else if (p.role === 'shout' || !near) { const w = Math.sin(q * 6) * 0.35; P.armR = [-2.5 + w, -0.15]; P.elR = -0.5 + w * 0.6; P.armL = [-0.9, 0.05]; P.elL = -0.5; }
     else {   // yumurta / domates: gerilir, fırlatır
         P.armL = [-0.95, 0.1]; P.elL = -0.4;
@@ -353,8 +420,8 @@ function updateShots(dt) {
 // ------------------------------------------------------------------ DIŞARIYA
 export function initHalk(scene, W) {   // buildWorld başında
     CROWDS.length = 0;
-    S = { scene, W, people: [], buildings: [], roots: [], crowds: [], rally: [], falling: [], pools: [], shots: [], clangT: 0, lobT: 0, sayT: 3, tick: 0, night: false };
-    S.mesh = makePeopleMesh(); S.blood = decals(texBlood(), MAX_BLOOD, 1); S.eggs = decals(texEgg(), MAX_SPLAT, 2); S.toms = decals(texTom(), MAX_SPLAT, 2); scene.add(S.mesh, S.blood, S.eggs, S.toms);
+    S = { scene, W, people: [], buildings: [], roots: [], crowds: [], rally: [], falling: [], pools: [], shots: [], lobT: 0, potT: -18, streetT: 5, sayT: 9, tick: 0, night: false };
+    TALK.n = 0; S.mesh = [[unitGeo(), MAX_BOX], [BALL, MAX_BALL], [CYL, MAX_CYL]].map(([g, n]) => makePeopleMesh(g, n)); S.blood = decals(texBlood(), MAX_BLOOD, 1); S.eggs = decals(texEgg(), MAX_SPLAT, 2); S.toms = decals(texTom(), MAX_SPLAT, 2); scene.add(...S.mesh, S.blood, S.eggs, S.toms);
     S.eggM = new THREE.MeshLambertMaterial({ color: '#fdf6e8' }); S.tomM = new THREE.MeshLambertMaterial({ color: '#d3281a' });
     S.smoke = makeSmoke(scene, 0);
 }
@@ -369,9 +436,9 @@ function restoreCrowds() {
     for (const m of S.rally) if (m.userData.save) { const A = m.isPoints ? m.geometry.attributes.position : m.instanceMatrix; A.array.set(m.userData.save); A.needsUpdate = true; m.userData.save = null; }
 }
 export function resetHalk() {   // bölüm baştan: herkes yerinde, yollar temiz, binalar ayakta
-    if (!S || !S.base) return; S.people.forEach(p => { if (p.bub) { S.scene.remove(p.bub); disposeSprite(p.bub); p.bub = null; } }); S.shots.forEach(s => S.scene.remove(s.m)); S.shots.length = 0;
+    if (!S || !S.base) return; S.potT = -18; S.people.forEach(p => { if (p.bub) { S.scene.remove(p.bub); disposeSprite(p.bub); p.bub = null; } }); S.shots.forEach(s => S.scene.remove(s.m)); S.shots.length = 0;
     S.falling.length = 0; S.dirty = false; S.buildings.forEach(restoreBuilding); restoreCrowds(); if (S.dirty) rebakeStatic(); S.pools.length = 0; [S.blood, S.eggs, S.toms].forEach(m => { m.count = 0; m.userData.next = 0; });
-    S.people = S.base.map(({ p, o, brain, b }) => { if (!p.prop) { p.o = { ...o, pose: o.pose && typeof o.pose === 'object' ? { ...livePose(), ...o.pose } : o.pose }; Object.assign(p, { x: o.x, y: o.y || 0, z: o.z, dead: false, fall: false, brain, b, t: 0, st: 0, cd: rnd(1, 5), scare: 0, hidden: false }); bake(p); } else p.hidden = false; return p; });
+    S.people = S.base.map(({ p, o, brain, b }) => { if (!p.prop) { p.o = { ...o, pose: o.pose && typeof o.pose === 'object' ? { ...livePose(), ...o.pose } : o.pose }; Object.assign(p, { x: o.x, y: o.y || 0, z: o.z, dead: false, fall: false, brain, b, t: 0, st: 0, cd: rnd(1, 5), scare: 0, hidden: false, bang: 0 }); bake(p); } else p.hidden = false; return p; });
     S.onReset && S.onReset.forEach(f => f());
 }
 export function onHalkReset(f) { if (S) (S.onReset = S.onReset || []).push(f); }
@@ -379,6 +446,16 @@ export function onHalkBlast(f) { if (S) (S.onBlast = S.onBlast || []).push(f); }
 export const halkSmoke = () => S && S.smoke;
 export function splash(x, y, z) { if (!S) return; for (let i = 0; i < 22; i++) { const a = i / 22 * 6.28, k = rnd(1, 4); S.smoke.emit(_v.set(x + Math.cos(a) * 0.4, y + 0.3, z + Math.sin(a) * 0.4), { x: Math.cos(a) * k, y: rnd(4, 13), z: Math.sin(a) * k }, 0.9, rnd(1.8, 3.4), rnd(0.9, 1.7), [0.55, 0.62, 0.7], 0.7, 0, 1.6); } hiss(0.9, 700, 0.12); }   // denize düşen
 
+// Yoldaki kalabalıktan biri söylenir: yalnız balon, ses yok; aynı anda en çok TALK.max arka plan balonu
+function streetTalk(dt) {
+    const B = S.street; if (B && (B.t -= dt) <= 0) { S.scene.remove(B.s); disposeSprite(B.s); S.street = null; TALK.n--; }
+    if (G.state !== 'play' || S.street || !STREET_LEVELS.includes(S.W.L.id) || (S.streetT -= dt) > 0) return;
+    S.streetT = 2; if (TALK.n >= TALK.max) return;
+    const c = G.player.pos, near = [];
+    for (const g of S.crowds) { const m = g.meshes[0]; if (!m.parent) continue; for (const q of g.people) { if (q.dead || (q.o.s || 1) < 0.75) continue; const v = new THREE.Vector3(q.x, q.y, q.z).applyMatrix4(m.matrixWorld), d = Math.hypot(v.x - c.x, v.z - c.z); if (d > 4 && d < 20) near.push(v); } }
+    if (!near.length) return;
+    const v = pick(near), s = textSprite(pick(STREET), { size: 38, height: 0.38, color: '#111827', bg: 'rgba(248,250,252,0.96)' }); s.position.set(v.x, v.y + 2.35, v.z); S.scene.add(s); S.street = { s, t: 2.6 }; TALK.n++; S.streetT = rnd(9, 15);
+}
 export function updateHalk(dt, time) {
     if (!S || !S.base) return; S.tick++;
     for (const p of S.people) {
@@ -388,10 +465,11 @@ export function updateHalk(dt, time) {
         const f = p.far > DRAW ? 12 : p.far > 34 ? 5 : p.far > 18 || COARSE ? 2 : 1; if ((S.tick + (p.ph * 10 | 0)) % f) continue;
         p.brain(p, p.acc, time); p.acc = 0; if (p.dead) continue; p.x = p.o.x; p.y = p.o.y || 0; p.z = p.o.z; if (!(p.far > DRAW)) bake(p);
     }
-    // sırayla biri bağırır: balon + ses
+    streetTalk(dt);
+    // ara sıra balkondan biri bağırır: balon + ses
     if (G.state === 'play' && (S.sayT -= dt) <= 0) {
-        S.sayT = 0.8; const c = G.player.pos, L = S.people.filter(p => p.role && !p.dead && !p.bub && !(p.scare > 0) && Math.hypot(p.x - c.x, p.z - c.z) < 25);
-        if (L.length) { const p = L.sort((a, b) => a.far - b.far)[Math.floor(Math.random() * Math.min(5, L.length))], line = p.role === 'egg' && Math.random() < 0.4 ? 'Al sana yumurta!' : p.role === 'tomato' && Math.random() < 0.4 ? 'Al sana domates!' : S.first ? pick(LINES) : LINES[0]; S.first = true; say(p, line); shout(line, { woman: !!p.o.scarf, seed: p.ph, vol: clamp(1.1 - Math.hypot(p.x - c.x, p.z - c.z) / 34, 0.3, 1) }); S.sayT = rnd(4.5, 7.5); }
+        S.sayT = 1.5; const c = G.player.pos, L = S.people.filter(p => p.role && p.role !== 'watch' && !p.dead && !p.bub && !(p.scare > 0) && Math.hypot(p.x - c.x, p.z - c.z) < 25);
+        if (L.length) { const p = L.sort((a, b) => a.far - b.far)[Math.floor(Math.random() * Math.min(5, L.length))], line = p.role === 'egg' && Math.random() < 0.4 ? 'Al sana yumurta!' : p.role === 'tomato' && Math.random() < 0.4 ? 'Al sana domates!' : S.first ? pick(LINES) : LINES[0]; S.first = true; say(p, line); shout(line, { woman: !!p.o.scarf, seed: p.ph, vol: clamp(1.1 - Math.hypot(p.x - c.x, p.z - c.z) / 34, 0.3, 1) }); S.sayT = rnd(24, 38); }
     }
     updateShots(dt); updatePools(dt); for (let i = S.falling.length - 1; i >= 0; i--) if (stepCollapse(S.falling[i], dt)) S.falling.splice(i, 1);
     S.smoke.update(dt); drawPeople();

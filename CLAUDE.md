@@ -33,9 +33,9 @@ Eski notlarda ve bazı yorumlarda 4 ile 5 ters olabilir, doğrusu bu tablodur.
 
 ## Ortak dosyalar (değişiklik bütün bölümleri etkiler)
 
-- `main.js` ana döngü, kamera, bölüm yükleme, menüler · `state.js` paylaşılan durum `G` · `world.js` bölüm kurucu · `streets.js` baştaki mahalle ve siperler · `look.js` gölge ve ışık
+- `main.js` ana döngü, kamera, bölüm yükleme, menüler · `yukle.js` donmasız açılış (gölgelendiriciler arkada derlenir; yükleme ekranı `main.js` openLevel) · `state.js` paylaşılan durum `G` · `world.js` bölüm kurucu · `streets.js` baştaki mahalle ve siperler · `look.js` gölge ve ışık
 - `player.js` oyuncu · `input.js` giriş · `physics.js` çarpışma · `grenade.js` bomba · `gorilla.js` goril modu · `powerups.js` güçler
-- `enemies.js` düşman çekirdeği · `boss_core.js` canavar çekirdeği · `hazards.js` gaz, ateş, bomba · `halk.js` balkon halkı, kan, yıkılan binalar
+- `enemies.js` düşman çekirdeği · `boss_core.js` canavar çekirdeği · `hazards.js` gaz, ateş, bomba · `halk.js` balkon halkı (sayı `RESIDENTS`, model `citizen`, sesler `resident`), yoldakilerin sessiz balonları (`streetTalk`), kan, yıkılan binalar
 - `models.js` karakterler · `sculpt.js` yuvarlak modeller · `fx.js` efektler · `audio.js` sesler · `util.js` araçlar
 - `net.js` iki kişilik oyun · `leaderboard.js` sıralama · `achievements.js` başarımlar · `bossrush.js` canavar koşusu
 - `../js/` içindeki 5 dosya (`i18n`, `bgtext`, `fx_sheets`, `lb_url`, `pwa`) 3D sayfasında yüklenir, silme.

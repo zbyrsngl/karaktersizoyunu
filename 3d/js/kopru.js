@@ -2,17 +2,17 @@
 // deniz, iki yakada binlerce ışık (suya yansır); tanklar, projektörlü helikopter, alçak uçan F-16'lar, yanan araçlar, bayraklı kalabalık.
 // Köprünün sonu: gişeler ve ışıklandırılmış cami. Ölçüler ve çarpışmalar world.js / streets.js / level4.js'te.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.42';
-import { canvasTex, fitText } from './util.js?v=1.42';
-import { tr } from './i18n.js?v=1.42';
-import { bakeSky, skyDome, rockTexture } from './canyon.js?v=1.42';
-import { makeSmoke, buildFighter } from './jets.js?v=1.42';
-import { playSfx } from './audio.js?v=1.42';
-import { poseCycle, looks, HOLD } from './decor.js?v=1.42';
-import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=1.42';
-import { Paint, Mesher, std, ground, wall, clothMesh, flagTR, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ, wreck } from './taksim.js?v=1.42';
-import { VATAN, mats as nightMats, streetLamp, makeHalo, haloFrame, mosque, flood } from './vatan.js?v=1.42';
-import { ferry, boat } from './bogaz.js?v=1.42';
+import { G } from './state.js?v=1.43';
+import { canvasTex, fitText } from './util.js?v=1.43';
+import { tr } from './i18n.js?v=1.43';
+import { bakeSky, skyDome, rockTexture } from './canyon.js?v=1.43';
+import { makeSmoke, buildFighter } from './jets.js?v=1.43';
+import { playSfx } from './audio.js?v=1.43';
+import { poseCycle, looks, HOLD } from './decor.js?v=1.43';
+import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=1.43';
+import { Paint, Mesher, std, ground, wall, clothMesh, flagTR, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ, wreck } from './taksim.js?v=1.43';
+import { VATAN, mats as nightMats, streetLamp, makeHalo, haloFrame, mosque, flood } from './vatan.js?v=1.43';
+import { ferry, boat } from './bogaz.js?v=1.43';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const MOON = new THREE.Vector3(-0.42, 0.52, -0.62).normalize();

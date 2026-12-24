@@ -3,9 +3,9 @@
 // Pozlar: stand, sit (yere oturmuş, piknik), chair (sandalyede), ruku, secde, kneel (tahiyyat), cheer (kollar havada), point (vaaz).
 // Hareket: bir grubun farklı pozlu kopyaları sırayla gösterilir (namaz, alkış, vaaz), ya da ağ topluca sallanır.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.42';
-import { textSprite, disposeSprite, rand } from './util.js?v=1.42';
-import { roundVerts } from './look.js?v=1.42';
+import { G } from './state.js?v=1.43';
+import { textSprite, disposeSprite, rand } from './util.js?v=1.43';
+import { roundVerts } from './look.js?v=1.43';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const BOX = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
@@ -187,6 +187,7 @@ export function poseCycle(scene, W, list, poses, durations, { offset = 0 } = {})
     });
     return meshes;
 }
+export const TALK = { n: 0, max: 2 };   // aynı anda görünen arka plan balonları (halk.js her bölümde sıfırlar)
 // Sırayla değişen konuşma balonları: lines = [[sahip (Object3D ya da {x,y,z}), yazı, süre]]; başa sarar
 export function bubbleTalk(scene, W, lines, { size = 38, gap = 0.5, start = 0, height = 0.38, color = '#111827', bg = 'rgba(248,250,252,0.96)', near = 45 } = {}) {
     let i = -1, t = -start, cur = null;
@@ -194,10 +195,12 @@ export function bubbleTalk(scene, W, lines, { size = 38, gap = 0.5, start = 0, h
     W.movers.push((dt) => {
         const p = G.player;
         // uzaktaysa konuşma ilerlemez (oyuncu yaklaşınca baştan başlar gibi)
-        if (p && lines[0] && Math.hypot(p.pos.x - lineAnchor(lines[0]).x, p.pos.z - lineAnchor(lines[0]).z) > near) { if (cur) { cur.parent && cur.parent.remove(cur); disposeSprite(cur); cur = null; } i = -1; t = 0; return; }
+        if (p && lines[0] && Math.hypot(p.pos.x - lineAnchor(lines[0]).x, p.pos.z - lineAnchor(lines[0]).z) > near) { if (cur) { cur.parent && cur.parent.remove(cur); disposeSprite(cur); cur = null; TALK.n--; } i = -1; t = 0; return; }
         t -= dt;
         if (t > 0) return;
-        if (cur) { cur.parent && cur.parent.remove(cur); disposeSprite(cur); cur = null; t = gap; if (gap > 0) return; }
+        if (cur) { cur.parent && cur.parent.remove(cur); disposeSprite(cur); cur = null; TALK.n--; t = gap * 1.8; if (gap > 0) return; }
+        if (TALK.n >= TALK.max) { t = 0.4; return; }   // kalabalık konuşmasın: sırasını bekler
+        TALK.n++;
         i = (i + 1) % total;
         const [who, text, dur, col, bg2] = lines[i];
         cur = textSprite(text, { size, height, color: col || color, bg: bg2 || bg });

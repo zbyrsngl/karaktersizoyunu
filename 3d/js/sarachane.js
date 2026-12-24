@@ -2,14 +2,14 @@
 // (solda ışıklı Bozdoğan Kemeri, sağda mahyalı Şehzade Camii; çukurlarda metro tüneli) → meydan ve dev ekranlı belediye binası, havai fişekler.
 // Ölçüler ve çarpışmalar world.js / streets.js / level10.js'te. Islak zemin, apartmanlar ve arabalar vatan.js'ten.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.42';
-import { canvasTex, fitText } from './util.js?v=1.42';
-import { tr } from './i18n.js?v=1.42';
-import { bakeSky, skyDome } from './canyon.js?v=1.42';
-import { makeSmoke } from './jets.js?v=1.42';
-import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.42';
-import { camBox, camBoxes, Paint, Mesher, std, GLASSW, wall, clothMesh, slogan, flagTR, leafTex, foliageMat, treeGeo, bench, mx, CYL, CYL6, SPH, CONE, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.42';
-import { VATAN, WET, wetGround, bakeElev, apartment, flood, mats as vmats, streetLamp, van, makeHalo, haloFrame, policeLights } from './vatan.js?v=1.42';
+import { G } from './state.js?v=1.43';
+import { canvasTex, fitText } from './util.js?v=1.43';
+import { tr } from './i18n.js?v=1.43';
+import { bakeSky, skyDome } from './canyon.js?v=1.43';
+import { makeSmoke } from './jets.js?v=1.43';
+import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.43';
+import { camBox, camBoxes, Paint, Mesher, std, GLASSW, wall, clothMesh, slogan, flagTR, leafTex, foliageMat, treeGeo, bench, mx, CYL, CYL6, SPH, CONE, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.43';
+import { VATAN, WET, wetGround, queueElev, apartment, flood, mats as vmats, streetLamp, van, makeHalo, haloFrame, policeLights } from './vatan.js?v=1.43';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const MOON = new THREE.Vector3(0.34, 0.80, 0.50).normalize(), MOONSKY = new THREE.Vector3(0.30, 0.40, -0.86).normalize();
@@ -201,7 +201,7 @@ export const SARACHANE = {
         const w = W0 = W0 || make(W.plan.junctions); W.camBoxes = w.boxes; scene.add(w.group, w.dome); scene.environment = w.env; scene.background = null;
         bakeStatic(G.renderer, w.casters, MOON, { x0: -34, x1: 34, z0: 112, z1: -262, h: 24 }, COARSE ? 1024 : 1536, 4096); LOOK.uNight.value = 1; LOOK.uExpo.value = 1.2; LOOK.uLampZ.value.set(108, -240, SQUARE, 29);
         scene.onBeforeRender = (r, s, cam) => { lookFrame(cam); w.dome.position.setFromMatrixPosition(cam.matrixWorld); w.pts.forEach(p => haloFrame(p, r, cam)); };
-        if (WET.owner !== 'sarachane') { w.pts.forEach(p => { p.visible = false; }); scene.updateMatrixWorld(true); bakeElev(G.renderer, scene); w.pts.forEach(p => { p.visible = true; }); WET.owner = 'sarachane'; }
+        queueElev(scene, 'sarachane', w.pts);
         const sm = makeSmoke(scene, 0), p = new THREE.Vector3(), v = new THREE.Vector3(), police = policeLights(scene, sm, 30), RED = [2.6, 0.22, 0.10], RS = [0.50, 0.075, 0.055], WHT = [2.4, 2.4, 2.8]; let t = 0; W.smoke = sm;
         W.movers.push((dt, time) => {
             T.value = time % 1000; sm.update(dt); police(dt, time); t -= dt; if (t > 0) return; t = 0.07; const c = G.player.pos;

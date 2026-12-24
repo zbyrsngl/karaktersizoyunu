@@ -4,22 +4,27 @@
 // kıvılcım ve moloz, yerde kurum izi, kamera sarsıntısı. Yarıçapındaki düşmanlar düşer, tuğlalar kırılır, canavar hasar alır.
 // Elde en çok 3 bomba; her bölüm 3 bombayla başlar, yenileri güç tuğlalarından (her bölümde 3 sabit yerde) çıkar.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.42';
-import { burst, spawnFx, addTrauma, floatText, punch } from './fx.js?v=1.42';
-import { playSfx } from './audio.js?v=1.42';
-import { damageEnemy } from './enemies.js?v=1.42';
-import { floorAt, halkBlast, halkHit } from './halk.js?v=1.42';
-import { mat, clamp, rand, canvasTex } from './util.js?v=1.42';
+import { G } from './state.js?v=1.43';
+import { burst, spawnFx, addTrauma, floatText, punch } from './fx.js?v=1.43';
+import { playSfx } from './audio.js?v=1.43';
+import { damageEnemy } from './enemies.js?v=1.43';
+import { floorAt, halkBlast, halkHit } from './halk.js?v=1.43';
+import { mat, clamp, rand, canvasTex } from './util.js?v=1.43';
 
 export const GRENADE = { max: 3, start: 3, radius: 4.8, fuse: 1.6, grav: 20, minD: 3, maxD: 22 };
 let scene = null;
 const live = [];   // uçan bombalar
 const fx = [];     // patlama parçaları (ateş topu, halka, duman, kurum, ışık)
 
-export function initGrenades(sc) { scene = sc; live.length = 0; fx.length = 0; }
+// Ortak ışık (G.spare): patlama ve TOMA'nın tepe lambası kullanır. Bölüm açılırken sahnededir, söner ama silinmez:
+// oyun sırasında ışık eklemek ya da çıkarmak bütün gölgelendiricileri yeniden derletir (saniyelerce donma)
+export function initGrenades(sc) {
+    scene = sc; live.length = 0; fx.length = 0; G.spare = null;
+    if (!G.level.mode) { G.spare = new THREE.PointLight('#fb923c', 0, 16, 1.6); G.spare.userData.blast = 0; scene.add(G.spare); }
+}
 export function clearGrenades() {
     live.forEach(g => scene && scene.remove(g.m)); live.length = 0;
-    fx.forEach(f => { scene && scene.remove(f.o); f.dispose && f.dispose(); }); fx.length = 0;
+    fx.forEach(f => { scene && scene.remove(f.o); f.dispose && f.dispose(); }); fx.length = 0; if (G.spare) { G.spare.intensity = 0; G.spare.userData.blast = 0; }
 }
 export function resetGrenadeStock() { G.grenades = GRENADE.start; G.grenadeT = 0; }
 
@@ -151,8 +156,11 @@ export function explode(pos) {
     const pd = G.player ? G.player.pos.distanceTo(pos) : 99;
     addTrauma(clamp(1 - pd / 16, 0.15, 0.85)); G.hitStop = Math.max(G.hitStop || 0, 0.05); punch.v = Math.max(punch.v, clamp(1 - pd / 16, 0, 0.8));
     // ışık parlaması
-    const light = new THREE.PointLight('#fb923c', 90, R * 4, 1.6); light.position.copy(pos).setY(pos.y + 1);
-    add(light, (f) => { light.intensity = 90 * Math.max(0, 1 - f.t / 0.35); return f.t > 0.35; });
+    const light = G.spare;
+    if (light) {
+        const id = light.userData.blast = G.blasts; light.color.set('#fb923c'); light.distance = R * 4; light.position.copy(pos).setY(pos.y + 1);
+        add(new THREE.Object3D(), (f) => { if (light.userData.blast !== id) return true; light.intensity = 90 * Math.max(0, 1 - f.t / 0.35); if (f.t > 0.35) { light.userData.blast = 0; return true; } });
+    }
     // ateş topu: sarı-beyaz çekirdek + turuncu kabuk, hızla büyür ve söner
     const fire = new THREE.Group(); fire.position.copy(pos);
     const shell = new THREE.Mesh(GEO.ball, new THREE.MeshBasicMaterial({ color: '#f97316', transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending }));

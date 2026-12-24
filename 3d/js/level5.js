@@ -4,15 +4,15 @@
 // bayraklı kalabalık. Darbeci askerler (soldiers.js) kelepçe atılarak tutuklanır. Tank barikatı açılınca canavar HOCA (boss_hoca.js);
 // yenilince HIRHIZ konuşur, ardından "son peygamber" adamı gelir (outro.js).
 import * as THREE from '../vendor/three.module.min.js';
-import { tr } from './i18n.js?v=1.42';
-import { G } from './state.js?v=1.42';
-import { rbox as box, mat, canvasTex, fitText } from './util.js?v=1.42';
-import { T1, T2, HW, signBoard } from './world.js?v=1.42';
-import { spawnHoca } from './boss_hoca.js?v=1.42';
-import { peygamberOutro } from './outro.js?v=1.42';
-import { KOPRU } from './kopru.js?v=1.42';
-import { fireTank, runTanks, platforms, bridgeScenes, roughSolids, drawRough } from './kopru_sahne.js?v=1.42';
-import './soldiers.js?v=1.42';
+import { tr } from './i18n.js?v=1.43';
+import { G } from './state.js?v=1.43';
+import { rbox as box, mat, canvasTex, fitText } from './util.js?v=1.43';
+import { T1, T2, HW, signBoard } from './world.js?v=1.43';
+import { spawnHoca } from './boss_hoca.js?v=1.43';
+import { peygamberOutro } from './outro.js?v=1.43';
+import { KOPRU } from './kopru.js?v=1.43';
+import { fireTank, runTanks, platforms, bridgeScenes, roughSolids, drawRough } from './kopru_sahne.js?v=1.43';
+import './soldiers.js?v=1.43';
 
 const TANKS = [[3.5, -46], [-3.5, -84], [3.5, -120], [-3.5, -158]];   // yoldaki tanklar (kulelerine çıkılır)
 const HULL = 1.5, TURRET = 2.3;
