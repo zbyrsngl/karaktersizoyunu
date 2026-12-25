@@ -3,14 +3,14 @@
 // Islak yol: caddenin iki yanı ve Emniyet'in cephesi bir kez düz resim olarak çizilir; asfalt, bakış ışınının o cepheye değdiği yeri
 // okur (yansıma ışık ve tabelalarla birebir oturur, sahne ikinci kez çizilmez).
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.43';
-import { canvasTex, fitText } from './util.js?v=1.43';
-import { tr } from './i18n.js?v=1.43';
-import { bakeSky, skyDome } from './canyon.js?v=1.43';
-import { makeSmoke } from './jets.js?v=1.43';
-import { poseCycle, looks, HOLD } from './decor.js?v=1.43';
-import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.43';
-import { slot, camBox, camBoxes, Paint, Mesher, materials, std, litGlass, GLASSW, wall, clothMesh, flagTR, treeGeo, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.43';
+import { G } from './state.js?v=1.45';
+import { canvasTex, fitText } from './util.js?v=1.45';
+import { tr } from './i18n.js?v=1.45';
+import { bakeSky, bakeEnv, skyDome } from './canyon.js?v=1.45';
+import { makeSmoke } from './jets.js?v=1.45';
+import { poseCycle, looks, HOLD } from './decor.js?v=1.45';
+import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.45';
+import { slot, camBox, camBoxes, Paint, Mesher, materials, std, litGlass, GLASSW, wall, clothMesh, flagTR, treeGeo, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.45';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const MOON = new THREE.Vector3(0.34, 0.86, 0.38).normalize();
@@ -71,6 +71,7 @@ export function queueElev(scene, owner, pts = []) {
 export function bakeElev(renderer, scene) {
     const max = Math.min(4096, renderer.capabilities.maxTextureSize), mk = (w, h) => { const r = new THREE.WebGLRenderTarget(w, h, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter }); r.texture.colorSpace = THREE.SRGBColorSpace; r.texture.anisotropy = 4; return r; };
     const old = renderer.getRenderTarget(), fog = scene.fog, len = ELEV.z0 - ELEV.z1, zc = (ELEV.z0 + ELEV.z1) / 2; scene.fog = null; WET.uWet.value = 0; renderer.setClearColor(0x0a0b10, 1);
+    WET.uL.value = WET.uR.value = WET.uF.value = null;   // bölüm ikinci kez açılınca: içine çizilen doku aynı anda okunmasın (WebGL 'feedback loop' hatası)
     for (const [k, s] of [['uL', -1], ['uR', 1]]) {
         const c = new THREE.OrthographicCamera(-len / 2, len / 2, ELEV.h, 0, 0, 60); c.position.set(s * 6.9, 0, zc); c.lookAt(s * 20, 0, zc); c.updateMatrixWorld(true);
         const r = WET[k].rt || (WET[k].rt = mk(COARSE ? max / 2 : max, 256)); renderer.setRenderTarget(r); renderer.clear(); renderer.render(scene, c); WET[k].value = r.texture;
@@ -109,7 +110,7 @@ export function mats() {
     M.line = wetGround({ color: '#c9c6ba', roughness: 0.6 }, 0.2);
     M.line2 = wetGround({ color: '#c9971f', roughness: 0.6 }, 0.2);
     M.apts = APTS.map((f, i) => litGlass(std(f().mats(2.4, { vertexColors: true })), 0.5 + i * 0.05));
-    M.flood = flood(std({ ...M.ashlar, map: M.ashlar.map, normalMap: M.ashlar.normalMap, roughnessMap: M.ashlar.roughnessMap, metalnessMap: M.ashlar.metalnessMap, roughness: 1, metalness: 1, vertexColors: true }), '1.5,.86,.40', 0, 0.09, 'arch');
+    M.flood = flood(std({ map: M.ashlar.map, normalMap: M.ashlar.normalMap, normalScale: M.ashlar.normalScale, roughnessMap: M.ashlar.roughnessMap, metalnessMap: M.ashlar.metalnessMap, roughness: 1, metalness: 1, vertexColors: true }), '1.5,.86,.40', 0, 0.09, 'arch');
     M.emn = flood(std(emnTile().mats(2.2, { vertexColors: true })), '.62,.68,.85', 0, 0.055, 'emn');
     M.white = new THREE.MeshBasicMaterial({ color: '#fff1d2' }); M.head = new THREE.MeshBasicMaterial({ color: '#fff7e6' }); M.tail = new THREE.MeshBasicMaterial({ color: '#c3121a' });
     M.signs = signAtlas(); M.green = new THREE.MeshBasicMaterial({ color: '#2dff7a' });
@@ -318,7 +319,7 @@ function make(J, scene) {
     const skip = new Set(['asphalt', 'walk', 'line', 'line2', 'white', 'railing', 'fence', 'amber', 'head', 'tail', 'signs', 'green']);
     S.meshes().forEach(m => { group.add(m); if (!skip.has(m.userData.k)) casters.push(m); }); group.add(grp, flags);
     const halo = makeHalo(glow); group.add(halo);
-    const sky = bakeSky(G.renderer, MOON, 0, 1), dome = skyDome(sky), pm = new THREE.PMREMGenerator(G.renderer), env = pm.fromEquirectangular(sky).texture; pm.dispose();
+    const sky = bakeSky(G.renderer, MOON, 0, 1), dome = skyDome(sky), env = bakeEnv(G.renderer, sky);
     group.traverse(o => { o.updateMatrix(); if (o !== group) o.matrixAutoUpdate = false; });
     return { group, casters, dome, env, halo, elev: false };
 }

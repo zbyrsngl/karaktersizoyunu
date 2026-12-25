@@ -2,14 +2,14 @@
 // (solda ışıklı Bozdoğan Kemeri, sağda mahyalı Şehzade Camii; çukurlarda metro tüneli) → meydan ve dev ekranlı belediye binası, havai fişekler.
 // Ölçüler ve çarpışmalar world.js / streets.js / level10.js'te. Islak zemin, apartmanlar ve arabalar vatan.js'ten.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.43';
-import { canvasTex, fitText } from './util.js?v=1.43';
-import { tr } from './i18n.js?v=1.43';
-import { bakeSky, skyDome } from './canyon.js?v=1.43';
-import { makeSmoke } from './jets.js?v=1.43';
-import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.43';
-import { camBox, camBoxes, Paint, Mesher, std, GLASSW, wall, clothMesh, slogan, flagTR, leafTex, foliageMat, treeGeo, bench, mx, CYL, CYL6, SPH, CONE, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.43';
-import { VATAN, WET, wetGround, queueElev, apartment, flood, mats as vmats, streetLamp, van, makeHalo, haloFrame, policeLights } from './vatan.js?v=1.43';
+import { G } from './state.js?v=1.45';
+import { canvasTex, fitText } from './util.js?v=1.45';
+import { tr } from './i18n.js?v=1.45';
+import { bakeSky, bakeEnv, skyDome } from './canyon.js?v=1.45';
+import { makeSmoke } from './jets.js?v=1.45';
+import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.45';
+import { camBox, camBoxes, Paint, Mesher, std, GLASSW, wall, clothMesh, slogan, flagTR, leafTex, foliageMat, treeGeo, bench, mx, CYL, CYL6, SPH, CONE, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.45';
+import { VATAN, WET, wetGround, queueElev, apartment, flood, mats as vmats, streetLamp, van, makeHalo, haloFrame, policeLights } from './vatan.js?v=1.45';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const MOON = new THREE.Vector3(0.34, 0.80, 0.50).normalize(), MOONSKY = new THREE.Vector3(0.30, 0.40, -0.86).normalize();
@@ -191,7 +191,7 @@ function make(J) {
     van(S, -24.5, -198, 0.5, '#e8e8e6', true); van(S, 25.5, -226, Math.PI - 0.4, '#dfe4ea', true); van(S, 26, -200, 0.1, '#1f3a86'); van(S, -26, -224, 3.0, '#1f3a86');
     const skip = new Set(['asphalt', 'walk', 'line', 'sett', 'plaza', 'lawn', 'white', 'railing', 'fence', 'amber', 'head', 'tail', 'signs', 'green', 'ampul', 'strip', 'akrilik', 'blinkR', 'blinkB', 'tunnel']); S.meshes().forEach(m => { group.add(m); if (m.userData.k === 'akrilik') m.renderOrder = 2; if (!skip.has(m.userData.k)) casters.push(m); }); group.add(grp, flags);
     const phones = kalabalik(group), fire = fisekler(group), halo = makeHalo(glow); group.add(halo);
-    const sky = bakeSky(G.renderer, MOONSKY, 0, 3), dm = skyDome(sky), pm = new THREE.PMREMGenerator(G.renderer), env = pm.fromEquirectangular(sky).texture; pm.dispose();
+    const sky = bakeSky(G.renderer, MOONSKY, 0, 3), dm = skyDome(sky), env = bakeEnv(G.renderer, sky);
     group.traverse(o => { o.updateMatrix(); if (o !== group) o.matrixAutoUpdate = false; });
     return { group, casters, dome: dm, env, halo, pts: [halo, phones, fire], boxes: camBoxes.splice(0) };
 }

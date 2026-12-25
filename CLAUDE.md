@@ -37,7 +37,10 @@ Eski notlarda ve bazı yorumlarda 4 ile 5 ters olabilir, doğrusu bu tablodur.
 - `player.js` oyuncu · `input.js` giriş · `physics.js` çarpışma · `grenade.js` bomba · `gorilla.js` goril modu · `powerups.js` güçler
 - `enemies.js` düşman çekirdeği · `boss_core.js` canavar çekirdeği · `hazards.js` gaz, ateş, bomba · `halk.js` balkon halkı (sayı `RESIDENTS`, model `citizen`, sesler `resident`), yoldakilerin sessiz balonları (`streetTalk`), kan, yıkılan binalar
 - `models.js` karakterler · `sculpt.js` yuvarlak modeller · `fx.js` efektler · `audio.js` sesler · `util.js` araçlar
-- `net.js` iki kişilik oyun · `leaderboard.js` sıralama · `achievements.js` başarımlar · `bossrush.js` canavar koşusu
+- `net.js` iki kişilik oyun · `leaderboard.js` sıralama · `achievements.js` başarımlar · `bossrush.js` canavar koşusu · `settings.js` ayarlar paneli (kamera, sesler, titreşim, düğme boyu, solak düzen, tuş değiştirme)
+- `ogretici.js` 1. bölümün adım adım öğreticisi · `isaret.js` yerdeki gölge, hedef çerçevesi, hasar yönü, ekran dışı oklar · `kolmenu.js` menülerde kol ve oklarla gezinme
+- `dukkan.js` kasa, geliştirmeler (`state.js` `UP`) ve dükkân paneli · `kiyafet.js` şapka, pelerin, takım modelleri · `kediler.js` gizli kediler (yerleri `PLACES`) · `gunluk.js` günlük görev ve paylaşma resmi
+- `kayit.js` yarım kalan bölüm (DEVAM ET) ve ilerlemeyi başka cihaza taşıma kodu
 - `../js/` içindeki 5 dosya (`i18n`, `bgtext`, `fx_sheets`, `lb_url`, `pwa`) 3D sayfasında yüklenir, silme.
 
 **Birden çok bölümü etkileyen bölüm dosyaları:**
@@ -52,6 +55,8 @@ Bunlarda dışa aktarılan (`export`) bir şeyi değiştirmeden önce kullananla
 ## Kurallar
 
 - Commit ve push yalnızca kullanıcı isteyince.
+- Düşman, eşya ve tuğlaların sırası her açılışta aynı olmalı (iki kişilik oyun ve DEVAM ET kaydı sıra numarası kullanır): dünya kurarken `Math.random` yerine bölümün tohumlu üretecini kullan.
+- Yeni kayıtlı değer (`localStorage`) başka cihaza da taşınmalıysa `kayit.js` `exportCode` / `importCode`'a ekle.
 - Düşman hasarı ve puan iki kişilik oyunda ev sahibindedir (`isGuest`). Yeni önemli olay hem `netEvent` hem S durumuna (`syncGuest`) girer.
 - Yeni içe aktarmada diğerleriyle aynı `?v=` olmalı, yoksa modül iki kez yüklenir.
 - Yeni oyun yazısı 6 dile çevrilir. Eksikler: `node tools/strings3d.js --missing`.

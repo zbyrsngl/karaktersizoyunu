@@ -8,6 +8,18 @@ function overlaps(px, py, pz, r, h, a) {
     return px + r > a.min.x && px - r < a.max.x && pz + r > a.min.z && pz - r < a.max.z && py + h > a.min.y && py < a.max.y;
 }
 
+// p→q doğru parçası, m kadar şişirilmiş kutudan geçiyor mu
+export function segHitsBox(p, q, a, m) {
+    let t0 = 0, t1 = 1;
+    for (const k of ['x', 'y', 'z']) {
+        const d = q[k] - p[k], lo = a.min[k] - m, hi = a.max[k] + m;
+        if (Math.abs(d) < 1e-6) { if (p[k] < lo || p[k] > hi) return false; continue; }
+        let u = (lo - p[k]) / d, v = (hi - p[k]) / d; if (u > v) [u, v] = [v, u];
+        t0 = Math.max(t0, u); t1 = Math.min(t1, v); if (t0 > t1) return false;
+    }
+    return true;
+}
+
 // body: { pos, vel, r, h }; döner: { grounded, ground (kutu), headHit (kutu), wallHit }
 export function moveBody(body, dt, solids) {
     const p = body.pos, v = body.vel, r = body.r, h = body.h;

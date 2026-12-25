@@ -2,26 +2,27 @@
 // Dünya canyon.js'te (kanyon, nehir, gök), uçaklar ve duman jets.js'te.
 // Oyun "uçağa göre" koordinatta oynanır: uçak yalnızca sağa-sola / yukarı-aşağı gider, bulutlar ve yer arkaya akar.
 // Darbeci jetler önden gelir ve füze atar; rüşvet zarfı (sol tık / Enter / □) düz ileri gider, değdiği jetin pilotu
-// zarfı kapıp paraşütle atlar ("TESLİM!"). Kalkan (E / sağ tık / △) önden gelen füzeyi durdurur.
+// zarfı kapıp paraşütle atlar ("TESLİM!"). Kalkan (E / sağ tık / △) önden gelen füzeyi durdurur; kalkan açıkken rüşvet atılamaz.
+// Kul hakkı torbaları tanker dövüşünde de gelir (hızlı oynayan da 10/10 toplayabilsin).
 // 12 jet teslim olunca TANKER UÇAK gelir: füze yelpazesi (aralarında hep bir boşluk) ve nişanlı üçlü atış.
 // Tanker düşünce HIRHIZ: "Bunlar haşhaşi! Bunlar sülük!" (hashasi.mp3) — tankerden paraşütlü haşhaşiler ve sülükler dökülür.
 // İki kişilik: arkadaşın uçağı yarı saydam ikinci uçak (konumu 10/sn gelir, arası yumuşatılır). Jetler, füzeler, torbalar ve
 // tanker yalnızca ev sahibinde çalışır; misafir ev sahibinin listesini (netState → netApply) çizer. Misafir kendi uçağına değeni
 // kendisi hesaplar ve olay yollar (fl_mhit, fl_jhit, fl_bag); attığı rüşvet ev sahibinde gerçek zarf olur (fl_bribe).
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff, addScore, toast } from './state.js?v=1.43';
-import { input } from './input.js?v=1.43';
-import { resetPlayer, hurtPlayer, updateHearts } from './player.js?v=1.43';
-import { getHeadTex, makeShield } from './models.js?v=1.43';
-import { makeItem } from './world.js?v=1.43';
-import { burst, floatText, spawnFx, addTrauma } from './fx.js?v=1.43';
-import { playSfx } from './audio.js?v=1.43';
-import { showBossBar, setBossBar } from './boss_core.js?v=1.43';
-import { box, mat, canvasTex, fitText, textSprite, disposeSprite, clamp, damp, rand } from './util.js?v=1.43';
-import { initFlightLife, updateFlightLife, clearFlightLife } from './flight_fx.js?v=1.43';
-import { netEvent } from './net.js?v=1.43';
-import { addCanyon, moveCanyon, canyonCamera, WATER_Y } from './canyon.js?v=1.43';
-import { buildFighter, buildTankerBody, makeFlame, makeSmoke } from './jets.js?v=1.43';
+import { G, diff, addScore, toast } from './state.js?v=1.45';
+import { input } from './input.js?v=1.45';
+import { resetPlayer, hurtPlayer, updateHearts } from './player.js?v=1.45';
+import { getHeadTex, makeShield } from './models.js?v=1.45';
+import { makeItem } from './world.js?v=1.45';
+import { burst, floatText, spawnFx, addTrauma } from './fx.js?v=1.45';
+import { playSfx } from './audio.js?v=1.45';
+import { showBossBar, setBossBar } from './boss_core.js?v=1.45';
+import { box, mat, canvasTex, fitText, textSprite, disposeSprite, clamp, damp, rand } from './util.js?v=1.45';
+import { initFlightLife, updateFlightLife, clearFlightLife } from './flight_fx.js?v=1.45';
+import { netEvent } from './net.js?v=1.45';
+import { addCanyon, moveCanyon, canyonCamera, WATER_Y } from './canyon.js?v=1.45';
+import { buildFighter, buildTankerBody, makeFlame, makeSmoke } from './jets.js?v=1.45';
 
 const SPEED = 30;                       // havadaki şeylerin (torba, duman) arkaya akma hızı (m/s)
 const GROUND = 78;                      // kanyonun akma hızı (m/s): alçak uçuşun hız hissi
@@ -182,17 +183,19 @@ export function makeFlightMode() {
         F.throwCd = 0; F.sawTanker = false; clearFlightLife(F);
     };
     mode.retry = () => {
-        const boss = F.bossPhase;
+        const boss = F.bossPhase, down = !!(F.tanker && F.tanker.dead);   // tanker zaten düştüyse yeniden gelmez: bölüm sonu
+        F.bagsMade -= F.bags.length;   // yoldaki torbalar siliniyor: yeniden gelsinler
         clearAll();
         resetPlayer(G.player, G.player.pos.clone()); G.player.m.root.visible = false;
         F.pos.copy(HOME); F.vel.set(0, 0, 0); F.plane.root.rotation.set(0, 0, 0); F.deadT = 0; F.sunk = false;
         F.spawnT = 2; clearFlightLife(F);
-        if (boss && !GUEST()) spawnTanker(true);   // misafirde tanker ev sahibinin listesinden gelir
+        if (down) G.bossPending = !GUEST();
+        else if (boss && !GUEST()) spawnTanker(true);   // misafirde tanker ev sahibinin listesinden gelir
     };
-    mode.hint = (touch, pad) => pad
+    mode.hint = (touch, pad, lefty) => pad
         ? 'Sol çubuk: uç (sağ-sol, yukarı-aşağı)<br>□ / R2 rüşvet at · △ / L2 kalkan (füzeye karşı) · Start duraklat'
         : touch
-        ? 'Sol: uç (sağ-sol, yukarı-aşağı)<br>□ rüşvet at · △ kalkan (füzeye karşı)'
+        ? lefty ? 'Sağ: uç (sağ-sol, yukarı-aşağı)<br>□ rüşvet at · △ kalkan (füzeye karşı)' : 'Sol: uç (sağ-sol, yukarı-aşağı)<br>□ rüşvet at · △ kalkan (füzeye karşı)'
         : 'WASD / oklar: uç (W yukarı, S aşağı)<br>Sol tık / Enter: rüşvet at · E / sağ tık: kalkan · P duraklat';
     mode.idle = (dt) => { if (F.mate) F.mate.pl.root.visible = false; scroll(dt); F.t = (F.t || 0) + dt; F.pos.y = HOME.y + Math.sin(F.t) * 0.4; F.plane.root.rotation.z = Math.sin(F.t * 0.7) * 0.1; };
 
@@ -245,7 +248,10 @@ export function makeFlightMode() {
             pm.root.visible = !(p.invuln > 0 && Math.floor(p.invuln * 12) % 2 === 0);
             pm.flames.forEach(f => f.scale.set(1, 0.85 + Math.random() * 0.25 + Math.max(0, F.vel.y) * 0.03, 1));
             F.throwCd -= dt;
-            if (input.throwPressed && F.throwCd <= 0 && G.state === 'play') throwBribe();
+            if (input.throwPressed && G.state === 'play') {
+                if (!input.shieldHeld) { if (F.throwCd <= 0) throwBribe(); }
+                else if (F.t - (F.tipT ?? -9) > 2) { F.tipT = F.t; floatText('KALKAN AÇIKKEN ATILMAZ!', F.pos.clone().setY(F.pos.y + 2.4), '#fde047', 0.5); }
+            }
         } else {   // vurulan uçak sarmal çizerek düşer
             F.deadT += dt; pm.shield.visible = false; pm.root.visible = true;
             pm.root.rotation.z += dt * 4; pm.root.rotation.x = Math.min(0.8, pm.root.rotation.x + dt);
@@ -257,8 +263,10 @@ export function makeFlightMode() {
         if (!F.bossPhase && G.state === 'play' && !GUEST()) {
             F.spawnT -= dt;
             if (F.spawnT <= 0 && F.jets.filter(j => !j.dead).length < 4) { F.spawnT = rand(1.4, 2.4) * diff().fire; spawnJet(); }
+        }
+        if (G.state === 'play' && !GUEST() && !(F.tanker && F.tanker.dead)) {   // torbalar tanker dövüşünde de sürer
             F.bagT -= dt;
-            if (F.bagT <= 0 && F.bagsMade < BAGS) { F.bagT = 6.5; F.bagsMade++; spawnBag(); }
+            if (F.bagT <= 0 && F.bagsMade < BAGS) { F.bagT = F.bossPhase ? 8 : 6.5; F.bagsMade++; spawnBag(); }
         }
         if (GUEST()) updateJetsMirror(dt); else updateJets(dt);
         updateMissiles(dt); updateBribes(dt); updateBags(dt); updateFxObjs(dt);
@@ -440,7 +448,8 @@ export function makeFlightMode() {
     // --- KUL HAKKI TORBALARI: içinden geçince toplanır ---
     function spawnBag() {
         const g = makeItem('bag'); g.scale.setScalar(2.2);
-        g.position.set(rand(-XMAX + 1, XMAX - 1), rand(YMIN + 1, YMAX - 1), -200); F.scene.add(g);
+        const side = F.bossPhase ? (Math.random() < 0.5 ? -1 : 1) * rand(5.5, XMAX - 1) : rand(-XMAX + 1, XMAX - 1);   // tankerin içinden geçmesin
+        g.position.set(side, rand(YMIN + 1, YMAX - 1), -200); F.scene.add(g);
         F.bags.push({ id: ++F.nid, mesh: g, pos: g.position });
     }
     function updateBags(dt) {

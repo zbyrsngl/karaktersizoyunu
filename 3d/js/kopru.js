@@ -2,17 +2,17 @@
 // deniz, iki yakada binlerce ışık (suya yansır); tanklar, projektörlü helikopter, alçak uçan F-16'lar, yanan araçlar, bayraklı kalabalık.
 // Köprünün sonu: gişeler ve ışıklandırılmış cami. Ölçüler ve çarpışmalar world.js / streets.js / level4.js'te.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.43';
-import { canvasTex, fitText } from './util.js?v=1.43';
-import { tr } from './i18n.js?v=1.43';
-import { bakeSky, skyDome, rockTexture } from './canyon.js?v=1.43';
-import { makeSmoke, buildFighter } from './jets.js?v=1.43';
-import { playSfx } from './audio.js?v=1.43';
-import { poseCycle, looks, HOLD } from './decor.js?v=1.43';
-import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=1.43';
-import { Paint, Mesher, std, ground, wall, clothMesh, flagTR, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ, wreck } from './taksim.js?v=1.43';
-import { VATAN, mats as nightMats, streetLamp, makeHalo, haloFrame, mosque, flood } from './vatan.js?v=1.43';
-import { ferry, boat } from './bogaz.js?v=1.43';
+import { G } from './state.js?v=1.45';
+import { canvasTex, fitText } from './util.js?v=1.45';
+import { tr } from './i18n.js?v=1.45';
+import { bakeSky, bakeEnv, skyDome, rockTexture } from './canyon.js?v=1.45';
+import { makeSmoke, buildFighter } from './jets.js?v=1.45';
+import { playSfx } from './audio.js?v=1.45';
+import { poseCycle, looks, HOLD } from './decor.js?v=1.45';
+import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=1.45';
+import { Paint, Mesher, std, ground, wall, clothMesh, flagTR, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ, wreck } from './taksim.js?v=1.45';
+import { VATAN, mats as nightMats, streetLamp, makeHalo, haloFrame, mosque, flood } from './vatan.js?v=1.45';
+import { ferry, boat } from './bogaz.js?v=1.45';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const MOON = new THREE.Vector3(-0.42, 0.52, -0.62).normalize();
@@ -203,7 +203,7 @@ function make() {
     const flag = clothMesh(13, 8.7, flagTR, 22, 0.35); flag.position.set(0, 23, TW[0] + 1.5); flag.material.emissive.set('#ffffff'); flag.material.emissiveMap = flag.material.map; flag.material.emissiveIntensity = 0.42; group.add(flag);
     const f2 = flag.clone(); f2.position.z = TW[1] + 1.5; group.add(f2);
     const fs = new Mesher(); ferry(fs); const fe = new THREE.Group(), fa = new THREE.Group(), fb = new THREE.Group(); fs.meshes().forEach(m => { fa.add(m); fb.add(new THREE.Mesh(m.geometry, m.material)); }); fb.scale.y = -1; fe.add(fa, fb); fe.rotation.y = Math.PI / 2; fe.position.set(-90, SEA, -88); group.add(fe);
-    const sky = bakeSky(G.renderer, MOON, 0, 1), dome = skyDome(sky), pm = new THREE.PMREMGenerator(G.renderer), env = pm.fromEquirectangular(sky).texture; pm.dispose(); group.add(sea(sky));
+    const sky = bakeSky(G.renderer, MOON, 0, 1), dome = skyDome(sky), env = bakeEnv(G.renderer, sky); group.add(sea(sky));
     group.traverse(o => { o.updateMatrix(); if (o !== group && o !== fe) o.matrixAutoUpdate = false; });
     return { group, casters, dome, env, halo, ferry: fe };
 }

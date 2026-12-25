@@ -6,14 +6,14 @@
 //   KÖPRÜNÜN ÜSTÜNDEKİ SINAYPIRCI: köprüde diz çöker; kırmızı lazerle seni izler, lazer yanıp sönünce kilitlenmiştir → kaç!
 // Rüşvet destesiyle (nişanlı atış) yenilen polis parayı alıp gider: "DOSYA KAPANDI!"
 import * as THREE from '../vendor/three.module.min.js';
-import { limb, walkPose, labelTorso } from './models.js?v=1.43';
-import { G, diff } from './state.js?v=1.43';
-import { hurtPlayer, blockFx } from './player.js?v=1.43';
-import { burst, addTrauma } from './fx.js?v=1.43';
-import { playSfx, beep } from './audio.js?v=1.43';
-import { makeCloud } from './hazards.js?v=1.43';
-import { rbox as box, bodyPart, mat, canvasTex, fitText, angDiff, dampAngle, rand } from './util.js?v=1.43';
-import { TYPES, patrol, keepRange, stepToward, go, finish, stun, shieldFacing, midPoint, handPos, shootStraight, shootAt, throwLob } from './enemies.js?v=1.43';
+import { limb, walkPose, labelTorso } from './models.js?v=1.45';
+import { G, diff } from './state.js?v=1.45';
+import { hurtPlayer, blockFx } from './player.js?v=1.45';
+import { burst, addTrauma } from './fx.js?v=1.45';
+import { playSfx, beep } from './audio.js?v=1.45';
+import { makeCloud } from './hazards.js?v=1.45';
+import { rbox as box, bodyPart, mat, canvasTex, fitText, angDiff, dampAngle, rand } from './util.js?v=1.45';
+import { TYPES, patrol, keepRange, stepToward, go, finish, stun, shieldFacing, midPoint, handPos, shootStraight, shootAt, throwLob } from './enemies.js?v=1.45';
 
 // --- MODELLER ---
 const UNI = '#1e40af', UNI_D = '#172554', ARM = '#1e3a8a', SKIN = '#e8b48f';
@@ -180,7 +180,7 @@ function riot(e, dt, c) {
             if (shieldFacing(c)) {
                 for (let k = 0; k < 10; k++) stepToward(e, e.steer + Math.PI, 6, 0.016);
                 blockFx(midPoint(e)); addTrauma(0.25);
-                p.vel.x -= Math.sin(c.toP) * 3; p.vel.z -= Math.cos(c.toP) * 3;
+                p.vel.x += Math.sin(c.toP) * 3; p.vel.z += Math.cos(c.toP) * 3;
                 stun(e, 1.8); return;
             }
             hurtPlayer(e.pos, { knock: 10 }); e.t = 0;

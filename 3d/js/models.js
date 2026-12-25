@@ -1,8 +1,8 @@
 // HIRHIZ 3D: karakter modelleri (kutulardan, kodla; resim dosyası yalnızca HIRHIZ'ın kafası: ../recep.jpg)
 // Bütün karakterler yerel +Z yönüne bakar; ayak tabanı y=0'dadır.
 import * as THREE from '../vendor/three.module.min.js';
-import { tr, HAMMER_WORD, SHIELD_WORD } from './i18n.js?v=1.43';
-import { rbox as box, bodyPart, mat, canvasTex, textSprite } from './util.js?v=1.43';
+import { tr, HAMMER_WORD, SHIELD_WORD } from './i18n.js?v=1.45';
+import { rbox as box, bodyPart, mat, canvasTex, textSprite } from './util.js?v=1.45';
 
 // Eklem: dönme noktası p olan grup; parça aşağı sarkar
 export function limb(parent, x, y, z, w, h, d, color, shoe) {
@@ -33,9 +33,27 @@ export function getHeadTex() {
         sharpen(x, c.width, c.height);
         headTex.needsUpdate = true;
         window.headCanvas = c;   // 2D hikâye oynatıcısı (story2d.js) aynı kafayı kullanır
+        drawBare();
     };
     img.src = '../recep.jpg';
     return headTex;
+}
+// Dükkândan alınan şapka takılınca (kiyafet.js): aynı fotoğraf, fesin durduğu köşe boş; yeri yeni şapka örter. Yüze dokunulmaz.
+const FEZ = [[0, 0], [64, 0], [64, 24], [59, 27], [50, 34.5], [42, 40.5], [30, 45.5], [16, 50], [0, 53]];
+let bareTex = null;
+export function getBareHeadTex() {
+    if (bareTex) return bareTex;
+    const src = getHeadTex().image, c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+    bareTex = new THREE.CanvasTexture(c); bareTex.colorSpace = THREE.SRGBColorSpace; bareTex.anisotropy = 8;
+    drawBare();
+    return bareTex;
+}
+function drawBare() {
+    if (!bareTex || !window.headCanvas) return;
+    const c = bareTex.image, x = c.getContext('2d'), k = c.width / RECEP_HEAD.w;
+    x.globalCompositeOperation = 'copy'; x.drawImage(headTex.image, 0, 0);
+    x.globalCompositeOperation = 'destination-out'; x.beginPath(); FEZ.forEach(([px, py], i) => i ? x.lineTo(px * k, py * k) : x.moveTo(px * k, py * k)); x.closePath(); x.fill();
+    bareTex.needsUpdate = true;
 }
 
 // Keskinleştirme: sonuç = asıl + 1.1 × (asıl − bulanık); kenar yumuşak kalsın diye saydam pikseller atlanır
@@ -206,7 +224,7 @@ export function buildHirhiz() {
     hm.position.y = 0.58; hm.castShadow = true; helmet.add(hm);
     helmet.add(box(0.64, 0.04, 0.64, '#eab308', 0, 0.58, 0.02));
     helmet.add(box(0.26, 0.16, 0.1, '#f8fafc', 0.02, 0.12, 0.2, false));
-    return { root, body, legL, legR, armL, armR, torso, head, faceGroup, hammer, shield, sack, helmet };
+    return { root, body, legL, legR, armL, armR, torso, head, faceGroup, face, hammer, shield, sack, helmet };
 }
 
 // --- GEZİ KAHRAMANLARI ---
@@ -337,13 +355,5 @@ export function nameLabel(text, y) {
     return s;
 }
 
-// Çok oyunculu: 2. oyuncu HIRHIZ'ın renkli kopyası (bordo takım, altın kravat). Paylaşılan renk malzemeleri değiştirilir.
+// Çok oyunculu: 2. oyuncu HIRHIZ'ın renkli kopyası (bordo takım, altın kravat); kiyafet.js dress giydirir
 export const P2_COLORS = { '#43546e': '#7f1d1d', '#334259': '#5b1414', '#1e3a8a': '#d4a017' };
-export function recolorHirhiz(m, map) {
-    m.root.traverse(o => {
-        if (!o.isMesh || Array.isArray(o.material)) return;
-        for (const from in map) {
-            if (o.material === mat(from)) { o.material = mat(map[from]); break; }
-        }
-    });
-}

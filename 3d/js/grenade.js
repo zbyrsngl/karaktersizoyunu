@@ -2,14 +2,14 @@
 // R tuşu / telefonda 💣 düğmesi: nişangâhın gösterdiği yere kavisle atılır, yerde seker, fünyesi bitince
 // ya da bir düşmana / canavara çarpınca patlar. Patlama: ışık parlaması, ateş topu, şok halkası, duman,
 // kıvılcım ve moloz, yerde kurum izi, kamera sarsıntısı. Yarıçapındaki düşmanlar düşer, tuğlalar kırılır, canavar hasar alır.
-// Elde en çok 3 bomba; her bölüm 3 bombayla başlar, yenileri güç tuğlalarından (her bölümde 3 sabit yerde) çıkar.
+// Elde en çok 3 bomba (bomba çantasıyla 5); her bölüm dolu başlar, yenileri güç tuğlalarından (her bölümde 3 sabit yerde) çıkar.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.43';
-import { burst, spawnFx, addTrauma, floatText, punch } from './fx.js?v=1.43';
-import { playSfx } from './audio.js?v=1.43';
-import { damageEnemy } from './enemies.js?v=1.43';
-import { floorAt, halkBlast, halkHit } from './halk.js?v=1.43';
-import { mat, clamp, rand, canvasTex } from './util.js?v=1.43';
+import { G, UP } from './state.js?v=1.45';
+import { burst, spawnFx, addTrauma, floatText, punch } from './fx.js?v=1.45';
+import { playSfx } from './audio.js?v=1.45';
+import { damageEnemy } from './enemies.js?v=1.45';
+import { floorAt, halkBlast, halkHit } from './halk.js?v=1.45';
+import { mat, clamp, rand, canvasTex } from './util.js?v=1.45';
 
 export const GRENADE = { max: 3, start: 3, radius: 4.8, fuse: 1.6, grav: 20, minD: 3, maxD: 22 };
 let scene = null;
@@ -26,7 +26,8 @@ export function clearGrenades() {
     live.forEach(g => scene && scene.remove(g.m)); live.length = 0;
     fx.forEach(f => { scene && scene.remove(f.o); f.dispose && f.dispose(); }); fx.length = 0; if (G.spare) { G.spare.intensity = 0; G.spare.userData.blast = 0; }
 }
-export function resetGrenadeStock() { G.grenades = GRENADE.start; G.grenadeT = 0; }
+export const grenadeMax = () => GRENADE.max + UP.bomb;   // bomba çantası (dukkan.js) ile 5'e kadar
+export function resetGrenadeStock() { G.grenades = GRENADE.start + UP.bomb; G.grenadeT = 0; }
 
 // --- MODEL: zeytin yeşili dilimli gövde, gri kapak, kaldıraç, sarı pim halkası, yanıp sönen kırmızı ışık ---
 const GEO = {
@@ -211,7 +212,7 @@ export function explode(pos) {
     for (const e of G.enemies) {
         if (e.dead) continue;
         const d = Math.hypot(e.pos.x - pos.x, e.pos.z - pos.z), dy = Math.abs(e.pos.y + 0.9 - pos.y);
-        if (d < R && dy < R * 0.7) { e.hurtT = 0; const was = e.dead; damageEnemy(e, 8, 'blast'); if (!was && e.dead) n++; }
+        if (d < R && dy < R * 0.7) { e.hurtT = 0; const was = e.dead; damageEnemy(e, 8, 'blast'); if (!was && e.dead) { n++; if (G.stats) G.stats.blast++; } }
     }
     if (n >= 2) floatText(`${n}'Lİ KOMBO!`, pos.clone().setY(floor + 3.4), '#fde047', 0.6, 1.4);
     halkBlast(pos, R);   // çevredeki insanlar ölür, binaya çarptıysa bina çöker (iki kişilik oyunda her cihaz kendi hesaplar)

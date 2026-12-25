@@ -3,13 +3,13 @@
 // kalır; burası yalnızca görünen yüzü kurar. Dokular kodla çizilir (renk + yükseklikten kabartma + pürüz); her şey malzemeye göre
 // birleştirilir (az çizim). Bir kez kurulur, bölüm yeniden açılınca aynısı kullanılır.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.43';
-import { canvasTex, fitText } from './util.js?v=1.43';
-import { tr } from './i18n.js?v=1.43';
-import { bakeSky, skyDome } from './canyon.js?v=1.43';
-import { makeSmoke } from './jets.js?v=1.43';
-import { crowd, poseCycle, looks, HOLD } from './decor.js?v=1.43';
-import { bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.43';
+import { G } from './state.js?v=1.45';
+import { canvasTex, fitText } from './util.js?v=1.45';
+import { tr } from './i18n.js?v=1.45';
+import { bakeSky, bakeEnv, skyDome } from './canyon.js?v=1.45';
+import { makeSmoke } from './jets.js?v=1.45';
+import { crowd, poseCycle, looks, HOLD } from './decor.js?v=1.45';
+import { bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.45';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 export const SUN = new THREE.Vector3(0.40, 0.66, 0.62).normalize();
@@ -578,7 +578,7 @@ function make(J) {
     const shades = new Set(['granite', 'path', 'lawn', 'lamp', 'railing']);
     S.meshes().forEach(m => { group.add(m); if (!shades.has(m.userData.k)) casters.push(m); });
     group.add(cloths, signGroup);
-    const sky = bakeSky(G.renderer, SUN, 0.55), dome = skyDome(sky), pm = new THREE.PMREMGenerator(G.renderer), env = pm.fromEquirectangular(sky).texture; pm.dispose();
+    const sky = bakeSky(G.renderer, SUN, 0.55), dome = skyDome(sky), env = bakeEnv(G.renderer, sky);
     const cull = grass(group, (x, z) => grassBlocks.some(([a, b, r]) => Math.hypot(a - x, b - z) < r));
     group.traverse(o => { o.updateMatrix(); if (o !== group) o.matrixAutoUpdate = false; });
     return { group, casters, dome, env, cull };

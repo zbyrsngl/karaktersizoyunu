@@ -3,11 +3,11 @@
 // Tuğla raflar (T1 = 1.8 m, T2 = 3.2 m), kafayla kırılan tuğlalar, toplanacaklar, yarı yolda kontrol noktası,
 // sonunda kapı/barikat (hedef sayıda düşman yenilince iner) ve canavar meydanı.
 import * as THREE from '../vendor/three.module.min.js';
-import { box, mat, canvasTex, fitText, AABB } from './util.js?v=1.43';
-import { tr, tf, lang } from './i18n.js?v=1.43';
-import { buildStreets } from './streets.js?v=1.43';
-import { initHalk, finishHalk } from './halk.js?v=1.43';
-import { extraScenes } from './levelscenes.js?v=1.43';
+import { box, mat, canvasTex, fitText, AABB } from './util.js?v=1.45';
+import { tr, tf, lang } from './i18n.js?v=1.45';
+import { buildStreets } from './streets.js?v=1.45';
+import { initHalk, finishHalk } from './halk.js?v=1.45';
+import { extraScenes } from './levelscenes.js?v=1.45';
 
 export const T1 = 1.8, T2 = 3.2;
 export const HW = 8;                                            // yolun yarı genişliği
@@ -342,14 +342,16 @@ export function buildWorld(scene, L) {
         W.items.push({ kind, mesh: g, pos: g.position, baseY: y, taken: false });
     });
 
-    // Kontrol noktası bayrağı
-    {
-        const g = new THREE.Group(); g.position.set(HW - 1, 0, L.checkpointZ); scene.add(g);
+    // Kontrol noktası bayrakları: W.checkpoints yol sırasıyla (ilki mahallenin sonunda, aşağıda; ikincisi bölümün ortasında: checkpointZ)
+    const flag = z => {
+        const g = new THREE.Group(); g.position.set(HW - 1, 0, z); scene.add(g);
         g.add(box(0.12, 4, 0.12, '#e5e7eb', 0, 2, 0));
         const cloth = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.9), new THREE.MeshLambertMaterial({ color: '#6b7280', side: THREE.DoubleSide }));
         cloth.position.set(-0.75, 1.0, 0); g.add(cloth);
-        W.checkpoint = { z: L.checkpointZ, cloth, reached: false };
-    }
+        const c = { z, cloth, reached: false, mark(on) { c.reached = on; cloth.material.color.set(on ? '#16a34a' : '#6b7280'); } };
+        return c;
+    };
+    W.checkpoint = flag(L.checkpointZ);
 
     // Meydan kapısı: hedef sayıda düşman yenilince yere iner
     {
@@ -372,6 +374,10 @@ export function buildWorld(scene, L) {
     }
 
     buildStreets(scene, W, L);   // mahalle, ara sokaklar, engeller (siper), güç tuğlaları, pusu düşmanları
+    {   // ilk bayrak: siperlerden sonra, yolun sağında boş bir yere
+        const free = z => !W.solids.some(a => a.type !== 'ground' && a.type !== 'wall' && a.type !== 'terrain' && a.max.x > HW - 2.8 && a.min.x < HW - 0.4 && a.max.z > z - 0.7 && a.min.z < z + 0.7 && a.min.y < 4);
+        W.checkpoints = [flag([12, 14, 10, 16, 8, 18, 6, 20].find(free) ?? 12), W.checkpoint];
+    }
     L.decorate(scene, W);
     if (HQ) HQ.build(scene, W);
     extraScenes(scene, W, L);   // hikâyeye göre canlı arka plan sahneleri (levelscenes.js)
@@ -387,7 +393,7 @@ export function updateWorld(W, dt, time) {
         it.mesh.position.y = it.baseY + 0.1 + Math.sin(time * 3 + it.pos.x) * 0.1;
     });
     W.movers.forEach(m => m(dt, time));
-    if (W.checkpoint) W.checkpoint.cloth.rotation.y = Math.sin(time * 3) * 0.2;
+    if (W.checkpoints) for (const c of W.checkpoints) c.cloth.rotation.y = Math.sin(time * 3 + c.z) * 0.2;
     const b = W.barricade;
     if (b && b.open && b.t < 1) { b.t = Math.min(1, b.t + dt / 1.6); b.group.position.y = -4.2 * b.t; }
 }

@@ -2,11 +2,11 @@
 // çiçek açmış ağaçlar, çiftlik evleri, kırmızı ahırlar, inekli çayırlar, uzakta ormanlı tepeler) → çimen meydan ve sütunlu malikâne.
 // Ölçüler ve çarpışmalar world.js / streets.js / level8.js'te.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.43';
-import { canvasTex } from './util.js?v=1.43';
-import { bakeSky, skyDome, rockTexture } from './canyon.js?v=1.43';
-import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=1.43';
-import { slot, camBox, camBoxes, Paint, Mesher, materials, std, ground, GLASSW, wall, clothMesh, foliageMat, leafTex, treeGeo, bench, addAll, mx, CYL, CYL6, SPH, CONE, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.43';
+import { G } from './state.js?v=1.45';
+import { canvasTex } from './util.js?v=1.45';
+import { bakeSky, bakeEnv, skyDome, rockTexture } from './canyon.js?v=1.45';
+import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=1.45';
+import { slot, camBox, camBoxes, Paint, Mesher, materials, std, ground, GLASSW, wall, clothMesh, foliageMat, leafTex, treeGeo, bench, addAll, mx, CYL, CYL6, SPH, CONE, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.45';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const SUN = new THREE.Vector3(0.66, 0.50, -0.56).normalize();
@@ -190,7 +190,7 @@ function make(J) {
     hills(F);
     const skip = new Set(['tar', 'path', 'lawn', 'granite', 'line', 'warm']); S.meshes().forEach(m => { group.add(m); if (!skip.has(m.userData.k)) casters.push(m); }); F.meshes().forEach(m => group.add(m)); group.add(cloths);
     const blocked = (x, z) => built.some(([a, b, r]) => Math.abs(a - x) < r * 0.72 && Math.abs(b - z) < r * 0.85) || Object.values(SCENES).some(([s, b]) => Math.abs(z - b) < 3.6 && Math.abs(x - s * 16) < 4.4) || MOUNDS.some(([a, b, w, d]) => Math.abs(a - x) < w / 2 + 0.15 && Math.abs(b - z) < d / 2 + 0.15) || Math.hypot(x + 14, z + 8) < 3.8 || (Math.abs(x) > 18 && Math.abs(x) < 19 && z < SQUARE); const cull = meadow(group, blocked);
-    const sky = bakeSky(G.renderer, SUN, 0.35), dome = skyDome(sky), pm = new THREE.PMREMGenerator(G.renderer), env = pm.fromEquirectangular(sky).texture; pm.dispose(); group.add(water(sky));
+    const sky = bakeSky(G.renderer, SUN, 0.35), dome = skyDome(sky), env = bakeEnv(G.renderer, sky); group.add(water(sky));
     {   // fıskiye damlaları
         const n = 420, a = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) a[i] = R(); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const o = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: T }, vertexShader: 'uniform float t; varying float a; void main(){ float b=position.x*6.283, k=fract(t*.9+position.y), q=step(.5,position.z); float r=mix(.35,1.15,q)+k*mix(.55,1.0,q), y=mix(2.5+k*1.6-k*k*3.4,1.52+k*.25-k*k*1.25,q); if(q<.5){ r=k*1.0; } a=(1.-k*.5)*.8; vec4 v=viewMatrix*vec4(-14.+cos(b)*r,max(y,.5),-8.+sin(b)*r,1.); gl_PointSize=min(26.,95.*(.35+position.z*.3)/-v.z); gl_Position=projectionMatrix*v; }', fragmentShader: 'varying float a; void main(){ float d=length(gl_PointCoord-.5); if(d>.5) discard; gl_FragColor=vec4(.93,.97,1.,a*smoothstep(.5,.15,d)); }' })); o.frustumCulled = false; group.add(o);
     }

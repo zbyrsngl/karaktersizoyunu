@@ -1,5 +1,5 @@
 // HIRHIZ 3D — 6. BÖLÜM: DARBE PLANINI ENİŞTEDEN ÖĞREN! (uçuş; bütün oyun flight.js'te)
-import { makeFlightMode } from './flight.js?v=1.43';
+import { makeFlightMode } from './flight.js?v=1.45';
 
 const mode = makeFlightMode();
 export const LEVEL6 = {

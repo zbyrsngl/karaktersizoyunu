@@ -2,14 +2,14 @@
 // (çamlar, sarı melezler, uçurumlardan akan dereler, şelaleler, mağaralar) → tepedeki kamp. Oyunun ölçüleri ve çarpışmaları
 // world.js / streets.js / mountain.js'te kalır; burası yalnız görünen yüzü kurar. Bir kez kurulur, bölüm yeniden açılınca aynısı kullanılır.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.43';
-import { bakeSky, skyDome, rockTexture } from './canyon.js?v=1.43';
-import { makeSmoke } from './jets.js?v=1.43';
-import { LOOK, bakeStatic, patchLook, lookFrame } from './look.js?v=1.43';
-import { slot, camBox, camBoxes, Paint, Mesher, materials, std, ground, GLASSW, foliageMat, addAll, mx, CYL, CYL6, SPH, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.43';
-import { frame, quad, roof, faces, spruceGeo, needleTex } from './ciftlik.js?v=1.43';
-import { heightAt } from './mountain.js?v=1.43';
-import { soft } from './sculpt.js?v=1.43';
+import { G } from './state.js?v=1.45';
+import { bakeSky, bakeEnv, skyDome, rockTexture } from './canyon.js?v=1.45';
+import { makeSmoke } from './jets.js?v=1.45';
+import { LOOK, bakeStatic, patchLook, lookFrame } from './look.js?v=1.45';
+import { slot, camBox, camBoxes, Paint, Mesher, materials, std, ground, GLASSW, foliageMat, addAll, mx, CYL, CYL6, SPH, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.45';
+import { frame, quad, roof, faces, spruceGeo, needleTex } from './ciftlik.js?v=1.45';
+import { heightAt } from './mountain.js?v=1.45';
+import { soft } from './sculpt.js?v=1.45';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const SUN = new THREE.Vector3(-0.50, 0.66, 0.56).normalize();
@@ -238,7 +238,7 @@ function make(J) {
     }
     const skip = new Set(['trail', 'warm']); S.meshes().forEach(m => { group.add(m); if (!skip.has(m.userData.k)) casters.push(m); });
     const blocked = (x, z) => (z > SQUARE && (campAt(x < 0 ? -1 : 1, z) > 0.4 || Math.abs(x) < 8.8)) || PITS.some(p => Math.abs(z - p) < 2.8), cull = tufts(group, blocked);
-    const sky = bakeSky(G.renderer, SUN, 0.12), dome = skyDome(sky), pm = new THREE.PMREMGenerator(G.renderer), env = pm.fromEquirectangular(sky).texture; pm.dispose(); streams(group, sky);
+    const sky = bakeSky(G.renderer, SUN, 0.12), dome = skyDome(sky), env = bakeEnv(G.renderer, sky); streams(group, sky);
     {   // savrulan tek tük kar taneleri ve sarı iğneler (kamerayla gelir)
         const n = COARSE ? 90 : 200, a = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) a[i] = R(); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const o = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: T }, vertexShader: 'uniform float t; varying float a; varying vec3 c; void main(){ vec3 s=vec3(34.,12.,34.), p=position*s+vec3(t*1.6+sin(t*.8+position.x*40.)*.6,-t*(.55+position.y*.5),t*.5+cos(t*.7+position.z*40.)*.6), q=cameraPosition; p=mod(p-q+s*.5,s)+q-s*.5; float l=length(p-q); a=smoothstep(17.,8.,l)*smoothstep(.6,2.,l); c=position.x>.82?vec3(.95,.70,.22):vec3(1.); vec4 v=viewMatrix*vec4(p,1.); gl_PointSize=min(9.,(26.+position.z*22.)/-v.z); gl_Position=projectionMatrix*v; }', fragmentShader: 'varying float a; varying vec3 c; void main(){ float d=length(gl_PointCoord-.5); gl_FragColor=vec4(c,a*.85*smoothstep(.5,.2,d)); }' })); o.frustumCulled = false; group.add(o);
     }

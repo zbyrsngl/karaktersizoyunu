@@ -2,12 +2,12 @@
 // Topçu Kışlası inşaatı çukurları, çınar fidanları, baret + maske, Gezi kahramanları (gezi.js), Duran Adam,
 // barikat (11 kişi yenilince iner), canavar TOMA (boss_toma.js), penguenler. Cadde, park, meydan ve AKM: taksim.js.
 import * as THREE from '../vendor/three.module.min.js';
-import { rbox as box, mat } from './util.js?v=1.43';
-import { T1, T2, signBoard } from './world.js?v=1.43';
-import { spawnToma } from './boss_toma.js?v=1.43';
-import { grannyOutro } from './outro.js?v=1.43';
-import { HQ, bigBarricade } from './taksim.js?v=1.43';
-import './gezi.js?v=1.43';
+import { rbox as box, mat } from './util.js?v=1.45';
+import { T1, T2, signBoard } from './world.js?v=1.45';
+import { spawnToma } from './boss_toma.js?v=1.45';
+import { grannyOutro } from './outro.js?v=1.45';
+import { HQ, bigBarricade } from './taksim.js?v=1.45';
+import './gezi.js?v=1.45';
 
 export const LEVEL1 = {
     id: 1, name: 'GEZİ PARKI', menuTitle: '1 · GEZİ PARKI',

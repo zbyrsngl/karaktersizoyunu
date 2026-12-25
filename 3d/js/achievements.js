@@ -1,9 +1,9 @@
 // HIRHIZ 3D başarımlar. Her cihaz kendi kaydını tutar (misafir de açabilir).
 // Açılanlar: hirhiz3dAch = { id: zamanDamgası }, biriken sayaçlar: hirhiz3dAchN = { ad: sayı }. Test modunda (?test=...) kaydedilmez.
 // Oyun içinden: achEvent('won', {...}) bölüm bitince (main.js showWon), achEvent('grenade') el bombası atılınca (player.js),
-// achEvent('gorillaBoss') goril modunda canavar yenilince (main.js onBossDefeated).
-import { tr } from './i18n.js?v=1.43';
-import { playSfx } from './audio.js?v=1.43';
+// achEvent('gorillaBoss') goril modunda canavar yenilince (main.js onBossDefeated), achEvent('shop') alışverişte (dukkan.js).
+import { tr } from './i18n.js?v=1.45';
+import { playSfx } from './audio.js?v=1.45';
 
 // name/desc Türkçe, ekrana çıkarken tr() ile çevrilir
 export const ACH = [
@@ -18,7 +18,10 @@ export const ACH = [
     { id: 'bylock3', icon: '🔓', name: 'ŞİFRE CANAVARI', desc: "ByLock'u 3 yıldızla çöz" },
     { id: 'ikili', icon: '👥', name: 'YOL ARKADAŞI', desc: 'İki kişilik oyunda bir bölüm bitir' },
     { id: 'hepsini_topla', icon: '🧺', name: 'TOPLAYICI', desc: 'Bir bölümde 10/10 topla' },
-    { id: 'hizli', icon: '⚡', name: 'ŞİMŞEK', desc: 'Normal bir bölümü 4 dakikanın altında bitir' }
+    { id: 'hizli', icon: '⚡', name: 'ŞİMŞEK', desc: 'Normal bir bölümü 4 dakikanın altında bitir' },
+    { id: 'esnaf', icon: '🛍️', name: 'ESNAF DOSTU', desc: 'Dükkândan ilk alışverişini yap' },
+    { id: 'kediler', icon: '🐱', name: 'MAHALLENİN KEDİLERİ', desc: '24 gizli kedinin hepsini bul' },
+    { id: 'gorevci', icon: '📅', name: 'HER GÜN BURADA', desc: 'Üç gün üst üste günlük görevi tamamla' }
 ];
 
 const TEST = new URLSearchParams(location.search).has('test');
@@ -52,6 +55,9 @@ export function achEvent(type, d = {}) {
             cnt.grenade = (cnt.grenade || 0) + 1; save('hirhiz3dAchN', cnt);
             if (cnt.grenade >= 50) unlock('bombaci');
         } else if (type === 'gorillaBoss') unlock('goril');
+        else if (type === 'shop') unlock('esnaf');
+        else if (type === 'cats') unlock('kediler');
+        else if (type === 'daily3') unlock('gorevci');
         else if (type === 'won') {
             if (d.id === 1) unlock('ilk');
             if (d.id === 10) unlock('hepsi');

@@ -5,13 +5,14 @@
 //   shieldUp KALKAN GÜCÜ  12 sn: hiçbir saldırı can götürmez (çevrende altın-yeşil koruma küresi)
 //   speed    HIZ          10 sn: %45 daha hızlı koşu, daha yüksek zıplama
 //   hammer   DEV BALYOZ   15 sn: balyoz iki kat büyür, menzili ve gücü artar
-// Oyun 1 el bombasıyla başlar; bombalar artık kendiliğinden dolmaz.
+// Oyun 3 el bombasıyla başlar (grenade.js GRENADE.start); bombalar artık kendiliğinden dolmaz.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, toast, addScore } from './state.js?v=1.43';
-import { box, mat, canvasTex } from './util.js?v=1.43';
-import { burst, floatText, spawnFx } from './fx.js?v=1.43';
-import { playSfx } from './audio.js?v=1.43';
-import { tr } from './i18n.js?v=1.43';
+import { G, UP, toast, addScore } from './state.js?v=1.45';
+import { grenadeMax } from './grenade.js?v=1.45';
+import { box, mat, canvasTex } from './util.js?v=1.45';
+import { burst, floatText, spawnFx } from './fx.js?v=1.45';
+import { playSfx } from './audio.js?v=1.45';
+import { tr } from './i18n.js?v=1.45';
 
 export const POWER_TIME = { shieldUp: 12, speed: 10, hammer: 15 };
 export const POWER_KINDS = ['heart', 'shieldUp', 'speed', 'hammer'];   // rastgele dağıtılanlar (el bombası ayrıca 3 sabit yerde)
@@ -70,12 +71,12 @@ export const POWER_MAKERS = { grenade: grenadeItem, shieldUp: shieldItem, speed:
 export function applyPower(kind, at) {
     const p = G.player;
     if (kind === 'grenade') {
-        if ((G.grenades || 0) < 3) { G.grenades = (G.grenades || 0) + 1; G.onGrenadeCount && G.onGrenadeCount(true); floatText('EL BOMBASI!', at, '#fb923c'); }
+        if ((G.grenades || 0) < grenadeMax()) { G.grenades = (G.grenades || 0) + 1; G.onGrenadeCount && G.onGrenadeCount(true); floatText('EL BOMBASI!', at, '#fb923c'); }
         else { addScore(2000); floatText('BOMBA DOLU!', at, '#fde047'); }
         return;
     }
     if (kind === 'heart') return;   // main.js'te (+1 can) işlenir
-    p.power[kind] = POWER_TIME[kind];
+    p.power[kind] = POWER_TIME[kind] * UP.power;   // dükkân: UZUN GÜÇLER
     const T = { shieldUp: ['KALKAN GÜCÜ!', '#86efac'], speed: ['HIZ!', '#fde047'], hammer: ['DEV BALYOZ!', '#fbbf24'] }[kind];
     floatText(T[0], at, T[1], 0.5, 1.4); toast(T[0], 1400, T[1]);
     spawnFx('collect', p.pos.clone().setY(p.pos.y + 1), 1.6);

@@ -4,15 +4,15 @@
 // Aynı anda en çok 2 düşman saldırıya geçer (adil olsun diye).
 // Oyuncunun nişanlı atışı (çay paketi ya da rüşvet destesi) 1, balyoz 2 hasar verir; üstüne zıplamak hemen yener.
 import * as THREE from '../vendor/three.module.min.js';
-import { tr } from './i18n.js?v=1.43';
-import { walkPose, nameLabel } from './models.js?v=1.43';
-import { G, diff, addScore } from './state.js?v=1.43';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer, HAMMER_REACH } from './player.js?v=1.43';
-import { burst, floatText, spawnFx, addTrauma, impact } from './fx.js?v=1.43';
-import { playSfx } from './audio.js?v=1.43';
-import { groundAt } from './physics.js?v=1.43';
-import { layBlood, floorAt, halkSmoke } from './halk.js?v=1.43';
-import { AABB, angDiff, dampAngle, textSprite, disposeSprite, canvasTex, mat, rand } from './util.js?v=1.43';
+import { tr } from './i18n.js?v=1.45';
+import { walkPose, nameLabel } from './models.js?v=1.45';
+import { G, diff, addScore } from './state.js?v=1.45';
+import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer, HAMMER_REACH, COMBO } from './player.js?v=1.45';
+import { burst, floatText, spawnFx, addTrauma, impact } from './fx.js?v=1.45';
+import { playSfx } from './audio.js?v=1.45';
+import { groundAt } from './physics.js?v=1.45';
+import { layBlood, floorAt, halkSmoke } from './halk.js?v=1.45';
+import { AABB, angDiff, dampAngle, textSprite, disposeSprite, canvasTex, mat, rand } from './util.js?v=1.45';
 
 export const TYPES = {};
 export const ALERT = 17, LOB_G = 16;
@@ -237,15 +237,17 @@ function wreckSmoke(e, dt) {
     s.emit({ x: e.pos.x + rand(-0.3, 0.3), y: e.pos.y + (e.T.height || 1.9) * 0.8, z: e.pos.z + rand(-0.3, 0.3) }, { x: rand(-0.2, 0.2), y: 1.5, z: 0 }, 0.5, 2.4, 2.6, [0.05, 0.05, 0.055], 0.6, 0, 0.2);
 }
 
-// Balyoz vuruşu: önündeki düşmanlar
+// Balyoz vuruşu: önündeki düşmanlar (serinin üçüncü vuruşu çevresindekiler). p.heavy: dükkândaki ağır balyoz
 export function hammerHit(point, p) {
     let hit = false;
+    const C = COMBO[p.combo || 0];
     for (const e of G.enemies) {
         if (e.dead) continue;
         const dx = e.pos.x - p.pos.x, dz = e.pos.z - p.pos.z, d = Math.hypot(dx, dz);
         const big = p.power && p.power.hammer > 0;   // dev balyoz: menzil, açı ve güç artar
-        if (d < HAMMER_REACH * (big ? 1.7 : 1) && Math.abs(e.pos.y - p.pos.y) < (big ? 2.2 : 1.6) && Math.abs(angDiff(p.facing, Math.atan2(dx, dz))) < (big ? 1.6 : 1.2)) {
-            damageEnemy(e, big ? 3 : 2, 'hammer'); hit = true;   // kıvılcım/parlama impact() içinde
+        if (d < HAMMER_REACH * C.reach * (big ? 1.7 : p.heavy ? 1.15 : 1) && Math.abs(e.pos.y - p.pos.y) < (big ? 2.2 : 1.6) && Math.abs(angDiff(p.facing, Math.atan2(dx, dz))) < Math.max(C.arc, big ? 1.6 : 0)) {
+            damageEnemy(e, C.pow + (big ? 1 : 0) + (p.heavy ? 1 : 0), 'hammer'); hit = true;   // kıvılcım/parlama impact() içinde
+            if (e.dead && p.combo === 2 && !p.remote && G.stats) G.stats.slam++;   // günlük görev (gunluk.js)
         }
     }
     if (hit) spawnFx('hit', point, 0.8);

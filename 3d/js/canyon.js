@@ -3,7 +3,7 @@
 // başa sarar: oyun sırasında işlemciye yük binmez, telefonda da akar. Uçak hep merkezde durur; yer altından akar ve
 // kanyonun kıvrımına göre döner (kanyon uçağın olduğu yerde hep -Z yönüne bakar).
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.43';
+import { G } from './state.js?v=1.45';
 
 const LEN = 2400, CHUNK = 200, N = LEN / CHUNK;      // döngü boyu ve parça boyu (m)
 const WATER = -28;                                    // suyun yüksekliği
@@ -209,6 +209,20 @@ export function bakeSky(renderer, sun = SUN, warm = 0, night = 0) {
     return t;
 }
 
+// Gökten yansıma haritası (PMREM; dünyaların scene.environment'ı). Telefonda yarı boy gökten kurulur: bölüm başına 24 yerine 6 MB
+// ekran kartı belleği (dünyalar saklandığı için bütün bölümlerinki birikir)
+export function bakeEnv(renderer, sky) {
+    let src = sky;
+    if (COARSE) {
+        const { width: W, height: H, data: a } = sky.image, w = W / 2, h = H / 2, o = new Uint8Array(w * h * 4), R = W * 4;
+        for (let y = 0, k = 0; y < h; y++) for (let x = 0, i = y * 2 * R; x < w; x++, i += 8) for (let c = 0; c < 4; c++, k++) o[k] = (a[i + c] + a[i + 4 + c] + a[i + R + c] + a[i + R + 4 + c]) >> 2;
+        src = new THREE.DataTexture(o, w, h); src.colorSpace = sky.colorSpace; src.mapping = sky.mapping; src.magFilter = src.minFilter = THREE.LinearFilter; src.wrapS = THREE.RepeatWrapping; src.needsUpdate = true;
+    }
+    const pm = new THREE.PMREMGenerator(renderer), env = pm.fromEquirectangular(src).texture;
+    pm.dispose(); if (src !== sky) src.dispose();
+    return env;
+}
+
 // Göğü gösteren kubbe (kamerayı izler)
 export function skyDome(sky) {
     const dome = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { t: { value: sky } },
@@ -351,7 +365,7 @@ function make() {
     // gök kubbesi
     const sky = bakeSky(G.renderer);
     const dome = skyDome(sky);
-    const pm = new THREE.PMREMGenerator(G.renderer), env = pm.fromEquirectangular(sky).texture; pm.dispose();
+    const env = bakeEnv(G.renderer, sky);
     return { group, chunks, dome, env, uni, s: 120 };
 }
 

@@ -1,8 +1,16 @@
 // HIRHIZ 3D: ortak araçlar (malzemeler, yazı dokuları, matematik)
 import * as THREE from '../vendor/three.module.min.js';
-import { tr } from './i18n.js?v=1.43';
-import { roundGeo, bodyGeo } from './look.js?v=1.43';
+import { tr } from './i18n.js?v=1.45';
+import { roundGeo, bodyGeo } from './look.js?v=1.45';
 
+// Eski iPhone'larda (iOS 15) yuvarlak köşeli kutu çizimi yok: isim yazıları onsuz çizilemez, bölümler açılmazdı
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r = 0) {
+    r = Math.min(Array.isArray(r) ? r[0] : r, w / 2, h / 2);
+    this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath();
+};
+
+// Yazıyı HTML içine güvenle koy (ör. < tuşunun adı)
+export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const lerp = (a, b, k) => a + (b - a) * k;
 // Kare hızından bağımsız yumuşak yaklaşma

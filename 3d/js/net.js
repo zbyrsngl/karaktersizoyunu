@@ -9,18 +9,21 @@
 //  • Saldırılar (balyoz, atış, el bombası), kırılan tuğlalar ve alınan eşyalar olay olarak karşıya gider;
 //    karşı taraf aynısını arkadaşın karakteriyle (kukla) oynatır. Misafirde bu saldırılar yalnızca görüntüdür (enemies.js isGuest).
 //  • Düşmanlar her iki cihazda da çalışır (saldırıları en yakın oyuncuya); misafirde konumları ev sahibinden gelenle düzeltilir.
+// Biri ana menüye dönerse: kuklası gizlenir, düşmanlar onu hedef almaz. Ev sahibi dönerse misafir de menüye alınır (düşmanlara o karar verir);
+//  misafir dönerse ev sahibi tek başına sürdürür, misafirin menüsündeki düğme OYUNA DÖN olur ve arkadaşının yanında doğar.
 // Uçuş (6) ve BYLOCK (7) bölümleri de iki kişilik (mode.coop): kukla yerine bölüm kendi eşitlemesini yapar
 //  (mode.netPos/netPartner: oyuncunun konumu, mode.netState/netApply: ev sahibinin durumu, mode.onNet: bölüme özel olaylar).
 import * as THREE from '../vendor/three.module.min.js';
-import { G, toast } from './state.js?v=1.43';
-import { tr, tf } from './i18n.js?v=1.43';
-import { createPlayer, updatePuppet, puppetSwing, puppetThrow, hammerPoint } from './player.js?v=1.43';
-import { recolorHirhiz, P2_COLORS } from './models.js?v=1.43';
-import { throwGrenade } from './grenade.js?v=1.43';
-import { showFur } from './gorilla.js?v=1.43';
-import { damageEnemy } from './enemies.js?v=1.43';
-import { setBossBar } from './boss_core.js?v=1.43';
-import { textSprite } from './util.js?v=1.43';
+import { G, toast } from './state.js?v=1.45';
+import { tr, tf } from './i18n.js?v=1.45';
+import { createPlayer, updatePuppet, puppetSwing, puppetThrow, hammerPoint } from './player.js?v=1.45';
+import { throwGrenade } from './grenade.js?v=1.45';
+import { showFur } from './gorilla.js?v=1.45';
+import { dress } from './kiyafet.js?v=1.45';
+import { apply as dressMe, wearFrom } from './dukkan.js?v=1.45';
+import { damageEnemy } from './enemies.js?v=1.45';
+import { setBossBar } from './boss_core.js?v=1.45';
+import { textSprite } from './util.js?v=1.45';
 
 // Taşıyıcı: herkese açık ücretsiz MQTT aracı sunucusu (WebSocket, wss). İki cihaz doğrudan bağlanmaz; mesajlar sunucudan geçer.
 // Böylece mobil operatör ağlarında da çalışır (önceki PeerJS/WebRTC doğrudan bağlantısı telefonlarda kurulamadı).
@@ -71,7 +74,7 @@ function listen(code, me) {
         if (m.t === 'welcome') return onWelcome(m);
         if (m.t === 'bye') return lost();
         if (m.t === 'full') { setStatus(tr('Oda dolu.'), true); closeNet(true); return; }
-        if (m.t === 'ping') return;
+        if (m.t === 'ping') { dressPartner(m.w); if (m.st === 'menu') partnerInMenu(); return; }   // 'menu' olayı kaybolursa buradan anlaşılır
         if (netOn()) onData(m);
     });
     client.on('reconnect', () => { if (G.net && !G.net.open) setStatus(tr('Sunucuya yeniden bağlanılıyor...')); });
@@ -134,12 +137,22 @@ let pulse = null;
 function opened() {
     G.net.open = true; lastHeard = performance.now();
     clearInterval(pulse);
-    pulse = setInterval(() => { if (!netOn()) { clearInterval(pulse); return; } send({ t: 'ping' }); if (performance.now() - lastHeard > 8000) lost(); }, 2000);
+    pulse = setInterval(() => { if (!netOn()) { clearInterval(pulse); return; } send({ t: 'ping', st: G.state, w: G.wearCode() }); if (performance.now() - lastHeard > 8000) lost(); else if (G.net.guest) { refreshHost(); waitHost(); } }, 2000);
     makePuppet();
-    if (G.net.guest) { recolorHirhiz(G.player.m, P2_COLORS); setStatus(tr('Bağlandın! Ev sahibi oyunu başlatınca oyun açılacak.')); }
+    if (G.net.guest) { dressMe(); setStatus(tr('Bağlandın! Ev sahibi oyunu başlatınca oyun açılacak.')); }
     else setStatus(tr('2. oyuncu bağlandı! Bölümü seçip OYUNU BAŞLAT\'a bas.'));
     toast(tr('İKİ KİŞİLİK OYUN HAZIR!'), 2200, '#86efac');
     API.onNetChange();
+}
+// Arkadaş ana menüye döndü (olay ya da nabız mesajı)
+function partnerInMenu() {
+    if (!netOn()) return;
+    if (G.net.guest) { if (lastS) lastS.st = 'menu'; refreshHost(); API.hostLeft(); }
+    else if (remote && !remote.away) { remote.away = true; $('partner').hidden = true; toast('ARKADAŞIN MENÜYE DÖNDÜ', 2600, '#fca5a5'); }
+}
+// Misafir oyunda ama ev sahibinden 4 sn'dir durum gelmiyor (hikâyeyi okuyor, telefonu kilitlendi...): düşmanlar yenilemez, nedeni görünsün
+function waitHost() {
+    if (G.state === 'play' && coopNow() && !(lastS && performance.now() - lastS.at < 4000)) toast('EV SAHİBİ BEKLENİYOR...', 2100, '#93c5fd');
 }
 function lost() {
     if (!G.net) return;
@@ -151,10 +164,11 @@ function lost() {
 export function closeNet(silent) {
     clearTimeout(joinTimer); clearInterval(pulse);
     if (client) { try { if (G.net && G.net.open) pub(G.net.guest ? 'h' : 'g', { t: 'bye' }); } catch (e) {} const c = client; client = null; setTimeout(() => { try { c.end(true); } catch (e) {} }, 200); }
-    remote = null;
+    remote = lastS = null; hostShown = 0;
     if (puppet) { puppet.m.root.parent && puppet.m.root.parent.remove(puppet.m.root); puppet = null; }
-    if (G.net && G.net.guest && G.player) recolorHirhiz(G.player.m, Object.fromEntries(Object.entries(P2_COLORS).map(([a, b]) => [b, a])));
+    const wasGuest = G.net && G.net.guest;
     G.net = null; G.players = null;
+    if (wasGuest) dressMe();   // 2. oyuncunun bordo takımı çıkar
     hideCode();
     if (!silent) setStatus('');
     API && API.onNetChange();
@@ -167,13 +181,15 @@ export function netEvent(k, data = {}) { if (netOn()) send({ t: 'E', k, lv: G.le
 function makePuppet() {
     if (puppet) return;
     puppet = createPlayer(G.scene, { remote: true });
-    if (!G.net.guest) recolorHirhiz(puppet.m, P2_COLORS);   // ev sahibinde arkadaş 2. oyuncu (bordo)
+    dress(puppet.m, {}, !G.net.guest);   // ev sahibinde arkadaş 2. oyuncu (bordo); kıyafeti nabız mesajıyla gelir
     const tag = textSprite(G.net.guest ? '1P' : '2P', { size: 44, height: 0.3, color: '#111827', bg: G.net.guest ? 'rgba(148,163,184,0.95)' : 'rgba(252,211,77,0.95)' });
     tag.position.y = 2.75; puppet.m.root.add(tag);
     puppet.pos.copy(G.player.pos).add(new THREE.Vector3(1.5, 0, 0));
     G.players = [G.player, puppet];
     puppet.m.root.visible = coop();
 }
+// Arkadaşın dükkândan giydikleri (nabız mesajındaki kısa yazı)
+function dressPartner(code) { if (puppet && code !== undefined && puppet.wearCode !== code) { puppet.wearCode = code; dress(puppet.m, wearFrom(code), !G.net.guest); } }
 // main.js loadLevel: yeni sahneye taşı / eski sahneden çıkar
 export function netSceneChanged(scene) {
     if (!puppet) return;
@@ -187,16 +203,17 @@ export function updateNet(dt) {
     if (!netOn()) return;
     const p = G.player;
     if (puppet) {
-        puppet.m.root.visible = coop() && !!remote;
-        G.players = coop() ? [p, puppet] : null;
+        const here = coop() && partnerHere();
+        puppet.m.root.visible = here;
+        G.players = here ? [p, puppet] : null;   // menüdeki / hikâyedeki arkadaş hedef alınmaz
         if (coop()) { updatePuppet(puppet, dt, remote); const gor = !!(remote && remote.fl & 64); if (puppet.furOn !== gor) { puppet.furOn = gor; showFur(puppet.m, gor); } }   // arkadaş goril modunda: postu görünsün
     }
     // kendi konumum (20/sn)
     sendT -= dt;
     if (sendT <= 0 && coop()) {
         sendT = 1 / 15;
-        const fl = (p.shield ? 1 : 0) | (p.grounded ? 2 : 0) | (p.dead ? 4 : 0) | (p.invuln > 0 ? 8 : 0) | (p.power.hammer > 0 ? 16 : 0) | (p.power.shieldUp > 0 ? 32 : 0) | (p.gorilla ? 64 : 0);
-        send({ t: 'P', p: [r2(p.pos.x), r2(p.pos.y), r2(p.pos.z)], v: [r2(p.vel.x), r2(p.vel.y), r2(p.vel.z)], f: r2(p.facing), fl, hp: p.hp, lv: G.level.id,
+        const fl = (p.shield ? 1 : 0) | (p.grounded ? 2 : 0) | (p.dead ? 4 : 0) | (p.invuln > 0 ? 8 : 0) | (p.power.hammer > 0 ? 16 : 0) | (p.power.shieldUp > 0 ? 32 : 0) | (p.gorilla ? 64 : 0) | (p.roll > 0 ? 128 : 0);
+        send({ t: 'P', p: [r2(p.pos.x), r2(p.pos.y), r2(p.pos.z)], v: [r2(p.vel.x), r2(p.vel.y), r2(p.vel.z)], f: r2(p.facing), fl, hp: p.hp, lv: G.level.id, r: G.run || 0,
                ...(G.net.guest && (++stateN % 15) === 0 ? lists() : {}) });
     } else if (sendT <= 0 && modeCoop()) {   // uçuş/bulmaca: 10/sn; konumu bölüm verir
         sendT = 0.1;
@@ -259,7 +276,7 @@ function onData(m) {
     if (m.t === 'P') {
         if (!remote) remote = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), facing: 0, fl: 0, hp: 3 };
         if (m.p) { remote.pos.set(m.p[0], m.p[1], m.p[2]); remote.vel.set(m.v[0], m.v[1], m.v[2]); remote.facing = m.f; }
-        remote.fl = m.fl; remote.hp = m.hp; remote.lv = m.lv;
+        remote.fl = m.fl; remote.hp = m.hp; remote.lv = m.lv; remote.r = m.r; remote.at = performance.now(); remote.away = false;
         if (m.m && modeCoop() && m.lv === G.level.id && G.level.mode.netPartner) G.level.mode.netPartner(m.m);
         if (puppet && m.p && remote.lv === G.level.id && !puppet.seen) { puppet.seen = true; puppet.pos.copy(remote.pos); }
         if (!G.net.guest && m.br) applyLists(m);
@@ -267,7 +284,8 @@ function onData(m) {
         return;
     }
     if (m.t === 'S') {   // yalnızca misafir alır
-        lastS = m;
+        lastS = m; m.at = performance.now();
+        refreshHost();
         syncGuest(m);
         if (m.lv !== G.level.id) return;
         if (m.ms && modeCoop() && (!m.r || m.r === G.netRun) && G.level.mode.netApply) G.level.mode.netApply(m.ms);
@@ -281,11 +299,16 @@ function onData(m) {
     }
     if (m.t === 'E') onEvent(m);
 }
+// Misafir ana menüye döndüyse: ev sahibi şu an oynuyorsa bölüm numarası (0: oynamıyor); backToGame ile sıradaki durum mesajı onu oyuna alır
+let hostShown = 0;
+export const hostPlaying = () => (netOn() && G.net.guest && lastS && ['play', 'pause', 'dead'].includes(lastS.st) && performance.now() - lastS.at < 4000 ? lastS.lv : 0);
+function refreshHost() { const v = hostPlaying(); if (v !== hostShown) { hostShown = v; API.onNetChange(); } }   // menüdeki düğme yenilensin
+export function backToGame() { if (!hostPlaying()) return; G.netRun = -1; if (lastS.st === 'dead') toast('EV SAHİBİ BEKLENİYOR...', 2100, '#93c5fd'); }   // ölüm panelindeyse yeniden başlatınca
 // Misafir: ev sahibinin durumuna göre bölüm/canavar/son sahne/karne eşitlemesi (olay mesajları kaybolsa bile)
 function syncGuest(m) {
     const st = G.state;
     if (st === 'story' || !G.level) return;
-    if (m.st === 'play' && (m.lv !== G.level.id || (m.r && m.r !== G.netRun))) {   // ev sahibi başka bölümde / bölümü yeniden başlattı
+    if ((m.st === 'play' || (m.st === 'pause' && G.netRun === -1)) && (m.lv !== G.level.id || (m.r && m.r !== G.netRun))) {   // ev sahibi başka bölümde / bölümü yeniden başlattı
         if (st === 'menu' && m.lv !== G.level.id && !m.r) return;
         G.netRun = m.r; if (m.d) G.difficulty = m.d; API.startGame(m.lv); return;
     }
@@ -305,7 +328,7 @@ function onEvent(m) {
             if (G.net.guest) { G.difficulty = m.diff; G.netRun = m.r; API.startGame(m.id); }
             break;
         case 'hammer':
-            if (P && here && coop()) { puppetSwing(P); P.facing = m.f; G.onHammer && G.onHammer(hammerPoint(P), P, true); }
+            if (P && here && coop()) { puppetSwing(P, m.c); P.heavy = !!m.u; P.facing = m.f; G.onHammer && G.onHammer(hammerPoint(P), P, true); }
             break;
         case 'throw':
             if (P && here && coop()) { puppetThrow(P); G.onThrow && G.onThrow(v3(m.from), v3(m.dir), true); }
@@ -335,7 +358,10 @@ function onEvent(m) {
             if (G.net.guest && here) API.allDead(true);
             break;
         case 'retry':
-            if (G.net.guest && here) API.retry(true);
+            if (G.net.guest && here && G.state !== 'menu' && G.state !== 'story') API.retry(true);   // menüye dönmüşse çekilmez: OYUNA DÖN ile kendisi gelir
+            break;
+        case 'menu':
+            partnerInMenu();
             break;
         default:   // uçuş/bulmacaya özel olaylar (pz_code, pz_guess, fl_bribe...)
             if (here && modeCoop() && G.level.mode.onNet) G.level.mode.onNet(m.k, m);
@@ -346,7 +372,10 @@ const v3 = a => new THREE.Vector3(a[0], a[1], a[2]);
 // Arkadaşın durumu (ölü mü, canı)
 export const partnerDead = () => !!(remote && (remote.fl & 4));
 export const partnerPos = () => (puppet ? puppet.pos : null);
-export const partnerHere = () => !!(remote && G.level && remote.lv === G.level.id);
+// aynı bölümde ve oyunda mı: menüye dönen ya da 4 sn'dir konumu gelmeyen arkadaş "burada" sayılmaz
+export const partnerHere = () => !!(remote && G.level && remote.lv === G.level.id && !remote.away && performance.now() - remote.at < 4000);
+// ev sahibinin bu oynayıştaki gerçek yeri (misafir oyuna sonradan girince yanında doğar)
+export const hostAt = () => (partnerHere() && !partnerDead() && remote.r === G.netRun ? remote.pos : null);
 function updatePartnerHud() {
     const el = $('partner'); if (!el) return;
     const show = coopNow() && remote && !(G.level.mode && G.level.mode.kind === 'puzzle');

@@ -134,7 +134,7 @@ const LANGS = {
 function detectLang() {
     try { const saved = localStorage.getItem('lang'); if (LANGS[saved]) return saved; } catch (e) {}
     const nav = (navigator.language || 'tr').slice(0, 2).toLowerCase();
-    return LANGS[nav] ? nav : 'tr';
+    return LANGS[nav] ? nav : nav === 'az' || nav === 'ku' ? 'tr' : 'en';   // 3d/js/i18n.js ile aynı
 }
 let lang = detectLang();
 const t = key => LANGS[lang][key];

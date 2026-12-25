@@ -2,14 +2,14 @@
 // kırmızı ipli yapılanma panosu, delil masası, dosya dolapları; pencerede ışıklı İstanbul, sokakta polis çakarı, arada şimşek.
 // Masanın başında HIRHIZ: ByLock telefonuna bakar, tahminlere tepki verir (react). Parlak zemin: oda alta ters kopyayla yansır.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.43';
-import { canvasTex, fitText, dampAngle } from './util.js?v=1.43';
-import { bakeSky, skyDome } from './canyon.js?v=1.43';
-import { crowd, poseCycle, looks, HOLD, Batch, chair } from './decor.js?v=1.43';
-import { buildHirhiz } from './models.js?v=1.43';
-import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=1.43';
-import { Paint, Mesher, std, wall, clothMesh, flagTR, mx, CYL, rr, pick, reseed, rnd as R, T } from './taksim.js?v=1.43';
-import { mats as nightMats, makeHalo, haloFrame, mosque, flood } from './vatan.js?v=1.43';
+import { G } from './state.js?v=1.45';
+import { canvasTex, fitText, dampAngle } from './util.js?v=1.45';
+import { bakeSky, bakeEnv, skyDome } from './canyon.js?v=1.45';
+import { crowd, poseCycle, looks, HOLD, Batch, chair } from './decor.js?v=1.45';
+import { buildHirhiz } from './models.js?v=1.45';
+import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=1.45';
+import { Paint, Mesher, std, wall, clothMesh, flagTR, mx, CYL, rr, pick, reseed, rnd as R, T } from './taksim.js?v=1.45';
+import { mats as nightMats, makeHalo, haloFrame, mosque, flood } from './vatan.js?v=1.45';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const MOON = new THREE.Vector3(-0.30, 0.50, -0.81).normalize();
@@ -117,7 +117,7 @@ export function buildRoom(scene, W, L) {
     city(C, cg); const cm = C.meshes(); cm.forEach(m => out.add(m));
     const mir = new THREE.Group(); [...sm, ...cm].forEach(m => { if (m.userData.k !== 'bag') { const c = new THREE.Mesh(m.geometry, m.material); mir.add(c); } }); mir.scale.y = -1; scene.add(mir);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(X * 2, ZF - ZB).rotateX(-Math.PI / 2), M.terrazzo); { const u = floor.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 6, u.getY(i) * 5); } floor.position.z = (ZB + ZF) / 2; floor.receiveShadow = true; room.add(floor);
-    const sky = bakeSky(G.renderer, MOON, 0, 1), dome = skyDome(sky), pm = new THREE.PMREMGenerator(G.renderer); scene.environment = pm.fromEquirectangular(sky).texture; pm.dispose(); scene.background = null; scene.fog = null;
+    const sky = bakeSky(G.renderer, MOON, 0, 1), dome = skyDome(sky); scene.environment = bakeEnv(G.renderer, sky); scene.background = null; scene.fog = null;
     const halo = makeHalo(glow.concat(cg, glow.map(([x, y, z, s, r, g, b]) => [x, -y, z, s, r * 0.35, g * 0.35, b * 0.35]))); scene.add(room, out, dome, halo);
     room.updateMatrixWorld(true); bakeStatic(G.renderer, sm.filter(m => !skipC.has(m.userData.k)), MOON, { x0: -X, x1: X, z0: ZF, z1: ZB, h: H }, COARSE ? 1024 : 2048, COARSE ? 1024 : 2048);
     LOOK.uNight.value = 1; LOOK.uExpo.value = 1.15; LOOK.uLampC.value.set(0, 0, 0);

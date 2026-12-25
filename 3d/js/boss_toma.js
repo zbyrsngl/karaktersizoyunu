@@ -7,16 +7,16 @@
 // hasar aldıkça motordan duman ve kıvılcım; yenilince patlamalar ve tankından fışkıran su.
 // Yenilince enkaz katı olur: üstüne çıkılır, çıkan HIRHIZ Türk bayrağı sallar (bölüm sonu sahnesi bunu bekler, en çok 15 sn).
 import * as THREE from '../vendor/three.module.min.js';
-import { tr } from './i18n.js?v=1.43';
-import { G, diff, addScore, toast } from './state.js?v=1.43';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=1.43';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.43';
-import { playSfx, hiss, siren } from './audio.js?v=1.43';
-import { groundAt } from './physics.js?v=1.43';
-import { makeCloud } from './hazards.js?v=1.43';
-import { rbox as box, mat, canvasTex, fitText, angDiff, dampAngle, clamp, rand, AABB } from './util.js?v=1.43';
-import { ARENA } from './world.js?v=1.43';
-import { showBossBar, setBossBar } from './boss_core.js?v=1.43';
+import { tr } from './i18n.js?v=1.45';
+import { G, diff, addScore, toast } from './state.js?v=1.45';
+import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=1.45';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.45';
+import { playSfx, hiss, siren } from './audio.js?v=1.45';
+import { groundAt } from './physics.js?v=1.45';
+import { makeCloud } from './hazards.js?v=1.45';
+import { rbox as box, mat, canvasTex, fitText, angDiff, dampAngle, clamp, rand, AABB } from './util.js?v=1.45';
+import { ARENA } from './world.js?v=1.45';
+import { showBossBar, setBossBar } from './boss_core.js?v=1.45';
 
 const HX = 1.3, HZ = 3.1, ROOF = 2.3;          // gövdenin yarı eni, yarı boyu, tavan yüksekliği
 const WATER_G = 19, GAS_G = 19, FIRE = 2.0;

@@ -2,13 +2,13 @@
 // sağda yamaçta köşkler) → mermer avlu ve ışıklandırılmış saray gibi villa. Ölçüler ve çarpışmalar world.js / streets.js'te.
 // Deniz: gökyüzü dokusunu yansıtır; karşı kıyı, köprü ve cami suyun altına ters bir kopyayla yansır (sahne ikinci kez çizilmez).
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.43';
-import { canvasTex, fitText } from './util.js?v=1.43';
-import { bakeSky, skyDome, rockTexture } from './canyon.js?v=1.43';
-import { makeSmoke } from './jets.js?v=1.43';
-import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.43';
-import { slot, camBox, camBoxes, Paint, Mesher, std, ground, litGlass, GLASSW, wall, clothMesh, flagTR, treeGeo, foliageMat, leafTex, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.43';
-import { VATAN, mats as nightMats, flood, streetLamp, shopSign, policeLights, makeHalo, haloFrame, ex } from './vatan.js?v=1.43';
+import { G } from './state.js?v=1.45';
+import { canvasTex, fitText } from './util.js?v=1.45';
+import { bakeSky, bakeEnv, skyDome, rockTexture } from './canyon.js?v=1.45';
+import { makeSmoke } from './jets.js?v=1.45';
+import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.45';
+import { slot, camBox, camBoxes, Paint, Mesher, std, ground, litGlass, GLASSW, wall, clothMesh, flagTR, treeGeo, foliageMat, leafTex, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.45';
+import { VATAN, mats as nightMats, flood, streetLamp, shopSign, policeLights, makeHalo, haloFrame, ex } from './vatan.js?v=1.45';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const SUN = new THREE.Vector3(-0.50, 0.30, -0.81).normalize();
@@ -252,7 +252,7 @@ function make(J) {
     // vapur: yavaşça geçer, yansıması altında
     const fs = new Mesher(); ferry(fs); const fe = new THREE.Group(), fa = new THREE.Group(), fb = new THREE.Group(); fs.meshes().forEach(m => { fa.add(m); fb.add(new THREE.Mesh(m.geometry, m.material)); }); fb.scale.y = -1; fe.add(fa, fb); fe.position.set(-118, SEA, -210); { const w = new THREE.Mesh(new THREE.PlaneGeometry(9, 46).rotateX(-Math.PI / 2), M.wake); w.position.set(0, 0.05, 46); fe.add(w); } group.add(fe);
     const halo = makeHalo(glow); group.add(halo);
-    sky0 = bakeSky(G.renderer, SUN, 0, 2); const dome = skyDome(sky0), pm = new THREE.PMREMGenerator(G.renderer), env = pm.fromEquirectangular(sky0).texture; pm.dispose(); group.add(sea(sky0));
+    sky0 = bakeSky(G.renderer, SUN, 0, 2); const dome = skyDome(sky0), env = bakeEnv(G.renderer, sky0); group.add(sea(sky0));
     // martılar: iki kanatlı küçük kuşlar, tek çizim
     const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -0.35, 0, 0, 0.35, -1.1, 0, 0.12, 0, 0, 0.35, 0, 0, -0.35, 1.1, 0, 0.12], 3)); const gn = 26, seedA = new Float32Array(gn * 4); for (let i = 0; i < seedA.length; i++) seedA[i] = R(); const ig = new THREE.InstancedBufferGeometry(); ig.setAttribute('position', gg.attributes.position); ig.setAttribute('aR', new THREE.InstancedBufferAttribute(seedA, 4)); ig.instanceCount = gn;
     const gulls = new THREE.Mesh(ig, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { t: T }, vertexShader: 'attribute vec4 aR; uniform float t; varying float v; void main(){ float a=t*(.12+aR.x*.12)+aR.y*6.28, r=9.+aR.z*22.; vec3 c=vec3(-26.-aR.w*20.,8.+aR.x*13.,-aR.y*190.+10.); vec3 f=vec3(-sin(a),0.,cos(a)), s=vec3(cos(a),0.,sin(a)); float w=sin(t*(6.+aR.z*3.)+aR.w*9.)*step(.3,fract(t*.13+aR.x)); vec3 p=c+s*r+f*position.z+s*position.x+vec3(0.,abs(position.x)*(.35+w*.55),0.); v=abs(position.x); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }', fragmentShader: 'varying float v; void main(){ gl_FragColor=vec4(mix(vec3(.93,.80,.74),vec3(.30,.26,.30),smoothstep(.8,1.1,v)),1.); }' })); gulls.frustumCulled = false; group.add(gulls);

@@ -3,12 +3,12 @@
 // 4 farklı rakamlı şifre: yeşil = doğru yer, sarı = var ama yeri yanlış, gri = yok. 8 hak; hak bitince şifre değişir.
 // İki kişilik: şifreyi ev sahibi üretir (pz_code), sırayla tahmin edilir (ev sahibi, misafir, ...). Misafirin tahmini ev sahibine
 // gider, ev sahibi tahtaya yazıp geri yollar (pz_guess); çözülünce bölümü ev sahibi bitirir. Kaybolan mesajı S durumu (netState) düzeltir.
-import { G, diff, addScore, toast } from './state.js?v=1.43';
-import { playSfx } from './audio.js?v=1.43';
-import { tr, tf, numFmt } from './i18n.js?v=1.43';
-import { input } from './input.js?v=1.43';
-import { buildRoom } from './tem.js?v=1.43';
-import { netEvent } from './net.js?v=1.43';
+import { G, diff, addScore, toast } from './state.js?v=1.45';
+import { playSfx } from './audio.js?v=1.45';
+import { tr, tf, numFmt } from './i18n.js?v=1.45';
+import { input } from './input.js?v=1.45';
+import { buildRoom } from './tem.js?v=1.45';
+import { netEvent, partnerHere } from './net.js?v=1.45';
 
 const PZ_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✔'];   // tuş takımı (3 sütun)
 const LEN = 4, TRIES = 8, GOOD = 5;   // GOOD: 3. yıldız için en çok bu kadar tahmin
@@ -34,7 +34,8 @@ export function makePuzzleMode() {
     const NET = () => !!(G.net && G.net.open && G.level && G.level.mode === mode);
     const GUEST = () => NET() && G.net.guest;
     const waiting = () => pz.wait && performance.now() - pz.wait < 3000;   // misafir tahmini yolladı, ev sahibinden dönüş bekliyor
-    const myTurn = () => !NET() || ((pz.guesses % 2 === 0) !== G.net.guest && !waiting());
+    const alone = () => !G.net.guest && !partnerHere();   // arkadaş menüde / hikâyede: ev sahibi sırayı beklemeden dener
+    const myTurn = () => !NET() || alone() || ((pz.guesses % 2 === 0) !== G.net.guest && !waiting());
 
     // --- 3D ODA ---
     mode.build = (scene, L) => {
@@ -57,9 +58,22 @@ export function makePuzzleMode() {
     mode.idle = (dt) => { W_MOVE(R, dt); };
     mode.update = (dt) => {
         W_MOVE(R, dt);
-        mode.padStep(dt); tick();
+        mode.padStep(dt); tick(); hold(dt);
+        if (pz && NET() && alone() !== pz.alone) { pz.alone = alone(); render(); }   // sıra yazısı ve tuşlar
         if (G.state === 'won' && pz && pz.solved && el.style.display !== 'none') el.style.display = 'none';   // misafir: ev sahibi bitirdi
     };
+
+    // Çözülünce karne, hak bitince yeni şifre: kısa beklemeden sonra. Oyun saatiyle sayılır: bu arada duraklatılırsa bekler,
+    // iki kişilikte bağlantı koparsa misafir de kendi bitirir (setTimeout ile bölüm bazen hiç bitmiyordu).
+    function hold(dt) {
+        if (!pz || !pz.locked || GUEST() || (G.state !== 'play' && G.state !== 'pause')) return;   // misafirde ev sahibi bildirir
+        pz.holdT += dt;
+        if (pz.solved) { if (pz.holdT > 2.4 && G.state === 'play') { el.style.display = 'none'; G.showWon(); } return; }
+        if (pz.holdT < 2.8) return;
+        pz.code = newCode(); pz.rows = []; pz.round++; pz.locked = false; pz.msg = '';
+        if (NET()) netEvent('pz_code', { c: pz.code, round: pz.round });
+        render();
+    }
 
     // --- SÜRE --- gerçek zaman (yavaş telefonda da aynı); duraklatınca, şifre gösterilirken ve çözülünce durur
     function tick() {
@@ -92,7 +106,7 @@ export function makePuzzleMode() {
     mode.reset = () => {
         ensureEl();
         G.player.m.root.visible = false;
-        pz = { code: GUEST() ? null : newCode(), rows: [], cur: '', round: 1, guesses: 0, lastRound: 0, locked: false, solved: false, msg: '', wait: 0, time: 0, last: 0 };
+        pz = { code: GUEST() ? null : newCode(), rows: [], cur: '', round: 1, guesses: 0, lastRound: 0, locked: false, solved: false, holdT: 0, msg: '', wait: 0, time: 0, last: 0 };
         el.style.display = 'flex';
         if (NET() && !GUEST()) netEvent('pz_code', { c: pz.code, round: 1 });
         render();
@@ -197,28 +211,19 @@ export function makePuzzleMode() {
         marks.forEach((m, i) => setTimeout(() => playSfx('hit', { rate: m === 'g' ? 1.8 : m === 'y' ? 1.4 : 0.9, vol: 0.3 }), i * 120));
         if (R && R.room) R.room.react(guess === pz.code ? 'win' : pz.rows.length >= TRIES ? 'bad' : marks.filter(m => m !== 'x').length >= 3 ? 'hot' : 'cold');
         if (guess === pz.code) {
-            pz.solved = true; pz.locked = true; pz.lastRound = pz.rows.length;
+            pz.solved = true; pz.locked = true; pz.holdT = 0; pz.lastRound = pz.rows.length;
             pz.msg = 'ŞİFRE ÇÖZÜLDÜ! Liste hazır: herkes ihraç!';
             render(); playSfx('coin', { vol: 0.8 });
             toast('ŞİFRE ÇÖZÜLDÜ!', 2200, '#4ade80');
             if (!GUEST()) addScore(puzzlePoints(pz.guesses, pz.time));   // hemen: karne açılana kadar misafire de ulaşsın
-            const P = pz;
-            setTimeout(() => { if (pz === P && (G.state === 'play' || G.state === 'pause') && !GUEST()) { el.style.display = 'none'; G.showWon(); } }, 2400);   // misafirde bölümü ev sahibi bitirir
-            return;
+            return;   // karne: hold()
         }
         if (pz.rows.length >= TRIES) {   // hak bitti: şifre gösterilir, değişir, yeni tur
-            pz.locked = true;
+            pz.locked = true; pz.holdT = 0;   // yeni şifre: hold()
             pz.msg = tf('İNDİRDİN Mİ?! Şifre {0} idi, değiştirildi!', pz.code || '????');
             G.livesLost++;
             playSfx('ouch');
             render();
-            const P = pz;
-            setTimeout(() => {
-                if (pz !== P || GUEST()) return;   // misafir yeni şifreyi ev sahibinden bekler (pz_code)
-                pz.code = newCode(); pz.rows = []; pz.round++; pz.locked = false; pz.msg = '';
-                if (NET()) netEvent('pz_code', { c: pz.code, round: pz.round });
-                render();
-            }, 2800);
             return;
         }
         render();

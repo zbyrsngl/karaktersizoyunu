@@ -2,16 +2,16 @@
 // koy, yatlar, kale ve çamlı dağlar; sağda palmiyeler ve balkonlu oteller) → büyük otelin önündeki meydan.
 // Ölçüler ve çarpışmalar world.js / streets.js / level5.js'te. Koyun ötesindeki her şey suyun altına ters kopyayla yansır.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.43';
-import { canvasTex } from './util.js?v=1.43';
-import { bakeSky, skyDome, rockTexture } from './canyon.js?v=1.43';
-import { makeSmoke } from './jets.js?v=1.43';
-import { poseCycle, looks, HOLD } from './decor.js?v=1.43';
-import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=1.43';
-import { slot, camBox, camBoxes, Paint, Mesher, std, ground, litGlass, GLASSW, wall, clothMesh, flagTR, foliageMat, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.43';
-import { VATAN, mats as nightMats, flood, streetLamp, shopSign, makeHalo, haloFrame } from './vatan.js?v=1.43';
-import { gable, LEAF, boat } from './bogaz.js?v=1.43';
-import { KOPRU, heli, beam, boxUV } from './kopru.js?v=1.43';
+import { G } from './state.js?v=1.45';
+import { canvasTex } from './util.js?v=1.45';
+import { bakeSky, bakeEnv, skyDome, rockTexture } from './canyon.js?v=1.45';
+import { makeSmoke } from './jets.js?v=1.45';
+import { poseCycle, looks, HOLD } from './decor.js?v=1.45';
+import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=1.45';
+import { slot, camBox, camBoxes, Paint, Mesher, std, ground, litGlass, GLASSW, wall, clothMesh, flagTR, foliageMat, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.45';
+import { VATAN, mats as nightMats, flood, streetLamp, shopSign, makeHalo, haloFrame } from './vatan.js?v=1.45';
+import { gable, LEAF, boat } from './bogaz.js?v=1.45';
+import { KOPRU, heli, beam, boxUV } from './kopru.js?v=1.45';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const MOON = new THREE.Vector3(-0.66, 0.40, -0.64).normalize();
@@ -211,7 +211,7 @@ function make(J) {
     const over = new THREE.Group(), mir = new THREE.Group(); F.meshes().forEach(m => { over.add(m); mir.add(new THREE.Mesh(m.geometry, m.material)); }); mir.scale.y = -1; mir.position.y = SEA * 2; group.add(over, mir, cloths);
     const gl2 = []; glow.forEach(([x, y, z, s, r, g, b]) => { if (x < QX - 4) for (let i = 1; i < 3; i++) gl2.push([x + (x < -40 ? 3 : 0) * i, SEA - (y - SEA) * (0.3 + i * 0.45), z, s * (1.1 - i * 0.22), r * 0.4, g * 0.4, b * 0.4]); });
     const halo = makeHalo(glow.concat(gl2)); group.add(halo);
-    const sky = bakeSky(G.renderer, MOON, 0, 3), dome = skyDome(sky), pm = new THREE.PMREMGenerator(G.renderer), env = pm.fromEquirectangular(sky).texture; pm.dispose(); group.add(sea(sky));
+    const sky = bakeSky(G.renderer, MOON, 0, 3), dome = skyDome(sky), env = bakeEnv(G.renderer, sky); group.add(sea(sky));
     group.traverse(o => { o.updateMatrix(); if (o !== group) o.matrixAutoUpdate = false; });
     return { group, casters, dome, env, halo, boxes: camBoxes.splice(0) };
 }

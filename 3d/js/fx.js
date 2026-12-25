@@ -2,8 +2,9 @@
 // - pixelfx resim dizileri (../resimler/fx, MIT) kameraya dönük düz levha olarak oynatılır
 // - köşeli piksel parçacıklar (küçük küpler), uçan yazılar, kamera sarsıntısı
 import * as THREE from '../vendor/three.module.min.js';
-import { textSprite, disposeSprite, rand } from './util.js?v=1.43';
-import { G } from './state.js?v=1.43';
+import { textSprite, disposeSprite, rand } from './util.js?v=1.45';
+import { G } from './state.js?v=1.45';
+import { input } from './input.js?v=1.45';
 
 let scene = null;
 const SHEETS = window.FX_SHEETS || {};
@@ -12,6 +13,7 @@ export function initFx(sc) {
     scene = sc;
     const loader = new THREE.TextureLoader();
     for (const name in SHEETS) {
+        if (TEX[name]) continue;   // bir kez yüklenir, bütün bölümlerde aynısı
         const t = loader.load(`../resimler/fx/${name}.png?v=42`);
         t.colorSpace = THREE.SRGBColorSpace;
         t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
@@ -76,7 +78,19 @@ export function floatText(text, pos, color = '#fde047', size = 0.42, life = 1.1)
 // --- KAMERA SARSINTISI (travma: karesi kadar sarsar, hızla söner) ---
 export const shake = { trauma: 0, on: true };
 try { shake.on = localStorage.getItem('hirhizShake') !== '0'; } catch (e) {}
-export function addTrauma(t) { if (shake.on) shake.trauma = Math.min(1, shake.trauma + t); }
+export function addTrauma(t) { if (shake.on) shake.trauma = Math.min(1, shake.trauma + t); if (t >= 0.12) buzz(t); }
+// Titreşim: telefon (navigator.vibrate) ve oyun kolu. Sarsıntıyla aynı anlarda, gücü kadar; ayarlardan kapanır (settings.js)
+export const haptic = { on: true };
+let buzzT = 0;
+export function buzz(t) {
+    const now = performance.now(); if (!haptic.on || now - buzzT < 90) return;   // üst üste binip sürekli titremesin
+    buzzT = now;
+    const ms = Math.round(18 + Math.min(1, t) * 110);
+    try {
+        if (input.pad) { for (const g of navigator.getGamepads()) if (g && g.vibrationActuator && g.vibrationActuator.playEffect) g.vibrationActuator.playEffect('dual-rumble', { duration: ms * 1.6, strongMagnitude: Math.min(1, t), weakMagnitude: Math.min(1, t * 1.3) }).catch(() => {}); }
+        else if (input.touch && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms);   // tarayıcı ilk dokunuştan önce izin vermez
+    } catch (e) {}
+}
 // Donma: üst üste gelen vuruşlarda uzun olan kazanır (kısa olan uzunu kesmez)
 export function hitStop(t) { G.hitStop = Math.max(G.hitStop || 0, t); }
 
