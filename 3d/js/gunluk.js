@@ -2,10 +2,10 @@
 // Her gün (cihazın takvimiyle) açık olan yürünen bölümlerden birine bir görev verilir; o bölüm görevin istediği gibi bitirilince kasaya ödül girer.
 // Üst üste günlerde ödül büyür. Kayıt: hirhiz3dGunluk = { day, lv, kind, done, streak, last (son tamamlanan gün) }. Gün içinde görev değişmez.
 // Paylaşma: karnedeki 📤, sonucu kare bir resme çizer; telefonda paylaşma penceresi, bilgisayarda indirme.
-import { G, diff } from './state.js?v=1.45';
-import { tr, tf, numFmt } from './i18n.js?v=1.45';
-import { earn } from './dukkan.js?v=1.45';
-import { achEvent } from './achievements.js?v=1.45';
+import { G, diff } from './state.js?v=1.46';
+import { tr, tf, numFmt } from './i18n.js?v=1.46';
+import { earn } from './dukkan.js?v=1.46';
+import { achEvent } from './achievements.js?v=1.46';
 
 const KEY = 'hirhiz3dGunluk', TEST = new URLSearchParams(location.search).get('test'), WALK = [1, 2, 3, 4, 5, 8, 9, 10];
 // ok(s): bölüm sonundaki duruma bakar; s = { lives, time, collect, thrown, hard, dodge, slam, blast }

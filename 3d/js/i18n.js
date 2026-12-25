@@ -115,6 +115,7 @@ const D = {
         'Handy: links gehen, rechts ziehen für die Kamera, Knöpfe unten rechts (🤸 Rolle, 💣 Granate)',
         'Телефон: слева ходьба, справа тяни — камера, кнопки внизу справа (🤸 кувырок, 💣 граната)'],
     // oyun kolu
+    '🎮 OYUN KOLU': ['🎮 GAMEPAD', '🎮 MANETTE', '🎮 CONTROLLER', '🎮 GAMEPAD', '🎮 ГЕЙМПАД'],
     '🎮 OYUN KOLU BAĞLANDI': ['🎮 GAMEPAD CONNECTED', '🎮 MANETTE CONNECTÉE', '🎮 CONTROLLER VERBONDEN', '🎮 GAMEPAD VERBUNDEN', '🎮 ГЕЙМПАД ПОДКЛЮЧЁН'],
     'Sol çubuk: uç (sağ-sol, yukarı-aşağı)<br>□ / R2 rüşvet at · △ / L2 kalkan (füzeye karşı) · Start duraklat': ['Left stick: fly (left-right, up-down)<br>□ / R2 throw bribe · △ / L2 shield (against missiles) · Start pause', 'Stick gauche : voler (gauche-droite, haut-bas)<br>□ / R2 lancer un pot-de-vin · △ / L2 bouclier (contre les missiles) · Start pause', 'Linker stick: vliegen (links-rechts, op-neer)<br>□ / R2 smeergeld gooien · △ / L2 schild (tegen raketten) · Start pauze', 'Linker Stick: fliegen (links-rechts, hoch-runter)<br>□ / R2 Bestechung werfen · △ / L2 Schild (gegen Raketen) · Start Pause', 'Левый стик: полёт (влево-вправо, вверх-вниз)<br>□ / R2 бросить взятку · △ / L2 щит (от ракет) · Start пауза'],
     'Sol çubuk: rakam seç · ✕ bas · ○ sil': ['Left stick: pick a digit · ✕ press · ○ delete', 'Stick gauche : choisir un chiffre · ✕ appuyer · ○ effacer', 'Linker stick: kies een cijfer · ✕ drukken · ○ wissen', 'Linker Stick: Ziffer wählen · ✕ drücken · ○ löschen', 'Левый стик: выбрать цифру · ✕ нажать · ○ стереть'],

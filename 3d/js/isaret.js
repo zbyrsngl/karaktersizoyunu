@@ -6,10 +6,10 @@
 //  • ekranın dışından saldıran düşmana ve canavara ok
 // main.js updateCamera her karede updateMarks çağırır. Çerçeve, yay ve oklar ayarlardan kapanır (settings.js 'marks').
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.45';
-import { SET } from './settings.js?v=1.45';
-import { canvasTex, angDiff } from './util.js?v=1.45';
-import { groundAt, segHitsBox } from './physics.js?v=1.45';
+import { G } from './state.js?v=1.46';
+import { SET } from './settings.js?v=1.46';
+import { canvasTex, angDiff } from './util.js?v=1.46';
+import { groundAt, segHitsBox } from './physics.js?v=1.46';
 
 const $ = id => document.getElementById(id);
 const MAX = 40, GAP = 0.035;   // en çok düşman lekesi; zeminden yükseklik (titreşmesin)

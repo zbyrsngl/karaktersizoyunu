@@ -5,7 +5,7 @@
 // Telefon: ekranın solunda parmak nereye değerse orada oyun kolu açılır; sağda sürükleyince kamera döner; düğmeler sağ altta (solak düzende ters: input.lefty)
 // Oyun kolu (PS / Xbox, standart düzen): sol çubuk yürü, sağ çubuk kamera, ✕ zıpla, ○ balyoz, □/R2 çay, △/L2 kalkan, L1 el bombası, R1 goril, L3 hızlı koş,
 //  R3 ya da yön tuşu aşağı yuvarlan, Start duraklat. Menülerde yön tuşları / sol çubuk gezer, ✕ seçer, ○ geri (input.nav, padOk, padBack: kolmenu.js)
-import { tr } from './i18n.js?v=1.45';
+import { tr } from './i18n.js?v=1.46';
 export const input = {
     mx: 0, my: 0,                 // hareket (-1..1), my +1 = ileri
     camDX: 0, camDY: 0,           // bu karedeki kamera dönüşü (piksel)
@@ -15,6 +15,7 @@ export const input = {
     touch: false, camTouched: 0,  // son kamera dokunuşundan beri geçen süre (otomatik takip için)
     lefty: false,                 // solak düzen: oyun kolu sağda, düğmeler solda (settings.js)
     pad: false, padOk: false, padBack: false, padStart: false,   // oyun kolu kullanılıyor mu; menüler için ✕, ○ ve Start basışları (main.js her kare siler)
+    padOff: false, padAt: -1,     // kol ayarlardan kapatıldı mı; kullanılan kolun listedeki yeri (titreşim yalnız ona gider)
     nav: ''                       // menüde gezinme: 'up' | 'down' | 'left' | 'right' (kolun yön tuşları / sol çubuğu, klavye okları)
 };
 const keys = new Set();
@@ -73,7 +74,9 @@ export function initInput(canvas, anyInput) {
         keys.delete(e.code);
         if (actOf(e.code) === 'jump') input.jumpHeld = false;
     });
-    addEventListener('blur', () => { keys.clear(); input.jumpHeld = false; });
+    addEventListener('blur', () => { keys.clear(); input.jumpHeld = false; mouseShield = false; away = true; });
+    addEventListener('focus', () => { away = false; });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) dropTouch(); });
 
     // Fare: imleç kilidi
     canvas.addEventListener('mousedown', e => {
@@ -104,12 +107,13 @@ function initTouch(canvas) {
     canvas.addEventListener('pointerdown', e => {
         if (e.pointerType === 'mouse') { clearTouch(); return; }   // dokunmatik ekranlı dizüstü: fareye dönünce fare yine çalışsın
         setTouch(); clearPad();
+        if (e.isPrimary) dropTouch();   // ekrana değen ilk parmak: öncekinin kalktığı haber verilmediyse karakter kendi kendine yürümesin
         if ((input.lefty ? e.clientX > innerWidth * 0.58 : e.clientX < innerWidth * 0.42) && joy.id === null) {
             joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.x = 0; joy.y = 0;
             base.style.left = e.clientX + 'px'; base.style.top = e.clientY + 'px'; base.classList.add('on');
             knob.style.transform = 'translate(-50%,-50%)';
         } else if (look.id === null) { look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; }
-        canvas.setPointerCapture?.(e.pointerId);
+        try { canvas.setPointerCapture?.(e.pointerId); } catch (x) {}   // parmak çoktan kalktıysa hata verir
     });
     canvas.addEventListener('pointermove', e => {
         if (e.pointerId === joy.id) {
@@ -127,8 +131,7 @@ function initTouch(canvas) {
         if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = 0; base.classList.remove('on'); }
         if (e.pointerId === look.id) look.id = null;
     };
-    canvas.addEventListener('pointerup', end);
-    canvas.addEventListener('pointercancel', end);
+    addEventListener('pointerup', end, true); addEventListener('pointercancel', end, true);   // parmak düğmenin ya da panelin üstünde kalksa da duyulsun
 
     // Düğmeler
     const btn = (id, down, up) => {
@@ -155,39 +158,57 @@ function setTouch() {
 function clearTouch() {
     if (!input.touch) return;
     input.touch = false; document.body.classList.remove('touch');
-    joy.id = look.id = null; joy.x = joy.y = 0; touchShield = false; document.getElementById('joy').classList.remove('on');
+    dropTouch(); touchShield = false;
 }
+function dropTouch() { joy.id = look.id = null; joy.x = joy.y = 0; document.getElementById('joy').classList.remove('on'); }
 
 // --- OYUN KOLU (Gamepad API) ---
 // Kol kullanılınca input.touch açılmaz; body.pad sınıfı dokunmatik düğmeleri gizler. Klavye, fare ya da dokunuş kaldırır.
-const PAD_DZ = 0.18;
-let padPrev = [], padShield = false, padSprint = false;
+// Takılı her oyun aygıtı bu listede görünür: direksiyon, pedal, düğme kutusu da. Boştaki pedal sürekli "sonuna kadar itilmiş" değer verir; kol
+// sanılırsa karakter kendi kendine koşar, kamera döner, menü gezer. Bu yüzden yalnız gerçek kollar okunur (livePads) ve çubuk ortada görülmeden sayılmaz.
+const PAD_DZ = 0.25, NOT_PAD = /wheel|racing|pedal|moza|fanatec|hotas|button.?box/i;   // ölü bölge: eskiyen çubuklar bırakılınca 0,2 kadar yanda durabilir
+const devs = new Map();   // aygıt → { ok: kol mu, mid: [sol, sağ] çubuk ortada görüldü mü, prev: önceki okumadaki düğmeler }
+const padKey = g => g.index + '|' + g.id;
+let padOn = '', padShield = false, padSprint = false, away = false;   // padOn: en son kullanılan kol; away: başka pencere önde
 function setPad() { if (!input.pad) { input.pad = true; document.body.classList.add('pad'); } }
 function clearPad() { if (input.pad) { input.pad = false; document.body.classList.remove('pad'); } }
-// Ölü bölge: dokunmatik oyun koluyla aynı ölçek
+// Ölü bölge: 0,9'da tam hız
 function deadZone(x, y) {
     const d = Math.hypot(x, y);
     if (d <= PAD_DZ) return [0, 0];
-    const k = Math.min(1, (d - PAD_DZ) / 0.72) / d;
+    const k = Math.min(1, (d - PAD_DZ) / (0.9 - PAD_DZ)) / d;
     return [x * k, y * k];
 }
-function firstPad() {
-    try {
-        const list = navigator.getGamepads ? navigator.getGamepads() : null;
-        if (list) for (const g of list) if (g && g.connected !== false) return g;
-    } catch (e) { }
-    return null;
+// Listedeki gerçek kollar. Standart düzen yeter. Düzeni bilinmeyen aygıt, iki çubuğu ortadayken tek düğmesine basılınca kol sayılır: tarayıcı ilk
+// basışa kadar bütün eksenleri 0 gösterebilir, pedalların -1'de durduğu ancak o zaman anlaşılır
+function livePads() {
+    let list = [];
+    try { list = Array.from(navigator.getGamepads ? navigator.getGamepads() || [] : []); } catch (e) { }
+    const out = [];
+    for (const g of list) {
+        if (!g || g.connected === false || NOT_PAD.test(g.id)) continue;
+        const k = padKey(g), now = g.buttons.map(b => !!b && (b.pressed || b.value > 0.5)), ax = i => g.axes[i] || 0, mid = i => Math.hypot(ax(i), ax(i + 1)) < 0.35;
+        let s = devs.get(k);
+        if (!s) devs.set(k, s = { ok: g.mapping === 'standard', mid: [false, false], prev: [] });
+        if (!s.ok && !(s.ok = g.axes.length >= 2 && now.length >= 8 && now.length <= 20 && mid(0) && mid(2) && now.filter(Boolean).length === 1)) continue;
+        s.mid[0] = s.mid[0] || mid(0); s.mid[1] = s.mid[1] || mid(2);
+        const l = s.mid[0] ? deadZone(ax(0), -ax(1)) : [0, 0], r = s.mid[1] ? deadZone(ax(2), ax(3)) : [0, 0];   // yukarı = ileri
+        out.push({ g, k, s, now, l, r, act: now.some(Boolean) || l.some(Boolean) || r.some(Boolean) });
+    }
+    return out;
 }
+export const padSeen = () => [...devs.values()].some(s => s.ok);   // kol takılı mı (ayarlarda aç-kapa satırı için)
+export const isPad = g => !!g && g.mapping === 'standard' && !NOT_PAD.test(g.id);
+// Aygıt çıkarıldı. Döner: oynanan kol muydu (main.js duraklatır)
+export function dropPad(g) { const k = g ? padKey(g) : '', was = k === padOn && input.pad; devs.delete(k); if (k === padOn) padOn = ''; return was; }
 // pollInput içinden: basışlar yalnızca düğmenin basılmaya başladığı okumada tetiklenir (kenar algılama)
 function readPad() {
-    const gp = firstPad();
-    if (!gp) { padPrev = []; padShield = padSprint = false; return [0, 0]; }
-    const now = gp.buttons.map(b => !!b && (b.pressed || b.value > 0.5));
-    const down = i => !!now[i], edge = i => !!now[i] && !padPrev[i];
-    const ax = i => gp.axes[i] || 0;
-    const [lx, ly] = deadZone(ax(0), -ax(1));   // yukarı = ileri
-    const [rx, ry] = deadZone(ax(2), ax(3));
-    if (now.some(Boolean) || lx || ly || rx || ry) setPad();
+    if (away && document.hasFocus()) away = false;
+    const L = livePads(), off = input.padOff || away, q = off ? null : L.find(o => o.act && o.k === padOn) || L.find(o => o.act) || L.find(o => o.k === padOn) || L[0];   // birden çok kol: oynanan
+    for (const o of L) if (o !== q) o.s.prev = o.now;
+    if (!q) { if (input.padOff) clearPad(); padShield = padSprint = false; navDir = ''; return [0, 0]; }
+    const now = q.now, padPrev = q.s.prev, down = i => !!now[i], edge = i => !!now[i] && !padPrev[i], [lx, ly] = q.l, [rx, ry] = q.r;
+    if (q.act) { setPad(); padOn = q.k; input.padAt = q.g.index; }
     if (edge(0)) { input.jumpPressed = true; input.jumpHeld = true; input.padOk = true; }
     else if (!down(0) && padPrev[0]) input.jumpHeld = false;
     if (edge(1)) { input.hammerPressed = true; input.padBack = true; }
@@ -205,7 +226,7 @@ function readPad() {
     const nx = (down(15) ? 1 : 0) - (down(14) ? 1 : 0) || (Math.abs(lx) > 0.6 ? Math.sign(lx) : 0), ny = (down(13) ? 1 : 0) - (down(12) ? 1 : 0) || (Math.abs(ly) > 0.6 ? -Math.sign(ly) : 0);
     const d = ny ? (ny > 0 ? 'down' : 'up') : nx ? (nx > 0 ? 'right' : 'left') : '', t = performance.now();
     if (d !== navDir) { navDir = d; navT = t + 380; if (d) input.nav = d; } else if (d && t > navT) { navT = t + 130; input.nav = d; }
-    padPrev = now;
+    q.s.prev = now;
     return [lx, ly];
 }
 let navDir = '', navT = 0;

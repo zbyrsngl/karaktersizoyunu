@@ -7,12 +7,12 @@
 //   hammer   DEV BALYOZ   15 sn: balyoz iki kat büyür, menzili ve gücü artar
 // Oyun 3 el bombasıyla başlar (grenade.js GRENADE.start); bombalar artık kendiliğinden dolmaz.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, UP, toast, addScore } from './state.js?v=1.45';
-import { grenadeMax } from './grenade.js?v=1.45';
-import { box, mat, canvasTex } from './util.js?v=1.45';
-import { burst, floatText, spawnFx } from './fx.js?v=1.45';
-import { playSfx } from './audio.js?v=1.45';
-import { tr } from './i18n.js?v=1.45';
+import { G, UP, toast, addScore } from './state.js?v=1.46';
+import { grenadeMax } from './grenade.js?v=1.46';
+import { box, mat, canvasTex } from './util.js?v=1.46';
+import { burst, floatText, spawnFx } from './fx.js?v=1.46';
+import { playSfx } from './audio.js?v=1.46';
+import { tr } from './i18n.js?v=1.46';
 
 export const POWER_TIME = { shieldUp: 12, speed: 10, hammer: 15 };
 export const POWER_KINDS = ['heart', 'shieldUp', 'speed', 'hammer'];   // rastgele dağıtılanlar (el bombası ayrıca 3 sabit yerde)

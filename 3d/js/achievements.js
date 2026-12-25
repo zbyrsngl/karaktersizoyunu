@@ -2,8 +2,8 @@
 // Açılanlar: hirhiz3dAch = { id: zamanDamgası }, biriken sayaçlar: hirhiz3dAchN = { ad: sayı }. Test modunda (?test=...) kaydedilmez.
 // Oyun içinden: achEvent('won', {...}) bölüm bitince (main.js showWon), achEvent('grenade') el bombası atılınca (player.js),
 // achEvent('gorillaBoss') goril modunda canavar yenilince (main.js onBossDefeated), achEvent('shop') alışverişte (dukkan.js).
-import { tr } from './i18n.js?v=1.45';
-import { playSfx } from './audio.js?v=1.45';
+import { tr } from './i18n.js?v=1.46';
+import { playSfx } from './audio.js?v=1.46';
 
 // name/desc Türkçe, ekrana çıkarken tr() ile çevrilir
 export const ACH = [

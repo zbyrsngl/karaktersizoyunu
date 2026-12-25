@@ -6,7 +6,7 @@
 // Oyuncu kimliği (hirhizPid) ve adı (hirhizName) tarayıcıda saklanır. Sunucu kuralı skoru yalnızca büyütmeye izin verir.
 // Test modunda (?test=...) hiçbir şey gönderilmez ve okunmaz; test sahte sunucuyu window.__lbMock ile verir.
 // Ağ hatası oyunu asla durdurmaz: her çağrı try/catch içinde ve 5 sn zaman aşımlı.
-import { tr, tf, numFmt } from './i18n.js?v=1.45';
+import { tr, tf, numFmt } from './i18n.js?v=1.46';
 
 const TOP = 50, FETCH = 500, TIMEOUT = 5000;
 const TEST = new URLSearchParams(location.search).has('test');

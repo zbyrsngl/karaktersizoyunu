@@ -4,9 +4,9 @@
 //     kırılan tuğlalar sıra numarasıyla tutulur (dünya her açılışta aynı kurulur). Dünya değişmişse (yeni sürüm) kayıt atılır.
 //  2. İlerleme kodu: yıldızlar, rekorlar, başarımlar, kasa ve kıyafetler tek satır yazı olur; başka cihazda yapıştırılınca ya da bağlantıyla
 //     açılınca oradakiyle birleşir (büyük olan kalır, hiçbir şey silinmez). Panel: #move (ayarlardan 💾).
-import { G, DIFFS } from './state.js?v=1.45';
-import { tr, tf, numFmt } from './i18n.js?v=1.45';
-import { grenadeMax } from './grenade.js?v=1.45';
+import { G, DIFFS } from './state.js?v=1.46';
+import { tr, tf, numFmt } from './i18n.js?v=1.46';
+import { grenadeMax } from './grenade.js?v=1.46';
 
 const Q = new URLSearchParams(location.search), TEST = Q.get('test');
 const $ = id => document.getElementById(id);

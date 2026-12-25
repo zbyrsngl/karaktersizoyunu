@@ -5,20 +5,20 @@
 //   EKREM: ♥ kalpler · ✔ oy pusulası yağmuru; yenilince "YSK: SEÇİM İPTAL!" → SEÇİM TEKRARI (daha büyük, 22 can, + şok dalgası, + maraton koşusu)
 // Yenilince yukarıdan hücre parmaklığı iner (jailOutro): SELO içeride bağlama çalar, EKREM el sallar.
 import * as THREE from '../vendor/three.module.min.js';
-import { layBlood } from './halk.js?v=1.45';
-import { tr, tf } from './i18n.js?v=1.45';
-import { G, diff, addScore, toast } from './state.js?v=1.45';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=1.45';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.45';
-import { playSfx } from './audio.js?v=1.45';
-import { makeRing } from './hazards.js?v=1.45';
-import { limb, walkPose } from './models.js?v=1.45';
-import { groundAt } from './physics.js?v=1.45';
-import { box, mat, canvasTex, fitText, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=1.45';
-import { ARENA } from './world.js?v=1.45';
-import { hitsPlayer, killProj } from './enemies.js?v=1.45';
-import { settle } from './mountain.js?v=1.45';
-import { showBossBar, setBossBar } from './boss_core.js?v=1.45';
+import { layBlood } from './halk.js?v=1.46';
+import { tr, tf } from './i18n.js?v=1.46';
+import { G, diff, addScore, toast } from './state.js?v=1.46';
+import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=1.46';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.46';
+import { playSfx } from './audio.js?v=1.46';
+import { makeRing } from './hazards.js?v=1.46';
+import { limb, walkPose } from './models.js?v=1.46';
+import { groundAt } from './physics.js?v=1.46';
+import { box, mat, canvasTex, fitText, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=1.46';
+import { ARENA } from './world.js?v=1.46';
+import { hitsPlayer, killProj } from './enemies.js?v=1.46';
+import { settle } from './mountain.js?v=1.46';
+import { showBossBar, setBossBar } from './boss_core.js?v=1.46';
 
 // --- ORTAK KAFA ---
 // Ten rengi kafa, kulaklar, kaşlar, gözler, burun, geniş gülüş (dişler); saçı modele göre eklenir

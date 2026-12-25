@@ -2,9 +2,9 @@
 // - pixelfx resim dizileri (../resimler/fx, MIT) kameraya dönük düz levha olarak oynatılır
 // - köşeli piksel parçacıklar (küçük küpler), uçan yazılar, kamera sarsıntısı
 import * as THREE from '../vendor/three.module.min.js';
-import { textSprite, disposeSprite, rand } from './util.js?v=1.45';
-import { G } from './state.js?v=1.45';
-import { input } from './input.js?v=1.45';
+import { textSprite, disposeSprite, rand } from './util.js?v=1.46';
+import { G } from './state.js?v=1.46';
+import { input } from './input.js?v=1.46';
 
 let scene = null;
 const SHEETS = window.FX_SHEETS || {};
@@ -87,7 +87,7 @@ export function buzz(t) {
     buzzT = now;
     const ms = Math.round(18 + Math.min(1, t) * 110);
     try {
-        if (input.pad) { for (const g of navigator.getGamepads()) if (g && g.vibrationActuator && g.vibrationActuator.playEffect) g.vibrationActuator.playEffect('dual-rumble', { duration: ms * 1.6, strongMagnitude: Math.min(1, t), weakMagnitude: Math.min(1, t * 1.3) }).catch(() => {}); }
+        if (input.pad) { const g = navigator.getGamepads()[input.padAt]; if (g && g.vibrationActuator && g.vibrationActuator.playEffect) g.vibrationActuator.playEffect('dual-rumble', { duration: ms * 1.6, strongMagnitude: Math.min(1, t), weakMagnitude: Math.min(1, t * 1.3) }).catch(() => {}); }
         else if (input.touch && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms);   // tarayıcı ilk dokunuştan önce izin vermez
     } catch (e) {}
 }

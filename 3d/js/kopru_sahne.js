@@ -2,15 +2,15 @@
 // Tank: kulesi oyuncuya döner, düşeceği yerde kırmızı halka yanar, namlu patlar (alev, duman, geri tepme), mermi kavisle gelip patlar.
 // El bombası isabet eden tank yanan enkaza döner, bir daha ateş etmez.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff, toast } from './state.js?v=1.45';
-import { tankParts, tankMeshes } from './kopru.js?v=1.45';
-import { addPerson, livePose, layBlood, halkSmoke, onHalkReset, onHalkBlast, floorAt, splash } from './halk.js?v=1.45';
-import { looks, bubbleTalk, Batch } from './decor.js?v=1.45';
-import { blast } from './hazards.js?v=1.45';
-import { burst, addTrauma, spawnFx } from './fx.js?v=1.45';
-import { playSfx, beep, shout } from './audio.js?v=1.45';
-import { AABB, canvasTex, clamp, angDiff, rand } from './util.js?v=1.45';
-import { HW } from './world.js?v=1.45';
+import { G, diff, toast } from './state.js?v=1.46';
+import { tankParts, tankMeshes } from './kopru.js?v=1.46';
+import { addPerson, livePose, layBlood, halkSmoke, onHalkReset, onHalkBlast, floorAt, splash } from './halk.js?v=1.46';
+import { looks, bubbleTalk, Batch } from './decor.js?v=1.46';
+import { blast } from './hazards.js?v=1.46';
+import { burst, addTrauma, spawnFx } from './fx.js?v=1.46';
+import { playSfx, beep, shout } from './audio.js?v=1.46';
+import { AABB, canvasTex, clamp, angDiff, rand } from './util.js?v=1.46';
+import { HW } from './world.js?v=1.46';
 
 // ------------------------------------------------------------------ TANKLAR
 const FLAME = [3, 0.95, 0.18], CORE = [3, 2.1, 0.8], DARK = [0.055, 0.05, 0.05], GREY = [0.22, 0.21, 0.2];

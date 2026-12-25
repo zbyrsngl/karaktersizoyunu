@@ -3,7 +3,7 @@
 //   canli: kar maskeli, patlayıcı yelekli (çubuklar, kablolar, yanıp sönen lambalar)
 // Uzuv başına tek ağ (sculpt.js); geometri türe göre bir kez kurulur, bütün düşmanlar paylaşır.
 import * as THREE from '../vendor/three.module.min.js';
-import { Sculpt, kitMesh } from './sculpt.js?v=1.45';
+import { Sculpt, kitMesh } from './sculpt.js?v=1.46';
 
 const SKIN = '#b97f50', SKIN_D = '#9c6840', BLACK = '#1d1d1f', STRAP = '#4a4128', LEATHER = '#3b2a1c', STEEL = '#33363b', WOOD = '#8f5426';
 const TONE = { keles: '#ffffff', bombaci: '#d8cfae', canli: '#b9b9a4' };

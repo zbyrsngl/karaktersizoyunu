@@ -2,8 +2,8 @@
 //  1. gölgelendiriciler arka planda derlenir (compiled(); oyun döngüsü beklemez, yükleme ekranı ya da hikâye akar)
 //  2. dokular ekran kartına azar azar gönderilir  3. ertelenmiş ön çizimler yapılır (G.bakes: vatan.js bakeElev)
 //  4. sahnenin tamamı bir kez çizilir: yürürken yeni görünen köşelerde takılma olmaz
-import { G } from './state.js?v=1.45';
-import { prepSky } from './canyon.js?v=1.45';
+import { G } from './state.js?v=1.46';
+import { prepSky } from './canyon.js?v=1.46';
 
 const tick = () => new Promise(r => setTimeout(r, 0));
 const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);

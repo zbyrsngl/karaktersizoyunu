@@ -2,15 +2,15 @@
 // Değerler SET'te durur; kim okur: kamera (main.js updateCamera), sesler (audio.js setVolumes), sarsıntı ve titreşim (fx.js shake.on,
 // haptic.on), dokunmatik düğme boyu ve solak düzen (style.css --pb, body.lefty). Yeni ayar: DEF'e değer, SLIDERS ya da SWITCHES'a satır,
 // applySettings()'e etkisi. Alttaki düğmeler: öğretici (main.js G.playTeach), tuş değiştirme (bu dosyada, input.js bindKey), ilerlemeyi taşıma (kayit.js).
-import { tr, lang } from './i18n.js?v=1.45';
-import { setVolumes, playSfx, unlockAudio } from './audio.js?v=1.45';
-import { shake, haptic, buzz } from './fx.js?v=1.45';
-import { input, KEYS, keyLabel, bindKey, captureKey } from './input.js?v=1.45';
-import { G } from './state.js?v=1.45';
-import { esc } from './util.js?v=1.45';
+import { tr, lang } from './i18n.js?v=1.46';
+import { setVolumes, playSfx, unlockAudio } from './audio.js?v=1.46';
+import { shake, haptic, buzz } from './fx.js?v=1.46';
+import { input, KEYS, keyLabel, bindKey, captureKey, padSeen } from './input.js?v=1.46';
+import { G } from './state.js?v=1.46';
+import { esc } from './util.js?v=1.46';
 
 const KEY = 'hirhiz3dAyar';
-const DEF = { dyn: true, portrait: false, sens: 1, music: 1, fx: 1, voice: 1, btn: 1, invert: false, follow: true, marks: true, lefty: false, shake: true, haptic: true };
+const DEF = { dyn: true, portrait: false, sens: 1, music: 1, fx: 1, voice: 1, btn: 1, invert: false, follow: true, marks: true, lefty: false, shake: true, haptic: true, pad: true };
 export const SET = { ...DEF };
 try {   // yalnızca bilinen ve doğru türdeki değerler alınır (bozuk kayıt oyunu etkilemesin)
     if (localStorage.getItem('hirhizShake') === '0') SET.shake = false;   // eski ayar
@@ -35,7 +35,8 @@ const SWITCHES = [
     ['marks', '🎯 HEDEF VE YÖN İŞARETLERİ'],
     ['lefty', '👈 SOLAK DÜZEN (DÜĞMELER SOLDA)', () => COARSE || input.touch],
     ['shake', '📳 EKRAN SARSINTISI'],
-    ['haptic', '🤲 TİTREŞİM', canBuzz]
+    ['haptic', '🤲 TİTREŞİM', canBuzz],
+    ['pad', '🎮 OYUN KOLU', padSeen]   // kol takılıyken görünür
 ];
 
 export function applySettings() {
@@ -43,6 +44,7 @@ export function applySettings() {
     shake.on = SET.shake; haptic.on = SET.haptic;
     document.body.style.setProperty('--pb', SET.btn);
     input.lefty = SET.lefty; document.body.classList.toggle('lefty', SET.lefty);
+    input.padOff = !SET.pad;
 }
 function save() {
     try { localStorage.setItem(KEY, JSON.stringify(SET)); localStorage.setItem('hirhizShake', SET.shake ? '1' : '0'); } catch (e) {}

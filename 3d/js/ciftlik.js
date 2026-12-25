@@ -2,11 +2,11 @@
 // çiçek açmış ağaçlar, çiftlik evleri, kırmızı ahırlar, inekli çayırlar, uzakta ormanlı tepeler) → çimen meydan ve sütunlu malikâne.
 // Ölçüler ve çarpışmalar world.js / streets.js / level8.js'te.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.45';
-import { canvasTex } from './util.js?v=1.45';
-import { bakeSky, bakeEnv, skyDome, rockTexture } from './canyon.js?v=1.45';
-import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=1.45';
-import { slot, camBox, camBoxes, Paint, Mesher, materials, std, ground, GLASSW, wall, clothMesh, foliageMat, leafTex, treeGeo, bench, addAll, mx, CYL, CYL6, SPH, CONE, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.45';
+import { G } from './state.js?v=1.46';
+import { canvasTex } from './util.js?v=1.46';
+import { bakeSky, bakeEnv, skyDome, rockTexture } from './canyon.js?v=1.46';
+import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=1.46';
+import { slot, camBox, camBoxes, Paint, Mesher, materials, std, ground, GLASSW, wall, clothMesh, foliageMat, leafTex, treeGeo, bench, addAll, mx, CYL, CYL6, SPH, CONE, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.46';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const SUN = new THREE.Vector3(0.66, 0.50, -0.56).normalize();

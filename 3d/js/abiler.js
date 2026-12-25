@@ -5,14 +5,14 @@
 //   TAKKELİ ABİ: takkesini başından çıkarıp atar; takke düştüğü yerde bomba gibi patlar (kırmızı halkadan çık)
 // Rüşvetle ya da balyozla yenilen abi "İTİRAFÇI OLDU!" diye gider.
 import * as THREE from '../vendor/three.module.min.js';
-import { limb, walkPose, labelTorso } from './models.js?v=1.45';
-import { G, diff } from './state.js?v=1.45';
-import { hurtPlayer, blockFx, shieldBlocks } from './player.js?v=1.45';
-import { burst, floatText, addTrauma } from './fx.js?v=1.45';
-import { playSfx, beep } from './audio.js?v=1.45';
-import { makeBomb, blast } from './hazards.js?v=1.45';
-import { rbox as box, bodyPart, mat, angDiff, dampAngle, rand } from './util.js?v=1.45';
-import { TYPES, patrol, keepRange, go, finish, handPos, shootStraight, throwLob, hitsPlayer, killProj } from './enemies.js?v=1.45';
+import { limb, walkPose, labelTorso } from './models.js?v=1.46';
+import { G, diff } from './state.js?v=1.46';
+import { hurtPlayer, blockFx, shieldBlocks } from './player.js?v=1.46';
+import { burst, floatText, addTrauma } from './fx.js?v=1.46';
+import { playSfx, beep } from './audio.js?v=1.46';
+import { makeBomb, blast } from './hazards.js?v=1.46';
+import { rbox as box, bodyPart, mat, angDiff, dampAngle, rand } from './util.js?v=1.46';
+import { TYPES, patrol, keepRange, go, finish, handPos, shootStraight, throwLob, hitsPlayer, killProj } from './enemies.js?v=1.46';
 
 const SKIN = '#e0ac69';
 const SUITS = { kitap: '#1f2937', tesbih: '#334155', takke: '#3f3f46' };

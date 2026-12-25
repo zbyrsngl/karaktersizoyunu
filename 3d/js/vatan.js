@@ -3,14 +3,14 @@
 // Islak yol: caddenin iki yanı ve Emniyet'in cephesi bir kez düz resim olarak çizilir; asfalt, bakış ışınının o cepheye değdiği yeri
 // okur (yansıma ışık ve tabelalarla birebir oturur, sahne ikinci kez çizilmez).
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.45';
-import { canvasTex, fitText } from './util.js?v=1.45';
-import { tr } from './i18n.js?v=1.45';
-import { bakeSky, bakeEnv, skyDome } from './canyon.js?v=1.45';
-import { makeSmoke } from './jets.js?v=1.45';
-import { poseCycle, looks, HOLD } from './decor.js?v=1.45';
-import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.45';
-import { slot, camBox, camBoxes, Paint, Mesher, materials, std, litGlass, GLASSW, wall, clothMesh, flagTR, treeGeo, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.45';
+import { G } from './state.js?v=1.46';
+import { canvasTex, fitText } from './util.js?v=1.46';
+import { tr } from './i18n.js?v=1.46';
+import { bakeSky, bakeEnv, skyDome } from './canyon.js?v=1.46';
+import { makeSmoke } from './jets.js?v=1.46';
+import { poseCycle, looks, HOLD } from './decor.js?v=1.46';
+import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.46';
+import { slot, camBox, camBoxes, Paint, Mesher, materials, std, litGlass, GLASSW, wall, clothMesh, flagTR, treeGeo, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.46';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const MOON = new THREE.Vector3(0.34, 0.86, 0.38).normalize();

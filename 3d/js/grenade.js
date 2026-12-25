@@ -4,12 +4,12 @@
 // kıvılcım ve moloz, yerde kurum izi, kamera sarsıntısı. Yarıçapındaki düşmanlar düşer, tuğlalar kırılır, canavar hasar alır.
 // Elde en çok 3 bomba (bomba çantasıyla 5); her bölüm dolu başlar, yenileri güç tuğlalarından (her bölümde 3 sabit yerde) çıkar.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, UP } from './state.js?v=1.45';
-import { burst, spawnFx, addTrauma, floatText, punch } from './fx.js?v=1.45';
-import { playSfx } from './audio.js?v=1.45';
-import { damageEnemy } from './enemies.js?v=1.45';
-import { floorAt, halkBlast, halkHit } from './halk.js?v=1.45';
-import { mat, clamp, rand, canvasTex } from './util.js?v=1.45';
+import { G, UP } from './state.js?v=1.46';
+import { burst, spawnFx, addTrauma, floatText, punch } from './fx.js?v=1.46';
+import { playSfx } from './audio.js?v=1.46';
+import { damageEnemy } from './enemies.js?v=1.46';
+import { floorAt, halkBlast, halkHit } from './halk.js?v=1.46';
+import { mat, clamp, rand, canvasTex } from './util.js?v=1.46';
 
 export const GRENADE = { max: 3, start: 3, radius: 4.8, fuse: 1.6, grav: 20, minD: 3, maxD: 22 };
 let scene = null;

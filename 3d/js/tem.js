@@ -2,14 +2,14 @@
 // kırmızı ipli yapılanma panosu, delil masası, dosya dolapları; pencerede ışıklı İstanbul, sokakta polis çakarı, arada şimşek.
 // Masanın başında HIRHIZ: ByLock telefonuna bakar, tahminlere tepki verir (react). Parlak zemin: oda alta ters kopyayla yansır.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.45';
-import { canvasTex, fitText, dampAngle } from './util.js?v=1.45';
-import { bakeSky, bakeEnv, skyDome } from './canyon.js?v=1.45';
-import { crowd, poseCycle, looks, HOLD, Batch, chair } from './decor.js?v=1.45';
-import { buildHirhiz } from './models.js?v=1.45';
-import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=1.45';
-import { Paint, Mesher, std, wall, clothMesh, flagTR, mx, CYL, rr, pick, reseed, rnd as R, T } from './taksim.js?v=1.45';
-import { mats as nightMats, makeHalo, haloFrame, mosque, flood } from './vatan.js?v=1.45';
+import { G } from './state.js?v=1.46';
+import { canvasTex, fitText, dampAngle } from './util.js?v=1.46';
+import { bakeSky, bakeEnv, skyDome } from './canyon.js?v=1.46';
+import { crowd, poseCycle, looks, HOLD, Batch, chair } from './decor.js?v=1.46';
+import { buildHirhiz } from './models.js?v=1.46';
+import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=1.46';
+import { Paint, Mesher, std, wall, clothMesh, flagTR, mx, CYL, rr, pick, reseed, rnd as R, T } from './taksim.js?v=1.46';
+import { mats as nightMats, makeHalo, haloFrame, mosque, flood } from './vatan.js?v=1.46';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const MOON = new THREE.Vector3(-0.30, 0.50, -0.81).normalize();

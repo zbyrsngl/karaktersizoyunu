@@ -14,16 +14,16 @@
 // Uçuş (6) ve BYLOCK (7) bölümleri de iki kişilik (mode.coop): kukla yerine bölüm kendi eşitlemesini yapar
 //  (mode.netPos/netPartner: oyuncunun konumu, mode.netState/netApply: ev sahibinin durumu, mode.onNet: bölüme özel olaylar).
 import * as THREE from '../vendor/three.module.min.js';
-import { G, toast } from './state.js?v=1.45';
-import { tr, tf } from './i18n.js?v=1.45';
-import { createPlayer, updatePuppet, puppetSwing, puppetThrow, hammerPoint } from './player.js?v=1.45';
-import { throwGrenade } from './grenade.js?v=1.45';
-import { showFur } from './gorilla.js?v=1.45';
-import { dress } from './kiyafet.js?v=1.45';
-import { apply as dressMe, wearFrom } from './dukkan.js?v=1.45';
-import { damageEnemy } from './enemies.js?v=1.45';
-import { setBossBar } from './boss_core.js?v=1.45';
-import { textSprite } from './util.js?v=1.45';
+import { G, toast } from './state.js?v=1.46';
+import { tr, tf } from './i18n.js?v=1.46';
+import { createPlayer, updatePuppet, puppetSwing, puppetThrow, hammerPoint } from './player.js?v=1.46';
+import { throwGrenade } from './grenade.js?v=1.46';
+import { showFur } from './gorilla.js?v=1.46';
+import { dress } from './kiyafet.js?v=1.46';
+import { apply as dressMe, wearFrom } from './dukkan.js?v=1.46';
+import { damageEnemy } from './enemies.js?v=1.46';
+import { setBossBar } from './boss_core.js?v=1.46';
+import { textSprite } from './util.js?v=1.46';
 
 // Taşıyıcı: herkese açık ücretsiz MQTT aracı sunucusu (WebSocket, wss). İki cihaz doğrudan bağlanmaz; mesajlar sunucudan geçer.
 // Böylece mobil operatör ağlarında da çalışır (önceki PeerJS/WebRTC doğrudan bağlantısı telefonlarda kurulamadı).

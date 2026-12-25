@@ -2,14 +2,14 @@
 // (çamlar, sarı melezler, uçurumlardan akan dereler, şelaleler, mağaralar) → tepedeki kamp. Oyunun ölçüleri ve çarpışmaları
 // world.js / streets.js / mountain.js'te kalır; burası yalnız görünen yüzü kurar. Bir kez kurulur, bölüm yeniden açılınca aynısı kullanılır.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.45';
-import { bakeSky, bakeEnv, skyDome, rockTexture } from './canyon.js?v=1.45';
-import { makeSmoke } from './jets.js?v=1.45';
-import { LOOK, bakeStatic, patchLook, lookFrame } from './look.js?v=1.45';
-import { slot, camBox, camBoxes, Paint, Mesher, materials, std, ground, GLASSW, foliageMat, addAll, mx, CYL, CYL6, SPH, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.45';
-import { frame, quad, roof, faces, spruceGeo, needleTex } from './ciftlik.js?v=1.45';
-import { heightAt } from './mountain.js?v=1.45';
-import { soft } from './sculpt.js?v=1.45';
+import { G } from './state.js?v=1.46';
+import { bakeSky, bakeEnv, skyDome, rockTexture } from './canyon.js?v=1.46';
+import { makeSmoke } from './jets.js?v=1.46';
+import { LOOK, bakeStatic, patchLook, lookFrame } from './look.js?v=1.46';
+import { slot, camBox, camBoxes, Paint, Mesher, materials, std, ground, GLASSW, foliageMat, addAll, mx, CYL, CYL6, SPH, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.46';
+import { frame, quad, roof, faces, spruceGeo, needleTex } from './ciftlik.js?v=1.46';
+import { heightAt } from './mountain.js?v=1.46';
+import { soft } from './sculpt.js?v=1.46';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const SUN = new THREE.Vector3(-0.50, 0.66, 0.56).normalize();
