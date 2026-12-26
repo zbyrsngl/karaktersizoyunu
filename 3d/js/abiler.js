@@ -5,14 +5,14 @@
 //   TAKKELİ ABİ: takkesini başından çıkarıp atar; takke düştüğü yerde bomba gibi patlar (kırmızı halkadan çık)
 // Rüşvetle ya da balyozla yenilen abi "İTİRAFÇI OLDU!" diye gider.
 import * as THREE from '../vendor/three.module.min.js';
-import { limb, walkPose, labelTorso } from './models.js?v=1.46';
-import { G, diff } from './state.js?v=1.46';
-import { hurtPlayer, blockFx, shieldBlocks } from './player.js?v=1.46';
-import { burst, floatText, addTrauma } from './fx.js?v=1.46';
-import { playSfx, beep } from './audio.js?v=1.46';
-import { makeBomb, blast } from './hazards.js?v=1.46';
-import { rbox as box, bodyPart, mat, angDiff, dampAngle, rand } from './util.js?v=1.46';
-import { TYPES, patrol, keepRange, go, finish, handPos, shootStraight, throwLob, hitsPlayer, killProj } from './enemies.js?v=1.46';
+import { limb, walkPose, labelTorso } from './models.js?v=1.47';
+import { G, diff } from './state.js?v=1.47';
+import { hurtPlayer, blockFx, shieldBlocks } from './player.js?v=1.47';
+import { burst, floatText, addTrauma } from './fx.js?v=1.47';
+import { playSfx, beep } from './audio.js?v=1.47';
+import { makeBomb, blast } from './hazards.js?v=1.47';
+import { rbox as box, bodyPart, mat, angDiff, dampAngle, rand } from './util.js?v=1.47';
+import { TYPES, patrol, keepRange, go, finish, handPos, shootStraight, throwLob, hitsPlayer, killProj } from './enemies.js?v=1.47';
 
 const SKIN = '#e0ac69';
 const SUITS = { kitap: '#1f2937', tesbih: '#334155', takke: '#3f3f46' };
@@ -185,7 +185,7 @@ function takkeci(e, dt, c) {
     }
 }
 
-const abi = (kind, name, update, extra = {}) => ({ kind: 'abi', name, hp: 2, score: 3500, bribable: true, deathText: 'İTİRAFÇI OLDU!', build: () => buildAbi(kind), update, ...extra });
+const abi = (kind, name, update, extra = {}) => ({ kind: 'abi', name, hp: 4, score: 3500, bribable: true, deathText: 'İTİRAFÇI OLDU!', build: () => buildAbi(kind), update, ...extra });
 Object.assign(TYPES, {
     abi_kitap: abi('kitap', 'KİTAPÇI ABİ', kitapci),
     abi_tesbih: abi('tesbih', 'TESBİHLİ ABİ', tesbihci, { score: 4000 }),

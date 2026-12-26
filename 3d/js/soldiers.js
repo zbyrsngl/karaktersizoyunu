@@ -6,11 +6,11 @@
 //   TANKIN ÜSTÜNDEKİ NİŞANCI: tankın kulesinde diz çöker, lazerle izler
 // Yenilen asker silahını bırakır, elleri arkadan kelepçelenir ve götürülür: "TUTUKLANDI!"
 import * as THREE from '../vendor/three.module.min.js';
-import { limb, labelTorso } from './models.js?v=1.46';
-import { tr } from './i18n.js?v=1.46';
-import { rbox as box, bodyPart, mat, canvasTex } from './util.js?v=1.46';
-import { TYPES } from './enemies.js?v=1.46';
-import { POLICE_AI } from './police.js?v=1.46';
+import { limb, labelTorso } from './models.js?v=1.47';
+import { tr } from './i18n.js?v=1.47';
+import { rbox as box, bodyPart, mat, canvasTex } from './util.js?v=1.47';
+import { TYPES } from './enemies.js?v=1.47';
+import { POLICE_AI } from './police.js?v=1.47';
 
 const OLIVE = '#4d5b2a', OLIVE_D = '#3a4520', SKIN = '#e8b48f';
 let camoTex = null, flagTex = null;
@@ -102,12 +102,12 @@ export function buildSoldier(variant) {
     return { root, body, legL, legR, armL, armR, torso, head, ...extra };
 }
 
-const soldier = (variant, name, ai, extra = {}) => ({ kind: 'soldier', name, hp: 2, score: 3000, arrest: true, build: () => buildSoldier(variant), update: POLICE_AI[ai], ...extra });
+const soldier = (variant, name, ai, extra = {}) => ({ kind: 'soldier', name, hp: 4, score: 3000, arrest: true, build: () => buildSoldier(variant), update: POLICE_AI[ai], ...extra });
 Object.assign(TYPES, {
     soldier: soldier('rifle', 'DARBECİ ASKER', 'police'),
     cadet: soldier('cadet', 'ASKERİ ÖĞRENCİ', 'police'),
-    shieldsoldier: soldier('shield', 'KALKANLI ASKER', 'riot', { shieldFront: true, score: 4000 }),
+    shieldsoldier: soldier('shield', 'KALKANLI ASKER', 'riot', { shieldFront: true, hp: 6, score: 4000 }),
     gassoldier: soldier('gas', 'GAZCI ASKER', 'gas', { score: 4000 }),
-    tanksniper: soldier('sniper', 'TANKTAKİ NİŞANCI', 'sniper', { score: 5000, arrest: false, alert: 32, labelY: 1.95, height: 1.45, harmless: true,
+    tanksniper: soldier('sniper', 'TANKTAKİ NİŞANCI', 'sniper', { hp: 3, score: 5000, arrest: false, alert: 32, labelY: 1.95, height: 1.45, still: true,
                                                                 onDeath: e => { e.m.laser.visible = false; } })
 });

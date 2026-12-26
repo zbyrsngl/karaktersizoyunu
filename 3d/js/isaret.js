@@ -4,15 +4,17 @@
 //  • atışın kilitleneceği hedefte köşeli çerçeve: sarı vurulur, gri (kalkan işaretli) önü kapalı: kalkan, siper ya da arada duvar var
 //  • hasar gelince ekranın ortasında saldırının geldiği yönü gösteren kırmızı yay ve kenarlarda kısa kızarma
 //  • ekranın dışından saldıran düşmana ve canavara ok
-// main.js updateCamera her karede updateMarks çağırır. Çerçeve, yay ve oklar ayarlardan kapanır (settings.js 'marks').
+//  • vurulup ayakta kalan düşmanın başının üstünde birkaç saniye can çubuğu
+// main.js updateCamera her karede updateMarks çağırır. Çerçeve, yay, oklar ve can çubuğu ayarlardan kapanır (settings.js 'marks').
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.46';
-import { SET } from './settings.js?v=1.46';
-import { canvasTex, angDiff } from './util.js?v=1.46';
-import { groundAt, segHitsBox } from './physics.js?v=1.46';
+import { G } from './state.js?v=1.47';
+import { SET } from './settings.js?v=1.47';
+import { canvasTex, angDiff } from './util.js?v=1.47';
+import { groundAt, segHitsBox } from './physics.js?v=1.47';
 
 const $ = id => document.getElementById(id);
 const MAX = 40, GAP = 0.035;   // en çok düşman lekesi; zeminden yükseklik (titreşmesin)
+const BARS = 8, BAR_W = 0.9, BAR_H = 0.11, BAR_T = 4;   // can çubuğu: aynı anda en çok, eni, boyu (m), kaç saniye görünür
 
 // --- Dokular (bir kez çizilir) ---
 const T = {};
@@ -45,10 +47,14 @@ export function initMarks(scene) {
         return { g, blob, ring };
     };
     const many = new THREE.InstancedMesh(flat, bm(), MAX); many.frustumCulled = false; many.count = 0; many.renderOrder = 1; scene.add(many);
+    // can çubuğu: çubuk başına iki parça (koyu zemin, renkli dolgu), hepsi tek çizim
+    const bars = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false }), BARS * 2);
+    bars.setColorAt(0, col.set('#0f172a')); bars.frustumCulled = false; bars.count = 0; bars.renderOrder = 8; scene.add(bars);
     const sprite = map => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false, fog: false })); s.renderOrder = 9; s.visible = false; scene.add(s); return s; };
-    M = { me: spot(), mate: spot(), many, lock: sprite(lockTex()), shut: sprite(shutTex()), last: null, pop: 0, bossR: null, boss: null };
+    M = { me: spot(), mate: spot(), many, bars, lock: sprite(lockTex()), shut: sprite(shutTex()), last: null, pop: 0, bossR: null, boss: null };
 }
 
+const col = new THREE.Color(), side = new THREE.Vector3(), front = new THREE.Vector3();
 const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), nrm = new THREE.Vector3(), mx = new THREE.Matrix4(), pos = new THREE.Vector3(), scl = new THREE.Vector3();
 // Eğimli zeminde (9. bölümün dağı) leke yüzeye yatar
 function tilt(x, z) { const f = G.world.terrain; if (!f) return q.identity(); const e = 0.35; nrm.set(f(x - e, z) - f(x + e, z), 2 * e, f(x, z - e) - f(x, z + e)).normalize(); return q.setFromUnitVectors(up, nrm); }
@@ -102,6 +108,7 @@ export function updateMarks(camera, dt, shadowOn) {
         M.many.instanceMatrix.needsUpdate = true;
     }
     M.many.count = n; M.many.visible = n > 0; M.many.material.opacity = 0.62;
+    hpBars(camera, on);
     // kilit çerçevesi
     const A = on && G.aimAssist ? G.aimAssist() : null, s = A && A.pt ? (blockedShot(A.e, A.pt) ? M.shut : M.lock) : null;
     for (const o of [M.lock, M.shut]) o.visible = o === s;
@@ -112,6 +119,23 @@ export function updateMarks(camera, dt, shadowOn) {
         s.position.copy(A.pt); s.scale.set(k, k, 1); s.material.opacity = 0.95 - 0.5 * M.pop;
     } else M.last = null;
     hud(camera, on, p, dt);
+}
+// Başının üstünde, adının hemen altında; hep kameraya dönük. Yeşil → sarı → kırmızı
+function hpBars(camera, on) {
+    const B = M.bars; let k = 0;
+    if (on) for (const e of G.enemies) {
+        if (k >= BARS) break;
+        if (e.dead || !(e.hp < e.maxHp) || G.time - e.hitAt > BAR_T || !e.m.root.visible) continue;
+        const f = Math.max(0.04, e.hp / e.maxHp), u = Math.min(2.2, Math.max(1, camera.position.distanceTo(e.pos) / 11)), w = BAR_W * u, h = BAR_H * u;   // uzaktaki de okunsun
+        side.setFromMatrixColumn(camera.matrixWorld, 0); front.setFromMatrixColumn(camera.matrixWorld, 2);
+        pos.copy(e.pos).setY(e.pos.y + (e.T.labelY || 2.45) - 0.21);
+        B.setMatrixAt(k * 2, mx.compose(pos, camera.quaternion, scl.set(w + 0.06 * u, h + 0.06 * u, 1))); B.setColorAt(k * 2, col.set('#0f172a'));
+        pos.addScaledVector(side, -(1 - f) * w / 2).addScaledVector(front, 0.02);
+        B.setMatrixAt(k * 2 + 1, mx.compose(pos, camera.quaternion, scl.set(w * f, h, 1))); B.setColorAt(k * 2 + 1, col.set(f > 0.6 ? '#4ade80' : f > 0.3 ? '#facc15' : '#ef4444'));
+        k++;
+    }
+    B.count = k * 2; B.visible = k > 0;
+    if (k) { B.instanceMatrix.needsUpdate = true; B.instanceColor.needsUpdate = true; }
 }
 function bossSize(root) {
     const b = new THREE.Box3(), t = new THREE.Box3(); root.updateWorldMatrix(true, true);

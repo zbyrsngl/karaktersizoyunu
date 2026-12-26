@@ -2,12 +2,12 @@
 // Değerler SET'te durur; kim okur: kamera (main.js updateCamera), sesler (audio.js setVolumes), sarsıntı ve titreşim (fx.js shake.on,
 // haptic.on), dokunmatik düğme boyu ve solak düzen (style.css --pb, body.lefty). Yeni ayar: DEF'e değer, SLIDERS ya da SWITCHES'a satır,
 // applySettings()'e etkisi. Alttaki düğmeler: öğretici (main.js G.playTeach), tuş değiştirme (bu dosyada, input.js bindKey), ilerlemeyi taşıma (kayit.js).
-import { tr, lang } from './i18n.js?v=1.46';
-import { setVolumes, playSfx, unlockAudio } from './audio.js?v=1.46';
-import { shake, haptic, buzz } from './fx.js?v=1.46';
-import { input, KEYS, keyLabel, bindKey, captureKey, padSeen } from './input.js?v=1.46';
-import { G } from './state.js?v=1.46';
-import { esc } from './util.js?v=1.46';
+import { tr, lang } from './i18n.js?v=1.47';
+import { setVolumes, playSfx, shout, unlockAudio } from './audio.js?v=1.47';
+import { shake, haptic, buzz } from './fx.js?v=1.47';
+import { input, KEYS, keyLabel, bindKey, captureKey, padSeen } from './input.js?v=1.47';
+import { G } from './state.js?v=1.47';
+import { esc } from './util.js?v=1.47';
 
 const KEY = 'hirhiz3dAyar';
 const DEF = { dyn: true, portrait: false, sens: 1, music: 1, fx: 1, voice: 1, btn: 1, invert: false, follow: true, marks: true, lefty: false, shake: true, haptic: true, pad: true };
@@ -91,7 +91,7 @@ function render() {
     $('set-list').querySelectorAll('input').forEach(el => {
         const k = el.dataset.k;
         el.oninput = () => { SET[k] = +el.value; $('set-list').querySelector(`[data-v="${k}"]`).textContent = pct(SET[k]); applySettings(); };
-        el.onchange = () => { save(); if (k === 'fx') playSfx('coin', { vol: 0.8 }); if (k === 'voice') playSfx('bismillah'); };   // örnek ses
+        el.onchange = () => { save(); if (k === 'fx') playSfx('coin', { vol: 0.8 }); if (k === 'voice') shout('Yuh sana, yuh!'); };   // örnek ses
     });
     $('set-list').querySelectorAll('.set-sw').forEach(el => el.onclick = () => {
         const k = el.dataset.s; SET[k] = !SET[k];

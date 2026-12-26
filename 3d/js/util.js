@@ -1,7 +1,7 @@
 // HIRHIZ 3D: ortak araçlar (malzemeler, yazı dokuları, matematik)
 import * as THREE from '../vendor/three.module.min.js';
-import { tr } from './i18n.js?v=1.46';
-import { roundGeo, bodyGeo } from './look.js?v=1.46';
+import { tr } from './i18n.js?v=1.47';
+import { roundGeo, bodyGeo } from './look.js?v=1.47';
 
 // Eski iPhone'larda (iOS 15) yuvarlak köşeli kutu çizimi yok: isim yazıları onsuz çizilemez, bölümler açılmazdı
 if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r = 0) {

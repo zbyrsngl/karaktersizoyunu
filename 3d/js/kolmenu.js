@@ -1,7 +1,7 @@
 // HIRHIZ 3D: menülerde oyun kolu ve klavye okları. Yön tuşları / sol çubuk (input.nav) açık paneldeki düğmeler arasında gezer, ✕ basar,
 // ○ üstteki paneli kapatır; klavyede Enter tarayıcının kendi basışıdır (seçili öğe odaktadır). Kaydırma çubuğunda sol-sağ değeri değiştirir.
 // Seçili öğe .nav-on sınıfıyla parlar; fare ya da parmak oynayınca kaybolur. main.js padMenu her karede çağırır.
-import { input } from './input.js?v=1.46';
+import { input } from './input.js?v=1.47';
 
 const $ = id => document.getElementById(id);
 const ORDER = ['turn', 'move', 'settings', 'shop', 'ranks', 'menu', 'pause', 'dead', 'won'];   // üstte duran önce

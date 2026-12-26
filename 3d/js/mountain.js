@@ -2,9 +2,9 @@
 // Yükseklik bir ızgaraya pişirilir; hem çizilen ağ hem yürüme (physics.js: type 'terrain', heightAt) aynı ızgarayı okur.
 // Meydanın girişi (z > ARENA.z0 - 3) düzdür: kapı, doğuş yeri ve tekrar deneme orada y = 0 bekler.
 import * as THREE from '../vendor/three.module.min.js';
-import { canvasTex, mat, AABB } from './util.js?v=1.46';
-import { ARENA } from './world.js?v=1.46';
-import { Sculpt, kitMat, soft } from './sculpt.js?v=1.46';
+import { canvasTex, mat, AABB } from './util.js?v=1.47';
+import { ARENA } from './world.js?v=1.47';
+import { Sculpt, kitMat, soft } from './sculpt.js?v=1.47';
 
 const X0 = -48, X1 = 48, ZT = ARENA.z0, ZB = -296, ST = 1, NX = (X1 - X0) / ST + 1, NZ = (ZT - ZB) / ST + 1;
 const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

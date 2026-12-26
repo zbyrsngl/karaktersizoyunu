@@ -7,16 +7,16 @@
 // hasar aldıkça motordan duman ve kıvılcım; yenilince patlamalar ve tankından fışkıran su.
 // Yenilince enkaz katı olur: üstüne çıkılır, çıkan HIRHIZ Türk bayrağı sallar (bölüm sonu sahnesi bunu bekler, en çok 15 sn).
 import * as THREE from '../vendor/three.module.min.js';
-import { tr } from './i18n.js?v=1.46';
-import { G, diff, addScore, toast } from './state.js?v=1.46';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=1.46';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.46';
-import { playSfx, hiss, siren } from './audio.js?v=1.46';
-import { groundAt } from './physics.js?v=1.46';
-import { makeCloud } from './hazards.js?v=1.46';
-import { rbox as box, mat, canvasTex, fitText, angDiff, dampAngle, clamp, rand, AABB } from './util.js?v=1.46';
-import { ARENA } from './world.js?v=1.46';
-import { showBossBar, setBossBar } from './boss_core.js?v=1.46';
+import { tr } from './i18n.js?v=1.47';
+import { G, diff, addScore, toast } from './state.js?v=1.47';
+import { hurtPlayer, shieldBlocks, blockFx, flingPlayer } from './player.js?v=1.47';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.47';
+import { playSfx, hiss, siren } from './audio.js?v=1.47';
+import { groundAt } from './physics.js?v=1.47';
+import { makeCloud } from './hazards.js?v=1.47';
+import { rbox as box, mat, canvasTex, fitText, angDiff, dampAngle, clamp, rand, AABB } from './util.js?v=1.47';
+import { ARENA } from './world.js?v=1.47';
+import { showBossBar, setBossBar, shoveOut } from './boss_core.js?v=1.47';
 
 const HX = 1.3, HZ = 3.1, ROOF = 2.3;          // gövdenin yarı eni, yarı boyu, tavan yüksekliği
 const WATER_G = 19, GAS_G = 19, FIRE = 2.0;
@@ -92,7 +92,7 @@ function buildToma() {
 export function spawnToma(scene, pos) {
     const m = buildToma();
     m.root.position.copy(pos); scene.add(m.root);
-    const hp = Math.max(3, Math.round(5 * diff().boss));
+    const hp = Math.max(3, Math.round(8 * diff().boss));
     const b = {
         m, pos: m.root.position, yaw: 0, speed: 0, hp, maxHp: hp, dead: false, deadT: 0,
         fireT: 2.0, attacks: 0, flash: 0, stun: 0, aimYaw: 0, aimPitch: 0.4,
@@ -100,8 +100,8 @@ export function spawnToma(scene, pos) {
     };
     m.root.rotation.y = b.yaw;
     b.root = m.root; b.name = 'TOMA'; b.update = dt => updateToma(b, dt);
-    b.onHammer = onArmor; b.onAmmo = p => shot(b, p.pos);
-    b.onBlast = pt => { for (let i = 0; i < 4; i++) shot(b, pt); };   // el bombası zırhı deler: 4 çay atışı kadar   // balyoz işlemez; çay paketi az da olsa işler
+    b.onHammer = onArmor; b.onAmmo = p => shot(b, p.pos);   // balyoz işlemez; çay paketi az da olsa işler
+    b.onBlast = pt => { for (let i = 0; i < 5; i++) shot(b, pt); };   // el bombası zırhı deler: bir zıplama kadar
     b.reset = () => { b.ragedTxt = false; b.hp = b.maxHp; b.pos.set(0, 0, -222); b.fireT = 2.5; b.jet = 0; clearPuddles(); setBossBar(b); };
     b.onRemove = () => { clearPuddles(); removeWreck(b); dropFlags(); };
     G.boss = b; b.forceDefeat = () => { if (!b.dead) defeat(b); };   // çok oyunculu: ev sahibi yendiyse misafirde de
@@ -225,7 +225,7 @@ function updateToma(b, dt) {
         m.barrel.position.z = -0.05 + Math.sin(G.time * 60) * 0.03;   // geri tepme titremesi
     }
 
-    // Oyuncuyla temas: üstüne inerse hasar, yandan çarparsa oyuncu can kaybeder ve itilir
+    // Oyuncuyla temas: üstüne inerse hasar; yandan değmek can götürmez, oyuncu dışarı itilir
     const l = toLocal(b, p.pos), r = p.r;
     if (!p.dead && Math.abs(l.x) < HX + r && Math.abs(l.z) < HZ + r && p.pos.y < ROOF + 0.05 && p.pos.y + p.h > 0.2) {
         if (p.pos.y > ROOF - 0.6 && p.vel.y <= 0.5) stomp(b);
@@ -233,8 +233,7 @@ function updateToma(b, dt) {
             // dışarı it (en kısa yöne)
             const px = HX + r - Math.abs(l.x), pz = HZ + r - Math.abs(l.z);
             const o = px < pz ? fromLocalDir(b, Math.sign(l.x) * (px + 0.02), 0) : fromLocalDir(b, 0, Math.sign(l.z) * (pz + 0.02));
-            p.pos.x += o.x; p.pos.z += o.z;
-            if (Math.abs(b.speed) > 0.8) hurtPlayer(b.pos, { knock: 9 });
+            shoveOut(b, o.x, o.z);
         }
     }
 }
@@ -245,7 +244,7 @@ function nozzle(b) {
 }
 
 function stomp(b) {
-    bouncePlayer(14);
+    const s = Math.sign(toLocal(b, G.player.pos).x) || 1; flingPlayer(b.pos, 14, fromLocalDir(b, s, 0));
     if (b.flash > 0.3) return;
     b.hp--; b.flash = 0.5; b.stun = 0.8;
     setBossBar(b);
@@ -255,10 +254,10 @@ function stomp(b) {
     rageCheck(b);
     if (b.hp <= 0) defeat(b);
 }
-// Çay paketi: her isabet çeyrek can (4 çay = 1 zıplama); üstüne zıplamak hâlâ en hızlı yol
+// Çay paketi: 5 çay = 1 zıplama; üstüne zıplamak hâlâ en hızlı yol
 function shot(b, point) {
     if (b.dead) return;
-    b.hp = Math.max(0, b.hp - 0.25);
+    b.hp = Math.max(0, b.hp - 0.2);
     setBossBar(b);
     playSfx('hit', { rate: 1.3, vol: 0.45 });
     spawnFx('hit', point.clone(), 0.9);

@@ -2,20 +2,20 @@
 // Her gün (cihazın takvimiyle) açık olan yürünen bölümlerden birine bir görev verilir; o bölüm görevin istediği gibi bitirilince kasaya ödül girer.
 // Üst üste günlerde ödül büyür. Kayıt: hirhiz3dGunluk = { day, lv, kind, done, streak, last (son tamamlanan gün) }. Gün içinde görev değişmez.
 // Paylaşma: karnedeki 📤, sonucu kare bir resme çizer; telefonda paylaşma penceresi, bilgisayarda indirme.
-import { G, diff } from './state.js?v=1.46';
-import { tr, tf, numFmt } from './i18n.js?v=1.46';
-import { earn } from './dukkan.js?v=1.46';
-import { achEvent } from './achievements.js?v=1.46';
+import { G, diff } from './state.js?v=1.47';
+import { tr, tf, numFmt } from './i18n.js?v=1.47';
+import { earn } from './dukkan.js?v=1.47';
+import { achEvent } from './achievements.js?v=1.47';
 
 const KEY = 'hirhiz3dGunluk', TEST = new URLSearchParams(location.search).get('test'), WALK = [1, 2, 3, 4, 5, 8, 9, 10];
-// ok(s): bölüm sonundaki duruma bakar; s = { lives, time, collect, thrown, hard, dodge, slam, blast }
+// only: yalnız bu bölümlerde verilir (düşmanı üçüncü vuruşa kalacak kadar dayanıklı). ok(s): bölüm sonundaki duruma bakar; s = { lives, time, collect, thrown, hard, dodge, slam, blast }
 const KINDS = {
     cansiz: { pay: 60000, text: '{0}. bölümü hiç can kaybetmeden bitir', ok: s => s.lives === 0 },
     hizli: { pay: 50000, text: '{0}. bölümü 5 dakikada bitir', ok: s => s.time < 300 },
     topla: { pay: 40000, text: '{0}. bölümde 10/10 topla ve bitir', ok: s => s.collect >= 10 },
     balyoz: { pay: 50000, text: '{0}. bölümü çay ya da rüşvet atmadan bitir', ok: s => s.thrown === 0 },
     kac: { pay: 40000, text: '{0}. bölümde yuvarlanarak 3 saldırıdan kaç ve bitir', ok: s => s.dodge >= 3 },
-    seri: { pay: 40000, text: '{0}. bölümde balyozun 3. vuruşuyla 4 düşman yen ve bitir', ok: s => s.slam >= 4 },
+    seri: { pay: 40000, only: [8, 10], text: '{0}. bölümde balyozun 3. vuruşuyla 4 düşman yen ve bitir', ok: s => s.slam >= 4 },
     bomba: { pay: 40000, text: '{0}. bölümde el bombasıyla 3 düşman yen ve bitir', ok: s => s.blast >= 3 },
     zor: { pay: 70000, text: '{0}. bölümü ZOR seviyede bitir', ok: s => s.hard }
 };
@@ -31,7 +31,8 @@ export function today(open) {
     load(); const day = dayOf(now());
     if (D.day !== day || !KINDS[D.kind] || !WALK.includes(D.lv)) {
         const pool = WALK.filter(open), names = Object.keys(KINDS), h = hash(day), streak = D.last === dayOf(now() - 864e5) ? D.streak || 0 : D.last === day ? D.streak || 0 : 0;
-        D = { day, lv: pool[h % pool.length], kind: names[(h >>> 8) % names.length], done: D.last === day, streak, last: D.last || '' }; save();
+        const lv = pool[h % pool.length], k = names[(h >>> 8) % names.length], kind = KINDS[k].only && !KINDS[k].only.includes(lv) ? 'kac' : k;
+        D = { day, lv, kind, done: D.last === day, streak, last: D.last || '' }; save();
     }
     const K = KINDS[D.kind]; return { lv: D.lv, done: !!D.done, streak: D.streak || 0, pay: K.pay + Math.min(7, D.streak || 0) * 10000, text: tf(K.text, D.lv) };
 }

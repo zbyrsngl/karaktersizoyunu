@@ -1,18 +1,18 @@
 // HIRHIZ 3D: oyuncu — kameraya göre yürüme, zıplama (tolerans, tampon, değişken yükseklik, tepede süzülme),
 // balyoz (yakındaki düşmana kendiliğinden döner; art arda üç vuruşluk seri: tepeden, yandan, çevreye), yuvarlanma (kısa süre saldırı
 // işlemez), kalkan (önden ve yukarıdan geleni durdurur), rüşvet atma, can sistemi. Dükkândan alınan geliştirmeler: state.js UP.
-import { layBlood } from './halk.js?v=1.46';
+import { layBlood } from './halk.js?v=1.47';
 import * as THREE from '../vendor/three.module.min.js';
-import { buildHirhiz, walkPose } from './models.js?v=1.46';
-import { moveBody } from './physics.js?v=1.46';
-import { input } from './input.js?v=1.46';
-import { G, UP, diff, toast } from './state.js?v=1.46';
-import { burst, addTrauma, floatText, spawnFx, hitStop } from './fx.js?v=1.46';
-import { playSfx, beep } from './audio.js?v=1.46';
-import { clamp, damp, dampAngle, angDiff, canvasTex } from './util.js?v=1.46';
-import { throwGrenade } from './grenade.js?v=1.46';
-import { waveCape } from './kiyafet.js?v=1.46';
-import { resetPowers } from './powerups.js?v=1.46';
+import { buildHirhiz, walkPose } from './models.js?v=1.47';
+import { moveBody, groundAt } from './physics.js?v=1.47';
+import { input } from './input.js?v=1.47';
+import { G, UP, diff, toast } from './state.js?v=1.47';
+import { burst, addTrauma, floatText, spawnFx, hitStop } from './fx.js?v=1.47';
+import { playSfx, beep } from './audio.js?v=1.47';
+import { clamp, damp, dampAngle, angDiff, canvasTex } from './util.js?v=1.47';
+import { throwGrenade } from './grenade.js?v=1.47';
+import { waveCape } from './kiyafet.js?v=1.47';
+import { resetPowers } from './powerups.js?v=1.47';
 
 const RUN = 6.5, ACC_G = 55, ACC_A = 24, DEC_G = 45, SPRINT = 1.6;   // Shift: hızlı koşu
 const GRAV = 30, JUMP_V = 13.4, FALL_MULT = 1.6, APEX_V = 2.5, MAX_FALL = 22, CUT_V = 7.5;
@@ -135,9 +135,26 @@ export function blockFx(pos) {
     playSfx('hit', { rate: 1.8, vol: 0.4 });
 }
 
+// Düşmanın ya da canavarın gövdesine değmek can götürmez (yalnızca saldırıları götürür): oyuncu içinden geçemez, hafifçe dışarı itilir.
+// Yuvarlanırken aradan geçer; arkası çukursa geriye itilmez, yalnızca ilerleyemez.
+export function bumpPlayer(from, push = 2.5) {
+    const p = G.player; if (p.remote || p.dead || p.roll > 0) return;
+    const dx = p.pos.x - from.x, dz = p.pos.z - from.z, d = Math.hypot(dx, dz) || 1, nx = dx / d, nz = d === 1 && !dx && !dz ? 1 : dz / d, v = p.vel.x * nx + p.vel.z * nz;
+    if (groundAt(G.world.solids, p.pos.x + nx * 0.7, p.pos.z + nz * 0.7, p.pos.y + 0.4) < p.pos.y - 1.2) push = 0;
+    if (v < push) { p.vel.x += nx * (push - v); p.vel.z += nz * (push - v); }
+}
 export function bouncePlayer(v = 11) {
     const p = G.player;
     p.vel.y = v; p.grounded = false; p.jumping = input.jumpHeld; p.coyote = 0; p.squash = -0.15;
+}
+
+// Canavarın tepesine basınca yukarı ve yana savrulur: tepesinde zıplayıp durarak yenilmesin, yeniden yanaşmak gerekir.
+// side: savrulacağı yön (uzun gövdeli araçlarda yan taraf); verilmezse canavarın merkezinden dışarı
+export function flingPlayer(from, v, side) {
+    bouncePlayer(v);
+    const p = G.player; if (p.remote) return;
+    const dx = side ? side.x : p.pos.x - from.x, dz = side ? side.z : p.pos.z - from.z, a = Math.hypot(dx, dz) > 0.1 ? Math.atan2(dx, dz) : p.facing + Math.PI;
+    p.vel.x = Math.sin(a) * 7.5; p.vel.z = Math.cos(a) * 7.5; p.fling = 0.4;   // bu sürede havada yön vermek zor
 }
 
 // Kamera yönüne göre yürüme yönü
@@ -154,6 +171,7 @@ export function updatePlayer(p, dt, camYaw) {
     p.bled = false;
     if (p.invuln > 0) p.invuln -= dt;
     if (p.slow > 0) p.slow -= dt;
+    if (p.fling > 0) p.fling = p.grounded ? 0 : p.fling - dt;
     if (p.throwCd > 0) p.throwCd -= dt;
     if (p.throwT > 0) p.throwT -= dt;
     if (p.grenCd > 0) p.grenCd -= dt;
@@ -184,7 +202,7 @@ export function updatePlayer(p, dt, camYaw) {
     const sprint = input.sprint && !p.shield && p.swing <= 0;
     let top = RUN * (p.power.speed > 0 ? 1.45 : 1) * (p.shield ? (UP.guard ? 0.7 : 0.45) : sprint ? SPRINT : 1) * (p.slow > 0 ? 0.5 : 1) * (p.swing > 0 && p.grounded ? 0.35 : 1);
     const tx = wx * top, tz = wz * top;
-    const acc = p.grounded ? (amt > 0.05 ? ACC_G : DEC_G) : ACC_A;
+    const acc = p.grounded ? (amt > 0.05 ? ACC_G : DEC_G) : p.fling > 0 ? ACC_A * 0.15 : ACC_A;
     if (p.roll <= 0) { p.vel.x = approach(p.vel.x, tx, acc * dt); p.vel.z = approach(p.vel.z, tz, acc * dt); }
     if (amt > 0.1 && !p.shield && p.swing <= 0) p.facing = dampAngle(p.facing, Math.atan2(wx, wz), 14, dt);
     else if (amt > 0.1 && p.shield) p.facing = dampAngle(p.facing, Math.atan2(wx, wz), 3, dt);

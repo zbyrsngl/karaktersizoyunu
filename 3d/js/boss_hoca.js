@@ -3,18 +3,18 @@
 // saldırıdan sonra soluklanırken alır (★ ★). Saldırılar: 1 DOLAR yaylımı · baston darbesi (dalga) · bastonla hücum · havadan çakılma ·
 // son evrede yukarıdan yağan dev tesbih taneleri. Üç evre: her evrede hızlanır.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff, toast, addScore } from './state.js?v=1.46';
-import { playSfx, beep } from './audio.js?v=1.46';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.46';
-import { hurtPlayer, bouncePlayer, blockFx } from './player.js?v=1.46';
-import { makeRing, blast } from './hazards.js?v=1.46';
-import { walkPose } from './models.js?v=1.46';
-import { groundAt, moveBody } from './physics.js?v=1.46';
-import { mat, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=1.46';
-import { ARENA } from './world.js?v=1.46';
-import { showBossBar, setBossBar } from './boss_core.js?v=1.46';
-import { buildFeto, volley, TILT } from './boss_feto.js?v=1.46';
-import { layBlood, halkSmoke } from './halk.js?v=1.46';
+import { G, diff, toast, addScore } from './state.js?v=1.47';
+import { playSfx, playVoice, talking, beep } from './audio.js?v=1.47';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.47';
+import { hurtPlayer, bumpPlayer, blockFx, flingPlayer } from './player.js?v=1.47';
+import { makeRing, blast } from './hazards.js?v=1.47';
+import { walkPose } from './models.js?v=1.47';
+import { groundAt, moveBody } from './physics.js?v=1.47';
+import { mat, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=1.47';
+import { ARENA } from './world.js?v=1.47';
+import { showBossBar, setBossBar } from './boss_core.js?v=1.47';
+import { buildFeto, volley, sayBismillah, TILT } from './boss_feto.js?v=1.47';
+import { layBlood, halkSmoke } from './halk.js?v=1.47';
 
 const TOP = 1.95, GR = 30, BODY = { r: 0.4, h: 1.9 };
 function build() {
@@ -43,7 +43,7 @@ export function spawnHoca(scene, pos) {
         onRemove: () => clean(b),
         reset: () => { clean(b); b.hp = b.maxHp; b.ph = 1; b.pos.copy(b.home); b.vel.set(0, 0, 0); b.cd = 1.5; rest(b); setBossBar(b); }
     };
-    const dur = playSfx('hasret', { vol: 1 }) || 2.5; b.t = Math.min(4, dur + 0.3);   // HIRHIZ konuşur, HOCA bekler
+    const dur = playVoice('hasret') || 2.5; b.t = Math.min(4, dur + 0.3);   // HIRHIZ konuşur, HOCA bekler
     b.bubble = textSprite('Hocam gel, bu hasret bitsin!', { size: 40, height: 0.42, color: '#111827', bg: 'rgba(248,250,252,0.96)' }); b.bubble.position.set(0, 2.6, 0); G.player.m.root.add(b.bubble);
     toast('BÖLÜM SONU CANAVARI: HOCA!', 2600, '#fca5a5'); G.boss = b; b.forceDefeat = () => { if (!b.dead) defeat(b); }; showBossBar(b); return b;
 }
@@ -74,9 +74,10 @@ function update(b, dt) {
         if (f >= 1 && !b.bled) { b.bled = true; layBlood(b.pos.x + Math.sin(b.facing) * 1.1, b.pos.y, b.pos.z + Math.cos(b.facing) * 1.1, 1.3); }
         if (b.deadT > 3 && !b.reported) { b.reported = true; G.onBossDefeated && G.onBossDefeated(); } return;
     }
-    const dx = p.pos.x - b.pos.x, dz = p.pos.z - b.pos.z, d = Math.hypot(dx, dz), toP = Math.atan2(dx, dz), dy = p.pos.y - b.pos.y; b.t -= dt; b.dodgeCd -= dt; b.hopCd -= dt; b.sideT -= dt; let vx = 0, vz = 0, want = toP;
+    const dx = p.pos.x - b.pos.x, dz = p.pos.z - b.pos.z, d = Math.hypot(dx, dz), toP = Math.atan2(dx, dz), dy = p.pos.y - b.pos.y; if (b.reply && !talking()) { b.reply = false; sayBismillah(b, TOP, 0); }   // HIRHIZ'ın sözü (12 sn) bitince karşılık verir
+    b.t -= dt; b.dodgeCd -= dt; b.hopCd -= dt; b.sideT -= dt; let vx = 0, vz = 0, want = toP;
     switch (b.st) {
-        case 'talk': m.armL.rotation.x = -0.5 + Math.sin(G.time * 3) * 0.2; if (b.t <= 0) { b.bubble = drop(b.bubble); rest(b); } break;
+        case 'talk': m.armL.rotation.x = -0.5 + Math.sin(G.time * 3) * 0.2; if (b.t <= 0) { b.bubble = drop(b.bubble); rest(b); b.reply = true; } break;
         case 'move': {
             b.cd -= dt; if (b.air) break;
             // kaçış: oyuncu balyozu kaldırınca ya da bomba yaklaşınca geri/yana sıçrar
@@ -90,7 +91,7 @@ function update(b, dt) {
             { const v = (d > 11 ? 5 : 3.3) * sp, a = d > 6.5 ? toP + b.side * 0.35 : d < 2.6 ? toP + Math.PI : toP + b.side * 1.35; vx = Math.sin(a) * v; vz = Math.cos(a) * v; if (dy < -0.8 && d < 9) { vx = Math.sin(toP) * v; vz = Math.cos(toP) * v; } }
             if (b.cd <= 0 && b.grounded && !p.dead && d < 34) {
                 b.n++; const same = Math.abs(dy) < 1.4, opts = d < 4.2 && same ? ['slam', 'slam', 'dash'] : d < 12 && same ? ['dash', 'leap', 'volley'] : ['leap', 'volley']; if (b.ph === 3) opts.push('rain'); if (d < 9 && b.ph > 1) opts.push('leap'); let k = opts[Math.floor(Math.random() * opts.length)]; if (k === b.last && opts.length > 1) k = opts[(opts.indexOf(k) + 1) % opts.length]; b.last = k; const q = S.fire * (1.1 - b.ph * 0.1);
-                if (k === 'slam') start(b, 'slamW', 0.62 * q, 'HOOOP!'); else if (k === 'dash') { start(b, 'dashW', 0.6 * q, '!'); playSfx('hit', { rate: 0.7, vol: 0.4 }); } else if (k === 'volley') { start(b, 'volW', 0.5 * q, 'AL!'); m.cash.visible = true; } else if (k === 'rain') start(b, 'rainW', 0.9 * q, 'YA ALLAH!'); else { start(b, 'leapW', 0.5 * q, 'YUKARIDAN!'); }
+                if (k === 'slam') start(b, 'slamW', 0.62 * q, sayBismillah(b, TOP, 14) ? null : 'HOOOP!'); else if (k === 'dash') { start(b, 'dashW', 0.6 * q, '!'); playSfx('hit', { rate: 0.7, vol: 0.4 }); } else if (k === 'volley') { start(b, 'volW', 0.5 * q, 'AL!'); m.cash.visible = true; } else if (k === 'rain') start(b, 'rainW', 0.9 * q, 'YA ALLAH!'); else { start(b, 'leapW', 0.5 * q, 'YUKARIDAN!'); }
             }
         } break;
         case 'slamW': m.armR.rotation.x = -0.45 - 2.5 * (1 - Math.max(0, b.t) / b.T); m.body.position.y = -0.07; if (b.t <= 0) { wave(b, 9); m.armR.rotation.x = -0.6; if (b.ph === 3 && !b.twice) { b.twice = true; start(b, 'slamW', 0.42 * S.fire); } else { b.twice = false; tired(b, 1.25 - b.ph * 0.12); } } break;
@@ -113,7 +114,7 @@ function update(b, dt) {
         const r = b.rain[i]; r.t -= dt; r.ring.material.opacity = 0.5 + 0.4 * Math.sin(G.time * 18 + i); if (r.t < 0.6 && !r.ball) { r.ball = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 14), mat('#7a1f12')); r.ball.castShadow = true; G.scene.add(r.ball); } if (r.ball) r.ball.position.set(r.at.x, r.at.y + 0.4 + Math.max(0, r.t) * 26, r.at.z);
         if (r.t <= 0) { G.scene.remove(r.ring); G.scene.remove(r.ball); b.rain.splice(i, 1); blast(r.at, 1.8); }
     }
-    if (!p.dead && Math.abs(dx) < 0.8 && Math.abs(dz) < 0.8 && b.st !== 'talk') { const head = b.pos.y + TOP; if (p.vel.y < 0 && p.pos.y > head - 0.5 && p.pos.y < head + 0.5) { bouncePlayer(12); damage(b, 2, b.pos.clone().setY(head), 'stomp'); } else if (p.pos.y < head - 0.5 && p.pos.y > b.pos.y - 1.7) hurtPlayer(b.pos, { knock: b.st === 'dash' ? 11 : 7 }); }
+    if (!p.dead && Math.abs(dx) < 0.8 && Math.abs(dz) < 0.8 && b.st !== 'talk') { const head = b.pos.y + TOP; if (p.vel.y < 0 && p.pos.y > head - 0.5 && p.pos.y < head + 0.5) { flingPlayer(b.pos, 12); damage(b, 2, b.pos.clone().setY(head), 'stomp'); } else if (p.pos.y < head - 0.5 && p.pos.y > b.pos.y - 1.7) { if (b.st === 'dash') hurtPlayer(b.pos, { knock: 11 }); else bumpPlayer(b.pos); } }   // değmek can götürmez, hücum götürür
 }
 function wave(b, speed) { const at = b.pos.clone().add(new THREE.Vector3(Math.sin(b.facing) * 0.8, 0, Math.cos(b.facing) * 0.8)); makeRing(at, { speed: speed * diff().speed, maxR: 13 }); burst(at.clone().setY(at.y + 0.1), { n: 16, color: ['#d6d3d1', '#a8a29e', '#fde047'], speed: 5, up: 2.5, size: 0.15, life: 0.5 }); playSfx('hit', { rate: 0.5, vol: 0.8 }); addTrauma(0.35); }
 
@@ -121,7 +122,7 @@ function damage(b, n, point, how) {
     if (b.dead || b.st === 'talk') return; if (b.hurtT > 0 && how !== 'ammo') return;
     if (how === 'ammo' && b.st === 'move' && !b.air && Math.random() < 0.55 + b.ph * 0.08) { b.spin = 0.25; blockFx(b.pos.clone().setY(b.pos.y + 1.2)); if (G.time - (b.blockT || 0) > 0.8) { b.blockT = G.time; say(b, 'ÇELDİ!', '#93c5fd'); } return; }   // bastonla çeler
     b.hp -= n; b.hurtT = how === 'ammo' ? 0.12 : 0.55; setBossBar(b); playSfx('hit', { rate: 0.85, vol: 0.9 }); addTrauma(how === 'ammo' ? 0.08 : 0.4); bossHit(b, how !== 'ammo'); const at = b.pos.clone().setY(b.pos.y + 1.4); spawnFx('pow', at, 1.2); burst(at, { n: 10, color: ['#26312b', '#fde047', '#f7f5ee'], speed: 4, up: 4 });
-    const ph = phaseOf(b); if (b.hp > 0 && ph > b.ph) { b.ph = ph; playSfx('yaallah', { vol: 1 }); say(b, 'YA ALLAH!', '#ef4444'); addTrauma(0.4); clean(b); rest(b); b.cd = 0.5; const s = pickShelf(b, new THREE.Vector3(-b.pos.x, 4, -424 - b.pos.z), 1); if (s) hop(b, s, 1.4); else makeRing(b.pos.clone(), { speed: 8, maxR: 11 }); }   // yeni evre: yüksek bir rafa çekilir
+    const ph = phaseOf(b); if (b.hp > 0 && ph > b.ph) { b.ph = ph; playVoice('yaallah'); say(b, 'YA ALLAH!', '#ef4444'); addTrauma(0.4); clean(b); rest(b); b.cd = 0.5; const s = pickShelf(b, new THREE.Vector3(-b.pos.x, 4, -424 - b.pos.z), 1); if (s) hop(b, s, 1.4); else makeRing(b.pos.clone(), { speed: 8, maxR: 11 }); }   // yeni evre: yüksek bir rafa çekilir
     if (b.hp <= 0) defeat(b);
 }
 function defeat(b) {

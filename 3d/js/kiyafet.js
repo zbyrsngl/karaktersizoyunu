@@ -3,8 +3,8 @@
 // böyle giydirilir (net.js nabız mesajı). waveCape: pelerinin dalgalanması, her karede. Yalnızca görünüş: oyunun gücünü değiştirmez.
 // Yeni şapka: HATS'a satır ekle; ölçüler kafaya göre (yüzün tepesi y ≈ 0.6, merkez x = 0), taban y ≈ 0.47'de ve en az 0.27 yarıçaplı olsun (fesin yerini örtsün).
 import * as THREE from '../vendor/three.module.min.js';
-import { mat, canvasTex } from './util.js?v=1.46';
-import { getHeadTex, getBareHeadTex, P2_COLORS } from './models.js?v=1.46';
+import { mat, canvasTex } from './util.js?v=1.47';
+import { getHeadTex, getBareHeadTex, P2_COLORS } from './models.js?v=1.47';
 
 const cyl = (r1, r2, h, col, y, o = {}) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 24, 1), typeof col === 'string' ? mat(col) : col); m.position.set(o.x || 0, y, o.z || 0); m.castShadow = true; return m; };
 const ball = (r, col, x, y, z = 0, sy = 1) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), mat(col)); m.position.set(x, y, z); m.scale.y = sy; m.castShadow = true; return m; };

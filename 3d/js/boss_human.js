@@ -5,20 +5,20 @@
 //   EKREM: ♥ kalpler · ✔ oy pusulası yağmuru; yenilince "YSK: SEÇİM İPTAL!" → SEÇİM TEKRARI (daha büyük, 22 can, + şok dalgası, + maraton koşusu)
 // Yenilince yukarıdan hücre parmaklığı iner (jailOutro): SELO içeride bağlama çalar, EKREM el sallar.
 import * as THREE from '../vendor/three.module.min.js';
-import { layBlood } from './halk.js?v=1.46';
-import { tr, tf } from './i18n.js?v=1.46';
-import { G, diff, addScore, toast } from './state.js?v=1.46';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=1.46';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.46';
-import { playSfx } from './audio.js?v=1.46';
-import { makeRing } from './hazards.js?v=1.46';
-import { limb, walkPose } from './models.js?v=1.46';
-import { groundAt } from './physics.js?v=1.46';
-import { box, mat, canvasTex, fitText, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=1.46';
-import { ARENA } from './world.js?v=1.46';
-import { hitsPlayer, killProj } from './enemies.js?v=1.46';
-import { settle } from './mountain.js?v=1.46';
-import { showBossBar, setBossBar } from './boss_core.js?v=1.46';
+import { layBlood } from './halk.js?v=1.47';
+import { tr, tf } from './i18n.js?v=1.47';
+import { G, diff, addScore, toast } from './state.js?v=1.47';
+import { hurtPlayer, shieldBlocks, blockFx, bumpPlayer, flingPlayer } from './player.js?v=1.47';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.47';
+import { playSfx } from './audio.js?v=1.47';
+import { makeRing } from './hazards.js?v=1.47';
+import { limb, walkPose } from './models.js?v=1.47';
+import { groundAt } from './physics.js?v=1.47';
+import { box, mat, canvasTex, fitText, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=1.47';
+import { ARENA } from './world.js?v=1.47';
+import { hitsPlayer, killProj } from './enemies.js?v=1.47';
+import { settle } from './mountain.js?v=1.47';
+import { showBossBar, setBossBar } from './boss_core.js?v=1.47';
 
 // --- ORTAK KAFA ---
 // Ten rengi kafa, kulaklar, kaşlar, gözler, burun, geniş gülüş (dişler); saçı modele göre eklenir
@@ -175,7 +175,7 @@ function spawnHuman(scene, pos, cfg) {
         facing: 0, st: 'talk', t: 0, timer: 1.4, attacks: 0, phase: 0, hurtT: 0, rage: false, bubble: null, guard: 0,
         update: dt => update(b, dt),
         hitTest: pt => Math.abs(pt.x - b.pos.x) < 0.6 && Math.abs(pt.z - b.pos.z) < 0.6 && pt.y > b.pos.y && pt.y < b.pos.y + cfg.height + 0.2,
-        onHammer: point => damage(b, 2, point, 'hammer'),
+        onHammer: point => damage(b, 2, point, 'hammer'), onBlast: point => damage(b, 4, point, 'blast'),
         onAmmo: p => damage(b, 1, p.pos, 'ammo'),
         onRemove: () => clearBubble(b),
         reset: () => { b.hp = b.maxHp; b.pos.copy(b.home); b.st = 'walk'; b.timer = 1.5; b.rage = false; b.guard = 0; pose(b); setBossBar(b); cfg.onReset && cfg.onReset(b); }
@@ -263,11 +263,11 @@ function update(b, dt) {
     m.brows.forEach((br, i) => { br.rotation.z = (i ? -1 : 1) * (angry ? 0.3 : -0.08); });
     C.tick && C.tick(b, dt);
 
-    // Temas: üstüne zıplarsa hasar, yandan değerse can kaybı
+    // Temas: üstüne zıplarsa hasar; hücumda çarparsa can götürür, yandan değmek yalnızca iter
     if (!p.dead && Math.abs(dx) < 0.75 && Math.abs(dz) < 0.75) {
         const head = b.pos.y + C.height;
-        if (p.vel.y < 0 && p.pos.y > head - 0.5 && p.pos.y < head + 0.5) { bouncePlayer(12); damage(b, 2, b.pos.clone().setY(head), 'stomp'); }
-        else if (p.pos.y < head - 0.5 && b.st !== 'talk') hurtPlayer(b.pos, { knock: b.st === 'dash' ? 10 : 7 });
+        if (p.vel.y < 0 && p.pos.y > head - 0.5 && p.pos.y < head + 0.5) { flingPlayer(b.pos, 12); damage(b, 2, b.pos.clone().setY(head), 'stomp'); }
+        else if (p.pos.y < head - 0.5) { if (b.st === 'dash') hurtPlayer(b.pos, { knock: 10 }); else bumpPlayer(b.pos); }
     }
 }
 
@@ -327,7 +327,7 @@ const SELO_PREP = {
     speech: { t: 0.9, warn: 'SENİ BAŞKAN...', color: '#fde047', pose: (m, k, t) => { m.armR.rotation.set(-1.4 - Math.sin(t * 10) * 0.3, 0, -0.2); m.body.position.y = -0.05 * k; } }
 };
 const SELO = {
-    name: 'SELO', hp: 24, build: buildSelo, height: 2.05, keep: 4.5, speed: 1, talk: { sfx: 'selo' }, rageText: 'BU DUVARLAR BENİ DURDURAMAZ!',
+    name: 'SELO', hp: 38, build: buildSelo, height: 2.05, keep: 4.5, speed: 1, talk: { sfx: 'selo' }, rageText: 'BU DUVARLAR BENİ DURDURAMAZ!',
     hitColors: ['#1e293b', '#fde047', '#e0ac69'],
     tick: singTurku, onReset: b => { b.songT = 0; },
     moves: () => ['saz', 'aihm', 'speech'], prep: SELO_PREP,
@@ -349,7 +349,7 @@ const EKREM_PREP = {
     dash: { t: 0.8, warn: 'MARATON!', color: '#38bdf8', pose: (m, k, t) => { m.body.rotation.x = 0.25 * k; m.body.position.y = Math.sin(t * 30) * 0.02; } }
 };
 const EKREM = {
-    name: 'EKREM', hp: 16, build: buildEkrem, height: 2.2, keep: 4.2, speed: 1.1, talk: { sfx: 'ekrem', text: 'Her şey çok güzel olacak!' }, rageText: 'HER ŞEY ÇOK GÜZEL OLACAK!',
+    name: 'EKREM', hp: 24, build: buildEkrem, height: 2.2, keep: 4.2, speed: 1.1, talk: { sfx: 'ekrem', text: 'Her şey çok güzel olacak!' }, rageText: 'HER ŞEY ÇOK GÜZEL OLACAK!',
     hitColors: ['#1e3a8a', '#fde047', '#eac39f'],
     moves: b => b.rerun ? ['heart', 'votes', 'shout', 'dash'] : ['heart', 'votes'], prep: EKREM_PREP,
     fire: {
@@ -379,7 +379,7 @@ const EKREM = {
 function startRerun(b, quiet) {
     b.rerun = true; b.name = 'EKREM: SEÇİM TEKRARI';
     document.querySelector('#boss-bar .boss-name').textContent = tr(b.name);
-    const hp = Math.max(10, Math.round(22 * diff().boss));
+    const hp = Math.max(10, Math.round(30 * diff().boss));
     b.hp = b.maxHp = hp; b.rage = false; setBossBar(b);
     b.m.root.scale.setScalar(1.08 * 1.15);
     if (quiet) return;

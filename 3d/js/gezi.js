@@ -7,14 +7,14 @@
 //   Tencere Tava (3 can): kalkan hücumu ya da tencere fırlatır
 //   Duran Adam: hiç kıpırdamaz, hiçbir şey işlemez
 import * as THREE from '../vendor/three.module.min.js';
-import { buildHero, walkPose } from './models.js?v=1.46';
-import { G, diff } from './state.js?v=1.46';
-import { hurtPlayer, blockFx } from './player.js?v=1.46';
-import { burst, floatText, addTrauma } from './fx.js?v=1.46';
-import { playSfx, beep } from './audio.js?v=1.46';
-import { makeFire, makeBomb } from './hazards.js?v=1.46';
-import { angDiff, dampAngle, mat, rand } from './util.js?v=1.46';
-import { TYPES, patrol, keepRange, stepToward, go, finish, stun, shieldFacing, midPoint, handPos, throwLob, setBubble } from './enemies.js?v=1.46';
+import { buildHero, walkPose } from './models.js?v=1.47';
+import { G, diff } from './state.js?v=1.47';
+import { hurtPlayer, blockFx } from './player.js?v=1.47';
+import { burst, floatText, addTrauma } from './fx.js?v=1.47';
+import { playSfx, beep } from './audio.js?v=1.47';
+import { makeFire, makeBomb } from './hazards.js?v=1.47';
+import { angDiff, dampAngle, mat, rand } from './util.js?v=1.47';
+import { TYPES, patrol, keepRange, stepToward, go, finish, stun, shieldFacing, midPoint, handPos, throwLob, setBubble } from './enemies.js?v=1.47';
 
 const SLOGANS = ['HER YER TAKSİM!', 'DİRENİŞ!', 'ÇAPULCUYUZ!', 'HÜKÜMET İSTİFA!'];
 // Uyarınca ara sıra slogan atar (balon kafanın üstünde, can götürmez)
@@ -242,12 +242,12 @@ function tencere(e, dt, c) {
     }
 }
 
-const hero = (skin, name, update, extra = {}) => ({ kind: 'hero', name, hp: 2, score: 3000, build: () => buildHero(skin), update, tick: shout, ...extra });
+const hero = (skin, name, update, extra = {}) => ({ kind: 'hero', name, hp: 4, score: 3000, build: () => buildHero(skin), update, tick: shout, ...extra });
 Object.assign(TYPES, {
     carsi: hero('carsi', 'ÇARŞI', carsi),
     kirmizi: hero('kirmizi', 'KIRMIZILI KADIN', kirmizi, { cry: 'cry_kadin', hurtSfx: 'ah_kadin' }),
     sema: hero('sema', 'SEMAZEN', sema, { tick: semaSpin }),
     capulcu: hero('capulcu', 'ÇAPULCU', capulcu),
-    tencere: hero('tencere', 'TENCERE TAVA', tencere, { kind: 'tencere', hp: 3, score: 4000 }),
+    tencere: hero('tencere', 'TENCERE TAVA', tencere, { kind: 'tencere', hp: 6, score: 4000 }),
     duran: { kind: 'duran', name: 'DURAN ADAM', hp: 1, build: () => buildHero('duran'), update: () => {} }
 });

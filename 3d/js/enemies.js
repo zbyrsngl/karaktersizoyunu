@@ -4,19 +4,21 @@
 // Aynı anda en çok 2 düşman saldırıya geçer (adil olsun diye).
 // Oyuncunun nişanlı atışı (çay paketi ya da rüşvet destesi) 1, balyoz 2 hasar verir; üstüne zıplamak hemen yener.
 import * as THREE from '../vendor/three.module.min.js';
-import { tr } from './i18n.js?v=1.46';
-import { walkPose, nameLabel } from './models.js?v=1.46';
-import { G, diff, addScore } from './state.js?v=1.46';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer, HAMMER_REACH, COMBO } from './player.js?v=1.46';
-import { burst, floatText, spawnFx, addTrauma, impact } from './fx.js?v=1.46';
-import { playSfx } from './audio.js?v=1.46';
-import { groundAt } from './physics.js?v=1.46';
-import { layBlood, floorAt, halkSmoke } from './halk.js?v=1.46';
-import { AABB, angDiff, dampAngle, textSprite, disposeSprite, canvasTex, mat, rand } from './util.js?v=1.46';
+import { tr } from './i18n.js?v=1.47';
+import { walkPose, nameLabel } from './models.js?v=1.47';
+import { G, diff, addScore } from './state.js?v=1.47';
+import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer, bumpPlayer, HAMMER_REACH, COMBO } from './player.js?v=1.47';
+import { burst, floatText, spawnFx, addTrauma, impact } from './fx.js?v=1.47';
+import { playSfx } from './audio.js?v=1.47';
+import { groundAt } from './physics.js?v=1.47';
+import { layBlood, floorAt, halkSmoke } from './halk.js?v=1.47';
+import { AABB, angDiff, dampAngle, textSprite, disposeSprite, canvasTex, mat, rand } from './util.js?v=1.47';
 
 export const TYPES = {};
 export const ALERT = 17, LOB_G = 16;
 const MAX_ATTACKERS = 2;
+// Can: türün canı (T.hp) + bölümün sertliği (levelN.js tough) + zorluk (state.js foe). Balyoz 2-2-3, atış 1, üstüne zıplama 3, el bombası 12 götürür
+export const foeHp = T => Math.max(1, T.hp + (G.level.tough || 0) + diff().foe);
 
 export function spawnEnemies(scene, list) {
     G.enemies = [];
@@ -27,7 +29,7 @@ export function spawnEnemies(scene, list) {
         const label = nameLabel(T.name, T.labelY || 2.45); m.root.add(label);
         const e = {
             T, kind: T.kind, skin, m, label, pos: m.root.position, home: new THREE.Vector3(x, y, z), idx: i,
-            facing: T.facing || 0, phase: Math.random() * 6, hp: T.hp, dead: false, deadT: 0,
+            facing: T.facing || 0, phase: Math.random() * 6, hp: foeHp(T), maxHp: foeHp(T), hitAt: -99, angry: 0, dead: false, deadT: 0,
             pat: Math.random() < 0.5 ? 1 : -1, axisZ: i % 3 === 0,
             st: 'idle', t: 0, cd: rand(0.8, 2.0), steer: 0, alt: i % 2, hit: false,
             refused: 0, hurtT: 0, pop: 0, warn: null, how: null,
@@ -70,9 +72,10 @@ export function updateEnemies(dt) {
         const p = G.player = nearestPlayer(e.pos);
         if (e.hurtT > 0) e.hurtT -= dt;
         if (e.cd > 0) e.cd -= dt;
+        if (e.angry > 0) e.angry -= dt;
         const dx = p.pos.x - e.pos.x, dz = p.pos.z - e.pos.z;
         const c = { d: Math.hypot(dx, dz), dy: p.pos.y - e.pos.y, toP: Math.atan2(dx, dz) };
-        c.alert = c.d < (e.T.alert || ALERT) && Math.abs(c.dy) < 4 && !p.dead;
+        c.alert = (c.d < (e.T.alert || ALERT) || e.angry > 0) && Math.abs(c.dy) < 4 && !p.dead;   // vurulan uzaktan da fark eder
         c.canStart = e.cd <= 0 && attackers < MAX_ATTACKERS && !(G.calm > 0);   // bölüm başı sakin süre (main.js)
         const wasBusy = busy(e);
         if (e.st === 'stun') updateStun(e, dt);
@@ -83,11 +86,14 @@ export function updateEnemies(dt) {
         e.m.root.rotation.y = e.facing;
         // Vurulunca gövde bir an şişer
         if (e.pop > 0) popStep(e, dt);
-        // Temas: üstüne zıplarsa ezilir, yoksa oyuncu can kaybeder
+        // Temas can götürmez, yalnızca saldırı götürür: üstüne zıplarsa ezilir, yandan değerse gövdeler birbirini iter
         const h = e.T.height || 1.9;
-        if (!p.dead && c.d < 0.75 && c.dy > -1.6 && c.dy < h) {
-            if (p.vel.y < -1 && c.dy > h - 0.9) { bouncePlayer(10); damageEnemy(e, 9, 'stomp'); }
-            else if (e.st !== 'stun' && !e.T.harmless) hurtPlayer(e.pos);
+        if (!p.dead && c.d < (e.T.r || 0.75) && c.dy > -1.6 && c.dy < h) {
+            if (p.vel.y < -1 && c.dy > h - 0.9) { bouncePlayer(10); damageEnemy(e, 3, 'stomp'); }
+            else {
+                bumpPlayer(e.pos);
+                if (!e.T.still && !(p.roll > 0) && e.pos.y < 0.1 && (e.st === 'idle' || e.st === 'rest')) stepToward(e, c.toP + Math.PI, 2, dt);
+            }
         }
     } } finally { G.player = local; }   // hata olsa bile asıl oyuncu geri gelsin
     updateProjectiles(dt);
@@ -161,7 +167,7 @@ export function damageEnemy(e, power = 2, how = 'hammer') {
     if (isGuest() && !e.netKill) {   // misafir: hasara ev sahibi karar verir; burada yalnızca vuruş hissi
         if (e.kind === 'duran') { sayOnce(e, 'KIPIRDAMIYOR!', '#e5e7eb'); return; }
         if (e.hurtT > 0 && how !== 'ammo') return;
-        e.hurtT = 0.25; e.pop = 1;
+        e.hurtT = 0.25; e.pop = 1; e.hitAt = G.time;
         playSfx('hit', { vol: how === 'ammo' ? 0.35 : 0.6, rate: how === 'ammo' ? 1.4 : 1 });
         hitFeel(e, how, e.hp - power <= 0);
         return;
@@ -174,7 +180,11 @@ export function damageEnemy(e, power = 2, how = 'hammer') {
     hitFeel(e, how, e.hp <= 0);
     // Balyoz hazırlanan saldırıyı keser (mermi kesmez)
     if (how !== 'ammo' && (e.st === 'wind' || e.st === 'bang' || e.st === 'aim')) finish(e, 1.0);
-    if (e.hp > 0) return;
+    e.hitAt = G.time;   // can çubuğu görünür (isaret.js)
+    if (e.hp > 0) {   // ayakta kaldı: uzaktan vurulduysa da oyuncunun üstüne gelir, karşılığı gecikmez
+        e.angry = 5; if (e.st === 'idle') e.cd = Math.min(e.cd, 0.8 * diff().fire);
+        return;
+    }
     e.dead = true; e.deadT = 0; e.how = how; setWarn(e, null); setBubble(e, null); e.label.visible = false;
     e.T.onDeath && e.T.onDeath(e);
     G.kills++;

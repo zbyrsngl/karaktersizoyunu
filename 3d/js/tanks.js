@@ -2,12 +2,12 @@
 // Ağır ağır döner ve yaklaşır; namluyu çevirip (başında kırmızı !) mermi atar. Üstüne zıplanır, balyozla vurulur;
 // rüşvet atılınca TESLİM olur: kapaktan beyaz bayrak çıkar, geri geri gidip kaybolur.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff } from './state.js?v=1.46';
-import { burst, addTrauma } from './fx.js?v=1.46';
-import { playSfx } from './audio.js?v=1.46';
-import { rbox as box, mat, canvasTex, dampAngle, angDiff } from './util.js?v=1.46';
-import { tankParts, tankMeshes } from './kopru.js?v=1.46';
-import { TYPES, patrol, stepToward, go, finish, handPos, shootStraight } from './enemies.js?v=1.46';
+import { G, diff } from './state.js?v=1.47';
+import { burst, addTrauma } from './fx.js?v=1.47';
+import { playSfx } from './audio.js?v=1.47';
+import { rbox as box, mat, canvasTex, dampAngle, angDiff } from './util.js?v=1.47';
+import { tankParts, tankMeshes } from './kopru.js?v=1.47';
+import { TYPES, patrol, stepToward, go, finish, handPos, shootStraight } from './enemies.js?v=1.47';
 
 let camoTex = null;
 export function tankCamo() {
@@ -65,7 +65,7 @@ function miniTank(e, dt, c) {
 }
 
 TYPES.minitank = {
-    kind: 'tank', name: 'MİNİ TANK', hp: 3, score: 4000, bribable: true, height: 1.3, labelY: 1.95,
+    kind: 'tank', name: 'MİNİ TANK', hp: 8, score: 4000, bribable: true, height: 1.3, labelY: 1.95, r: 1.2, still: true,   // r: gövdesinin yarıçapı
     build: buildMiniTank, update: miniTank,
     onDeath: e => { e.m.flag.visible = true; },   // beyaz bayrak: TESLİM
     deathText: 'TESLİM!', alwaysLeave: true

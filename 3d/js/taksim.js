@@ -3,13 +3,13 @@
 // kalır; burası yalnızca görünen yüzü kurar. Dokular kodla çizilir (renk + yükseklikten kabartma + pürüz); her şey malzemeye göre
 // birleştirilir (az çizim). Bir kez kurulur, bölüm yeniden açılınca aynısı kullanılır.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.46';
-import { canvasTex, fitText } from './util.js?v=1.46';
-import { tr } from './i18n.js?v=1.46';
-import { bakeSky, bakeEnv, skyDome } from './canyon.js?v=1.46';
-import { makeSmoke } from './jets.js?v=1.46';
-import { crowd, poseCycle, looks, HOLD } from './decor.js?v=1.46';
-import { bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.46';
+import { G } from './state.js?v=1.47';
+import { canvasTex, fitText } from './util.js?v=1.47';
+import { tr } from './i18n.js?v=1.47';
+import { bakeSky, bakeEnv, skyDome } from './canyon.js?v=1.47';
+import { makeSmoke } from './jets.js?v=1.47';
+import { crowd, poseCycle, looks, HOLD } from './decor.js?v=1.47';
+import { bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.47';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 export const SUN = new THREE.Vector3(0.40, 0.66, 0.62).normalize();

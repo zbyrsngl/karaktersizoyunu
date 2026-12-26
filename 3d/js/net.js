@@ -14,16 +14,16 @@
 // Uçuş (6) ve BYLOCK (7) bölümleri de iki kişilik (mode.coop): kukla yerine bölüm kendi eşitlemesini yapar
 //  (mode.netPos/netPartner: oyuncunun konumu, mode.netState/netApply: ev sahibinin durumu, mode.onNet: bölüme özel olaylar).
 import * as THREE from '../vendor/three.module.min.js';
-import { G, toast } from './state.js?v=1.46';
-import { tr, tf } from './i18n.js?v=1.46';
-import { createPlayer, updatePuppet, puppetSwing, puppetThrow, hammerPoint } from './player.js?v=1.46';
-import { throwGrenade } from './grenade.js?v=1.46';
-import { showFur } from './gorilla.js?v=1.46';
-import { dress } from './kiyafet.js?v=1.46';
-import { apply as dressMe, wearFrom } from './dukkan.js?v=1.46';
-import { damageEnemy } from './enemies.js?v=1.46';
-import { setBossBar } from './boss_core.js?v=1.46';
-import { textSprite } from './util.js?v=1.46';
+import { G, toast } from './state.js?v=1.47';
+import { tr, tf } from './i18n.js?v=1.47';
+import { createPlayer, updatePuppet, puppetSwing, puppetThrow, hammerPoint } from './player.js?v=1.47';
+import { throwGrenade } from './grenade.js?v=1.47';
+import { showFur } from './gorilla.js?v=1.47';
+import { dress } from './kiyafet.js?v=1.47';
+import { apply as dressMe, wearFrom } from './dukkan.js?v=1.47';
+import { damageEnemy } from './enemies.js?v=1.47';
+import { setBossBar } from './boss_core.js?v=1.47';
+import { textSprite } from './util.js?v=1.47';
 
 // Taşıyıcı: herkese açık ücretsiz MQTT aracı sunucusu (WebSocket, wss). İki cihaz doğrudan bağlanmaz; mesajlar sunucudan geçer.
 // Böylece mobil operatör ağlarında da çalışır (önceki PeerJS/WebRTC doğrudan bağlantısı telefonlarda kurulamadı).
@@ -229,7 +229,7 @@ export function updateNet(dt) {
             send({ t: 'S', lv: G.level.id, sc: G.score, k: G.kills, c: G.collect, st: G.state, r: G.run || 0, d: G.difficulty,
                 bo: G.bossDone ? 1 : 0, o: G.outro ? 1 : 0, ...(full ? lists() : {}),
                 ms: modeCoop() && G.level.mode.netState ? G.level.mode.netState() : undefined,
-                e: coop() ? G.enemies.map(e => e.dead ? (e.how === 'ammo' ? 1 : 0) : [r2(e.pos.x), r2(e.pos.y), r2(e.pos.z)]) : null,
+                e: coop() ? G.enemies.map(e => e.dead ? (e.how === 'ammo' ? 1 : 0) : [r2(e.pos.x), r2(e.pos.y), r2(e.pos.z), e.hp]) : null,
                 b: coop() && B ? [r2(B.pos.x), r2(B.pos.y), r2(B.pos.z), r2(B.root.rotation.y), r2(B.hp), B.dead ? 1 : 0] : null });
         }
     } else applyGuestCorrections(dt);
@@ -258,6 +258,7 @@ function applyGuestCorrections(dt) {
     if (lastS.e) lastS.e.forEach((s, i) => {
         const e = G.enemies[i]; if (!e || e.dead) return;
         if (typeof s === 'number') { e.netKill = true; e.hurtT = 0; damageEnemy(e, 999, s === 1 ? 'ammo' : 'hammer'); e.netKill = false; return; }   // ev sahibinde yenildi (1: rüşvet/kelepçe ile)
+        if (s[3] !== undefined && s[3] !== e.hp) { if (s[3] < e.hp) e.hitAt = G.time; e.hp = s[3]; }   // can çubuğu iki cihazda aynı
         if (Math.hypot(s[0] - e.pos.x, s[2] - e.pos.z) > 5) e.pos.set(s[0], s[1], s[2]);
         else { e.pos.x += (s[0] - e.pos.x) * k; e.pos.y += (s[1] - e.pos.y) * k; e.pos.z += (s[2] - e.pos.z) * k; }
     });

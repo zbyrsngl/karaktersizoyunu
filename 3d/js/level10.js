@@ -3,12 +3,12 @@
 // otobüslerinin üstünde nişancılar. 11 polis → bariyer → canavar EKREM (boss_human.js). İlk yenilgide "YSK: SEÇİM İPTAL!",
 // SEÇİM TEKRARI ile büyüyüp geri gelir; ikinci kez yenilince diploma iptal, Silivri hücresi: "15 MİLYON OY: ADAY!" — HIRHIZ: "ADAY OLAMAZ!"
 import * as THREE from '../vendor/three.module.min.js';
-import { box } from './util.js?v=1.46';
-import { T1, T2, HW, signBoard } from './world.js?v=1.46';
-import { spawnEkrem, ekremJail } from './boss_human.js?v=1.46';
-import './police.js?v=1.46';
-import { SARACHANE, BUSES, BUS_TOP } from './sarachane.js?v=1.46';
-import { policeGate } from './vatan.js?v=1.46';
+import { box } from './util.js?v=1.47';
+import { T1, T2, HW, signBoard } from './world.js?v=1.47';
+import { spawnEkrem, ekremJail } from './boss_human.js?v=1.47';
+import './police.js?v=1.47';
+import { SARACHANE, BUSES, BUS_TOP } from './sarachane.js?v=1.47';
+import { policeGate } from './vatan.js?v=1.47';
 
 export const LEVEL10 = {
     id: 10, name: 'EKREM', menuTitle: '10 · EKREM',
@@ -45,6 +45,7 @@ export const LEVEL10 = {
         ['police', 3, -112], ['riot', 0, -132], ['sniper', BUSES[1][0], BUSES[1][1] - 1, BUS_TOP],
         ['gas', 3, -148], ['police', -3, -162], ['riot', 0, -176], ['police', 4, -180]
     ],
+    tough: 2,   // düşmanların canına eklenir (enemies.js foeHp)
     target: 11, cry: 'DOSYA KAPANDI!', ammo: 'bribe', ammoName: 'RÜŞVET',
     gateWho: 'POLİS', gateColor: '#1e3a8a', gateOpen: '11 POLİS GEÇİLDİ! BARİYER AÇILDI — EKREM\'E GİT!',
     boss: (scene) => spawnEkrem(scene, new THREE.Vector3(0, 0, -222)),

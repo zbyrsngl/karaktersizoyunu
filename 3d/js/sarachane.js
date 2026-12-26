@@ -2,14 +2,14 @@
 // (solda ışıklı Bozdoğan Kemeri, sağda mahyalı Şehzade Camii; çukurlarda metro tüneli) → meydan ve dev ekranlı belediye binası, havai fişekler.
 // Ölçüler ve çarpışmalar world.js / streets.js / level10.js'te. Islak zemin, apartmanlar ve arabalar vatan.js'ten.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.46';
-import { canvasTex, fitText } from './util.js?v=1.46';
-import { tr } from './i18n.js?v=1.46';
-import { bakeSky, bakeEnv, skyDome } from './canyon.js?v=1.46';
-import { makeSmoke } from './jets.js?v=1.46';
-import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.46';
-import { camBox, camBoxes, Paint, Mesher, std, GLASSW, wall, clothMesh, slogan, flagTR, leafTex, foliageMat, treeGeo, bench, mx, CYL, CYL6, SPH, CONE, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.46';
-import { VATAN, WET, wetGround, queueElev, apartment, flood, mats as vmats, streetLamp, van, makeHalo, haloFrame, policeLights } from './vatan.js?v=1.46';
+import { G } from './state.js?v=1.47';
+import { canvasTex, fitText } from './util.js?v=1.47';
+import { tr } from './i18n.js?v=1.47';
+import { bakeSky, bakeEnv, skyDome } from './canyon.js?v=1.47';
+import { makeSmoke } from './jets.js?v=1.47';
+import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.47';
+import { camBox, camBoxes, Paint, Mesher, std, GLASSW, wall, clothMesh, slogan, flagTR, leafTex, foliageMat, treeGeo, bench, mx, CYL, CYL6, SPH, CONE, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.47';
+import { VATAN, WET, wetGround, queueElev, apartment, flood, mats as vmats, streetLamp, van, makeHalo, haloFrame, policeLights } from './vatan.js?v=1.47';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const MOON = new THREE.Vector3(0.34, 0.80, 0.50).normalize(), MOONSKY = new THREE.Vector3(0.30, 0.40, -0.86).normalize();

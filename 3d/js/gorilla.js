@@ -3,12 +3,12 @@
 // Bu moddayken yalnızca MUZ atar (sol tık / □): balyoz ve el bombası kapalı. Muz canavara rüşvet/çay gibi işler
 // (SAYGILI rüşvet almaz ama muzu yer: ona balyoz gibi işler). Canavar yenilince mod kendiliğinden kapanır.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.46';
-import { floatText, burst, addTrauma } from './fx.js?v=1.46';
-import { roar, chestBeat } from './audio.js?v=1.46';
-import { box, mat } from './util.js?v=1.46';
-import { damageEnemy, killProj, isGuest } from './enemies.js?v=1.46';
-import { groundAt } from './physics.js?v=1.46';
+import { G } from './state.js?v=1.47';
+import { floatText, burst, addTrauma } from './fx.js?v=1.47';
+import { roar, chestBeat } from './audio.js?v=1.47';
+import { box, mat } from './util.js?v=1.47';
+import { damageEnemy, killProj, isGuest } from './enemies.js?v=1.47';
+import { groundAt } from './physics.js?v=1.47';
 
 const BEAT_EVERY = 5, BEAT_LEN = 1.3;
 const FUR = '#3b2a20', FUR_D = '#2a1d15', CHEST = '#6b5444';
@@ -85,7 +85,7 @@ function updateBanana(p, dt) {
         for (const e of G.enemies) {
             if (e.dead || !e.m.root.parent || e.kind === 'duran') continue;
             const h = e.T.height || 1.95;
-            if (Math.abs(p.pos.x - e.pos.x) < 0.45 && Math.abs(p.pos.z - e.pos.z) < 0.45 && p.pos.y > e.pos.y && p.pos.y < e.pos.y + h) { damageEnemy(e, 1, 'hammer'); splat(p); killProj(p); return; }
+            if (Math.abs(p.pos.x - e.pos.x) < 0.45 && Math.abs(p.pos.z - e.pos.z) < 0.45 && p.pos.y > e.pos.y && p.pos.y < e.pos.y + h) { damageEnemy(e, 2, 'hammer'); splat(p); killProj(p); return; }
         }
         const B = G.boss;
         if (B && !B.dead && B.hitTest(p.pos)) {

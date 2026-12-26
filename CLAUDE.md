@@ -35,10 +35,10 @@ Eski notlarda ve bazı yorumlarda 4 ile 5 ters olabilir, doğrusu bu tablodur.
 
 - `main.js` ana döngü, kamera, bölüm yükleme, menüler · `yukle.js` donmasız açılış (gölgelendiriciler arkada derlenir; yükleme ekranı `main.js` openLevel) · `state.js` paylaşılan durum `G` · `world.js` bölüm kurucu · `streets.js` baştaki mahalle ve siperler · `look.js` gölge ve ışık
 - `player.js` oyuncu · `input.js` giriş · `physics.js` çarpışma · `grenade.js` bomba · `gorilla.js` goril modu · `powerups.js` güçler
-- `enemies.js` düşman çekirdeği · `boss_core.js` canavar çekirdeği · `hazards.js` gaz, ateş, bomba · `halk.js` balkon halkı (sayı `RESIDENTS`, model `citizen`, sesler `resident`), yoldakilerin sessiz balonları (`streetTalk`), kan, yıkılan binalar
+- `enemies.js` düşman çekirdeği (can: türün `hp`'si + bölümün `tough`'u + zorluğun `foe`'su, `foeHp`) · `boss_core.js` canavar çekirdeği · `hazards.js` gaz, ateş, bomba · `halk.js` balkon halkı (sayı `RESIDENTS`, model `citizen`; bağırışlar hazır kayıt: `sfx/halk_<dil>.mp3` ve yer tablosu `halk_ses.js`, ikisini `tools/halk_sesleri.py` yazar), yoldakilerin sessiz balonları (`streetTalk`), kan, yıkılan binalar
 - `models.js` karakterler · `sculpt.js` yuvarlak modeller · `fx.js` efektler · `audio.js` sesler · `util.js` araçlar
 - `net.js` iki kişilik oyun · `leaderboard.js` sıralama · `achievements.js` başarımlar · `bossrush.js` canavar koşusu · `settings.js` ayarlar paneli (kamera, sesler, titreşim, düğme boyu, solak düzen, tuş değiştirme, oyun kolunu kapatma)
-- `ogretici.js` 1. bölümün adım adım öğreticisi · `isaret.js` yerdeki gölge, hedef çerçevesi, hasar yönü, ekran dışı oklar · `kolmenu.js` menülerde kol ve oklarla gezinme
+- `ogretici.js` 1. bölümün adım adım öğreticisi · `isaret.js` yerdeki gölge, hedef çerçevesi, düşmanın can çubuğu, hasar yönü, ekran dışı oklar · `kolmenu.js` menülerde kol ve oklarla gezinme
 - `dukkan.js` kasa, geliştirmeler (`state.js` `UP`) ve dükkân paneli · `kiyafet.js` şapka, pelerin, takım modelleri · `kediler.js` gizli kediler (yerleri `PLACES`) · `gunluk.js` günlük görev ve paylaşma resmi
 - `kayit.js` yarım kalan bölüm (DEVAM ET) ve ilerlemeyi başka cihaza taşıma kodu
 - `../js/` içindeki 5 dosya (`i18n`, `bgtext`, `fx_sheets`, `lb_url`, `pwa`) 3D sayfasında yüklenir, silme.
@@ -58,6 +58,7 @@ Bunlarda dışa aktarılan (`export`) bir şeyi değiştirmeden önce kullananla
 - Düşman, eşya ve tuğlaların sırası her açılışta aynı olmalı (iki kişilik oyun ve DEVAM ET kaydı sıra numarası kullanır): dünya kurarken `Math.random` yerine bölümün tohumlu üretecini kullan.
 - Yeni kayıtlı değer (`localStorage`) başka cihaza da taşınmalıysa `kayit.js` `exportCode` / `importCode`'a ekle.
 - Düşman hasarı ve puan iki kişilik oyunda ev sahibindedir (`isGuest`). Yeni önemli olay hem `netEvent` hem S durumuna (`syncGuest`) girer.
+- Düşmana ya da canavara değmek can götürmez, yalnız saldırısı götürür: gövdeler `player.js` `bumpPlayer`, büyük araçlar `boss_core.js` `shoveOut` ile iter; canavarın tepesine basınca oyuncu `flingPlayer` ile savrulur (test: `temas`). Yeni düşman ya da canavar yakında duranı da vurabilmeli, yoksa dibi güvenli köşe olur.
 - Oyun kolu yalnız `input.js` `livePads()` üzerinden okunur: takılı direksiyon, pedal ve düğme kutusu da `getGamepads()` listesinde çıkar, doğrudan okunursa oyun kendi kendine oynar (test: `direksiyon`).
 - Yeni içe aktarmada diğerleriyle aynı `?v=` olmalı, yoksa modül iki kez yüklenir.
 - Yeni oyun yazısı 6 dile çevrilir. Eksikler: `node tools/strings3d.js --missing`.

@@ -5,11 +5,11 @@
 //   10 Saraçhane: sloganlar, miting otobüsü, pankartlı öğrenciler, tencere çalanlar, İPTAL damgalı dev sandık, simit-çay, ambulans, meşaleler
 // (3, 4, 7, 8, 9: sahneleri kendi dosyalarında; 6 uçuş: flight_fx.js)
 import * as THREE from '../vendor/three.module.min.js';
-import { HW, ARENA, signBoard } from './world.js?v=1.46';
-import { box } from './util.js?v=1.46';
-import { G } from './state.js?v=1.46';
-import { beep } from './audio.js?v=1.46';
-import { Batch, crowd, poseCycle, bubbleTalk, looks, HOLD, table, chair, mat4, rand } from './decor.js?v=1.46';
+import { HW, ARENA, signBoard } from './world.js?v=1.47';
+import { box } from './util.js?v=1.47';
+import { G } from './state.js?v=1.47';
+import { beep } from './audio.js?v=1.47';
+import { Batch, crowd, poseCycle, bubbleTalk, looks, HOLD, table, chair, mat4, rand } from './decor.js?v=1.47';
 
 export function extraScenes(scene, W, L) {
     const f = { 1: gezi, 2: aralik, 5: temmuz, 10: sarachane }[L.id];

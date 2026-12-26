@@ -4,17 +4,17 @@
 //   CANLI BOMBA: seni görünce bağırarak koşar; yanına kadar gelirse kendini patlatır. Önce durdur! (vurulunca yeleği patlar: yakın durma)
 // Yakalanan terörist kelepçeyle götürülür ("YAKALANDI!"). Mayınlar (makeMines): yaklaşınca bip bip öter, 1.4 sn sonra patlar.
 import * as THREE from '../vendor/three.module.min.js';
-import { walkPose } from './models.js?v=1.46';
-import { G, diff } from './state.js?v=1.46';
-import { hurtPlayer } from './player.js?v=1.46';
-import { burst, floatText, addTrauma, spawnFx } from './fx.js?v=1.46';
-import { playSfx, beep } from './audio.js?v=1.46';
-import { makeBomb, blast } from './hazards.js?v=1.46';
-import { box, mat, dampAngle, rand, AABB } from './util.js?v=1.46';
-import { kitMesh } from './sculpt.js?v=1.46';
-import { keslCover, pitCover } from './barricades.js?v=1.46';
-import { buildTerror, bendKnees, aimPose, relax } from './rebels.js?v=1.46';
-import { TYPES, patrol, stepToward, go, finish, handPos, shootStraight, throwLob, damageEnemy, setBubble } from './enemies.js?v=1.46';
+import { walkPose } from './models.js?v=1.47';
+import { G, diff } from './state.js?v=1.47';
+import { hurtPlayer } from './player.js?v=1.47';
+import { burst, floatText, addTrauma, spawnFx } from './fx.js?v=1.47';
+import { playSfx, beep } from './audio.js?v=1.47';
+import { makeBomb, blast } from './hazards.js?v=1.47';
+import { box, mat, dampAngle, rand, AABB } from './util.js?v=1.47';
+import { kitMesh } from './sculpt.js?v=1.47';
+import { keslCover, pitCover } from './barricades.js?v=1.47';
+import { buildTerror, bendKnees, aimPose, relax } from './rebels.js?v=1.47';
+import { TYPES, patrol, stepToward, go, finish, handPos, shootStraight, throwLob, damageEnemy, setBubble } from './enemies.js?v=1.47';
 
 // --- SİPERLER (düşmanla birlikte kurulur/kaldırılır; modeller barricades.js) ---
 function coverSpawn(e) {   // keleşli: önünde (oyuncu tarafında, +Z) telli kum torbası mevzisi; katı
@@ -115,10 +115,10 @@ function canli(e, dt, c) {
     }
 }
 
-const terror = (kind, name, update, extra = {}) => ({ kind: 'terror', name, hp: 2, score: 3500, arrest: true, deathText: 'YAKALANDI!', build: () => buildTerror(kind), update, ...extra });
+const terror = (kind, name, update, extra = {}) => ({ kind: 'terror', name, hp: 4, score: 3500, arrest: true, deathText: 'YAKALANDI!', build: () => buildTerror(kind), update, ...extra });
 Object.assign(TYPES, {
-    keles: terror('keles', 'KELEŞLİ', keles, { score: 4000, onSpawn: coverSpawn, onRemove: coverRemove, onDeath: e => { e.covered = false; crouch(e, 0); relax(e.m); } }),
-    bombaci: terror('bombaci', 'BOMBACI', bombaci, { score: 4000, tick: e => { bendKnees(e.m); e.m.elbR.rotation.x = -0.5 * Math.max(0, e.m.armR.rotation.x); e.m.elbL.rotation.x = -0.6; }, onSpawn: holeSpawn, onRemove: coverRemove, onDeath: e => { e.covered = false; e.m.body.position.y = 0; } }),
+    keles: terror('keles', 'KELEŞLİ', keles, { still: true, score: 4000, onSpawn: coverSpawn, onRemove: coverRemove, onDeath: e => { e.covered = false; crouch(e, 0); relax(e.m); } }),
+    bombaci: terror('bombaci', 'BOMBACI', bombaci, { still: true, score: 4000, tick: e => { bendKnees(e.m); e.m.elbR.rotation.x = -0.5 * Math.max(0, e.m.armR.rotation.x); e.m.elbL.rotation.x = -0.6; }, onSpawn: holeSpawn, onRemove: coverRemove, onDeath: e => { e.covered = false; e.m.body.position.y = 0; } }),
     canli: terror('canli', 'CANLI BOMBA', canli, { hp: 1, score: 5000, tick: e => { bendKnees(e.m); e.m.elbL.rotation.x = e.m.elbR.rotation.x = e.st === 'idle' ? -0.45 : -0.3; }, deathText: 'ETKİSİZ!', arrest: false,
         onDeath: e => { setBubble(e, null); if (!e.selfDet) { blast(e.pos.clone(), 2.2); } } })
 });

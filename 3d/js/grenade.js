@@ -4,12 +4,12 @@
 // kıvılcım ve moloz, yerde kurum izi, kamera sarsıntısı. Yarıçapındaki düşmanlar düşer, tuğlalar kırılır, canavar hasar alır.
 // Elde en çok 3 bomba (bomba çantasıyla 5); her bölüm dolu başlar, yenileri güç tuğlalarından (her bölümde 3 sabit yerde) çıkar.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, UP } from './state.js?v=1.46';
-import { burst, spawnFx, addTrauma, floatText, punch } from './fx.js?v=1.46';
-import { playSfx } from './audio.js?v=1.46';
-import { damageEnemy } from './enemies.js?v=1.46';
-import { floorAt, halkBlast, halkHit } from './halk.js?v=1.46';
-import { mat, clamp, rand, canvasTex } from './util.js?v=1.46';
+import { G, UP } from './state.js?v=1.47';
+import { burst, spawnFx, addTrauma, floatText, punch } from './fx.js?v=1.47';
+import { playSfx } from './audio.js?v=1.47';
+import { damageEnemy } from './enemies.js?v=1.47';
+import { floorAt, halkBlast, halkHit } from './halk.js?v=1.47';
+import { mat, clamp, rand, canvasTex } from './util.js?v=1.47';
 
 export const GRENADE = { max: 3, start: 3, radius: 4.8, fuse: 1.6, grav: 20, minD: 3, maxD: 22 };
 let scene = null;
@@ -212,7 +212,7 @@ export function explode(pos) {
     for (const e of G.enemies) {
         if (e.dead) continue;
         const d = Math.hypot(e.pos.x - pos.x, e.pos.z - pos.z), dy = Math.abs(e.pos.y + 0.9 - pos.y);
-        if (d < R && dy < R * 0.7) { e.hurtT = 0; const was = e.dead; damageEnemy(e, 8, 'blast'); if (!was && e.dead) { n++; if (G.stats) G.stats.blast++; } }
+        if (d < R && dy < R * 0.7) { e.hurtT = 0; const was = e.dead; damageEnemy(e, 12, 'blast'); if (!was && e.dead) { n++; if (G.stats) G.stats.blast++; } }
     }
     if (n >= 2) floatText(`${n}'Lİ KOMBO!`, pos.clone().setY(floor + 3.4), '#fde047', 0.6, 1.4);
     halkBlast(pos, R);   // çevredeki insanlar ölür, binaya çarptıysa bina çöker (iki kişilik oyunda her cihaz kendi hesaplar)

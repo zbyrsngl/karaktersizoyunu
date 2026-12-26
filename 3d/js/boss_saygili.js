@@ -1,4 +1,4 @@
-// HIRHIZ 3D — 2. bölüm canavarı SAYGILI: dev polis (normal polisin 1,35 katı), 7 can.
+// HIRHIZ 3D — 2. bölüm canavarı SAYGILI: dev polis (normal polisin 1,35 katı), 15 can.
 // Gelince giriş sesi çalar (sfx/saygili_giris.mp3, 20 sn); en çok 4 sn konuşup bekler, ses arkada sürer. Sonra sırayla:
 //   COP: yakındaysa copu kaldırır (!) ve indirir — ona dönük kalkan durdurur
 //   KELEPÇE: uzaktan kavisli kelepçe atar (öfkeliyken iki tane)
@@ -6,18 +6,18 @@
 //   SIÇRAMA: üstüne sıçrar, inince yerde şok dalgası yayılır (zıpla!); inişte sersemler → kafasına zıpla!
 // Hasar: kafasına zıplamak ya da balyoz (1 can). Rüşvet işlemez. Canı yarıya inince öfkelenir.
 import * as THREE from '../vendor/three.module.min.js';
-import { layBlood } from './halk.js?v=1.46';
-import { G, diff, addScore, toast } from './state.js?v=1.46';
-import { hurtPlayer, blockFx, bouncePlayer, HAMMER_REACH } from './player.js?v=1.46';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.46';
-import { playSfx, beep } from './audio.js?v=1.46';
-import { makeRing } from './hazards.js?v=1.46';
-import { walkPose } from './models.js?v=1.46';
-import { angDiff, dampAngle, clamp, rand, mat } from './util.js?v=1.46';
-import { ARENA } from './world.js?v=1.46';
-import { buildPolice } from './police.js?v=1.46';
-import { throwLob } from './enemies.js?v=1.46';
-import { showBossBar, setBossBar } from './boss_core.js?v=1.46';
+import { layBlood } from './halk.js?v=1.47';
+import { G, diff, addScore, toast } from './state.js?v=1.47';
+import { hurtPlayer, blockFx, bumpPlayer, HAMMER_REACH, flingPlayer } from './player.js?v=1.47';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.47';
+import { playSfx, beep } from './audio.js?v=1.47';
+import { makeRing } from './hazards.js?v=1.47';
+import { walkPose } from './models.js?v=1.47';
+import { angDiff, dampAngle, clamp, rand, mat } from './util.js?v=1.47';
+import { ARENA } from './world.js?v=1.47';
+import { buildPolice } from './police.js?v=1.47';
+import { throwLob } from './enemies.js?v=1.47';
+import { showBossBar, setBossBar } from './boss_core.js?v=1.47';
 
 const K = 1.35, TOP = 2.65, REACH = 2.9, LEAP_G = 26;
 const CUFF_GEO = new THREE.TorusGeometry(0.13, 0.035, 6, 12);
@@ -25,14 +25,14 @@ const CUFF_GEO = new THREE.TorusGeometry(0.13, 0.035, 6, 12);
 export function spawnSaygili(scene, pos) {
     const m = buildPolice('saygili');
     m.root.scale.setScalar(K); m.root.position.copy(pos); scene.add(m.root);
-    const hp = Math.max(4, Math.round(7 * diff().boss));
+    const hp = Math.max(4, Math.round(15 * diff().boss));
     const b = {
         m, root: m.root, pos: m.root.position, name: 'SAYGILI', hp, maxHp: hp, dead: false, deadT: 0,
         facing: Math.PI * 0, st: 'talk', t: 0, cd: 0, phase: 0, vel: new THREE.Vector3(), hurtT: 0, rage: false, hit: false,
         update: dt => update(b, dt),
         hitTest: pt => Math.abs(pt.x - b.pos.x) < 0.6 && Math.abs(pt.z - b.pos.z) < 0.6 && pt.y > b.pos.y && pt.y < b.pos.y + TOP + 0.1,
         onAmmo: p => { if (G.time - (b.said || 0) > 1) { b.said = G.time; floatText('RÜŞVET İŞLEMEZ!', b.pos.clone().setY(TOP + 0.6), '#fde047', 0.5); } },
-        onHammer: point => { if (Math.hypot(point.x - b.pos.x, point.z - b.pos.z) < 1.4) damage(b, point); },
+        onHammer: point => { if (Math.hypot(point.x - b.pos.x, point.z - b.pos.z) < 1.4) damage(b, point); }, onBlast: point => damage(b, point, 2),
         onBanana: point => damage(b, point),   // goril modu: rüşvet almaz ama muz işler
         reset: () => { b.hp = b.maxHp; b.pos.set(0, 0, -218); b.st = 'walk'; b.cd = 2; b.rage = false; setBossBar(b); }
     };
@@ -159,11 +159,11 @@ function update(b, dt) {
     }
     m.root.rotation.y = b.facing;
 
-    // Kafasına zıplarsa hasar; yandan değerse oyuncu can kaybeder
+    // Kafasına zıplarsa hasar; yandan değmek can götürmez (cop, hücum ve sıçrama götürür), oyuncu itilir
     if (!p.dead && Math.abs(dx) < 0.85 && Math.abs(dz) < 0.85) {
         const head = b.pos.y + TOP;
-        if (p.vel.y < 0 && p.pos.y > head - 0.6 && p.pos.y < head + 0.4) { bouncePlayer(13); damage(b, b.pos.clone().setY(head)); }
-        else if (p.pos.y < head - 0.6 && b.st !== 'talk' && b.st !== 'dizzy') hurtPlayer(b.pos, { knock: 8 });
+        if (p.vel.y < 0 && p.pos.y > head - 0.6 && p.pos.y < head + 0.4) { flingPlayer(b.pos, 13); damage(b, b.pos.clone().setY(head)); }
+        else if (p.pos.y < head - 0.6) bumpPlayer(b.pos);
     }
 }
 
@@ -192,9 +192,9 @@ function cuffs(b, lead) {
     playSfx('hit', { rate: 2.6, vol: 0.35 });
 }
 
-function damage(b, point) {
+function damage(b, point, n = 1) {
     if (b.dead || b.hurtT > 0 || b.st === 'talk') return;
-    b.hp--; b.hurtT = 0.6;
+    b.hp -= n; b.hurtT = 0.6;
     setBossBar(b);
     playSfx('hit', { rate: 0.8, vol: 0.9 }); addTrauma(0.45); bossHit(b);
     spawnFx('pow', point.clone(), 1.4);

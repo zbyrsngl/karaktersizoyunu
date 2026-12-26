@@ -3,11 +3,11 @@
 // - ateş: meşalenin düştüğü yerde kısa süre yanar, basana can götürür
 // - ses dalgası: tencere tavadan yerde büyüyen halka; üstünden zıplanmazsa can götürür
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.46';
-import { hurtPlayer } from './player.js?v=1.46';
-import { floatText, burst, spawnFx, addTrauma } from './fx.js?v=1.46';
-import { playSfx } from './audio.js?v=1.46';
-import { rand } from './util.js?v=1.46';
+import { G } from './state.js?v=1.47';
+import { hurtPlayer } from './player.js?v=1.47';
+import { floatText, burst, spawnFx, addTrauma } from './fx.js?v=1.47';
+import { playSfx } from './audio.js?v=1.47';
+import { rand } from './util.js?v=1.47';
 
 let list = [];
 
@@ -47,7 +47,7 @@ export function makeRing(pos, { speed = 6, maxR = 9 } = {}) {
     if (land) m.geometry.rotateX(-Math.PI / 2); else m.rotation.x = -Math.PI / 2;
     m.position.copy(pos).setY(land ? 0 : pos.y + 0.12);
     G.scene.add(m);
-    list.push({ kind: 'ring', m, pos: m.position.clone(), r: 0.3, speed, maxR, hit: false });
+    list.push({ kind: 'ring', m, pos: m.position.clone(), r: 0.3, r0: 0, speed, maxR, hit: false });
 }
 
 // Bomba: mesh yere konur, fünye bitince patlar (kaçmaya vakit var)
@@ -100,7 +100,7 @@ export function updateHazards(dt) {
             if (Math.random() < dt * 30) burst(h.mesh.position.clone().setY(h.mesh.position.y + 0.28), { n: 1, color: ['#fde047', '#f97316', '#f8fafc'], speed: 0.8, up: 1.5, gravity: 3, size: 0.06, life: 0.3 });
             if (h.t <= 0) bombBlast(h);
         } else if (h.kind === 'ring') {
-            h.r += h.speed * dt;
+            const r0 = h.r0; h.r += h.speed * dt; h.r0 = h.r;   // bu adımda r0'dan r'ye kadar olan yeri süpürdü (tam ortasında duran da kaçamasın)
             const land = G.world && G.world.terrain;
             if (land) {   // dağlık zeminde halka yüzeye yapışarak yayılır
                 h.m.scale.set(h.r, 1, h.r); const P = h.m.geometry.attributes.position;
@@ -110,7 +110,7 @@ export function updateHazards(dt) {
             h.m.material.opacity = 0.85 * (1 - h.r / h.maxR);
             const d = Math.hypot(p.pos.x - h.pos.x, p.pos.z - h.pos.z);
             // Halkanın üstündeyken yere yakınsa çarpar; zıplayan kurtulur
-            if (!h.hit && !p.dead && Math.abs(d - h.r) < 0.45 && p.pos.y - (land ? land(p.pos.x, p.pos.z) : h.pos.y) < 0.45) {
+            if (!h.hit && !p.dead && d > r0 - 0.45 && d < h.r + 0.45 && p.pos.y - (land ? land(p.pos.x, p.pos.z) : h.pos.y) < 0.45) {
                 h.hit = true; hurtPlayer(h.pos, { knock: 8 });
             }
             h.t = h.r < h.maxR ? 1 : 0;

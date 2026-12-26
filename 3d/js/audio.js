@@ -1,12 +1,13 @@
 // HIRHIZ 3D: sesler (2D oyunun ses dosyaları kullanılır, ../sfx ve ana klasör)
 let ac = null, master = null, musicGain = null, voiceBus = null, voiceOut = null, fxBus = null, muted = false;
-import { tr, lang } from './i18n.js?v=1.46';
+import { tr, lang } from './i18n.js?v=1.47';
+import { HALK_SES } from './halk_ses.js?v=1.47';
 const BUF = {}, GAIN = {};
 // Konuşmalar: dosyalar çok farklı seviyede kaydedilmiş (bazısı -35 dB), yüklenirken aynı seviyeye getirilir
 // ve çalarken müzik kısılır (ducking).
 const VOICES = new Set(['ekrem_guzel', 'ekrem_aday', 'bismillah', 'saygili', 'makara', 'sifirla', 'cengiz', 'hasret', 'yaallah', 'savci', 'peygamber', 'lutuf', 'yalarim', 'granny', 'hashasi', 'selo', 'ekrem']);
 const VOICE_RMS = 0.28;     // hedef ortalama seviye (~ -11 dB; tepeleri sıkıştırıcı tutar)
-const MUSIC_VOL = 0.35, MUSIC_DUCK = 0.08;
+const MUSIC_VOL = 0.35, MUSIC_DUCK = 0.08;   // konuşma sürerken müzik iyice kısılır
 const VOL = { music: 1, fx: 1, voice: 1 };   // ayarlar paneli (settings.js)
 let duckUntil = 0;
 function levelGain(d) {   // konuşma için: ortalamayı hedefe çek, tepe 0.98'i geçmesin
@@ -48,7 +49,7 @@ const FILES = {
     selo: ['../sfx/selo_giris.mp3'],          // 9. bölüm SELO gelince (kullanıcının verdiği sesin 25-35 sn'si)
     ekrem: ['../sfx/ekrem_guzel.mp3'],        // 10. bölüm EKREM: "Her şey çok güzel olacak!"
     ekrem_guzel: ['../sfx/ekrem_guzel.mp3'], ekrem_aday: ['../sfx/ekrem_aday.mp3'],   // hikâye replikleri (story2d.js STORY_VOICES)
-    bismillah: ['../sfx/bismillah.mp3']       // HIRHIZ: "Ya Allah, bismillah!" (bölüm başında ve el bombası atarken)
+    bismillah: ['../sfx/bismillah.mp3']       // FETÖ: "Ya Allah, bismillah!" (gelirken ve bastonla vurmadan önce; boss_feto.js sayBismillah)
 };
 try { muted = localStorage.getItem('hirhizMute') === '1'; } catch (e) {}
 
@@ -84,11 +85,12 @@ export function unlockAudio() {
         FILES[k].forEach((src, i) => fetch(src).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b))
             .then(d => { BUF[k][i] = d; (GAIN[k] = GAIN[k] || [])[i] = VOICES.has(k) ? levelGain(d) : 1; }).catch(() => {}));
     }
+    loadCrowd();
 }
 
 function applyVolumes() {
     if (!ac) return;
-    fxBus.gain.value = VOL.fx; voiceOut.gain.value = VOL.voice;
+    fxBus.gain.cancelScheduledValues(ac.currentTime); fxBus.gain.value = VOL.fx; voiceOut.gain.value = VOL.voice;
     if (musicGain) { musicGain.gain.cancelScheduledValues(ac.currentTime); musicGain.gain.value = MUSIC_VOL * VOL.music; } else music.volume = Math.min(1, MUSIC_VOL * VOL.music);
 }
 export function setVolumes(v) { Object.assign(VOL, v); applyVolumes(); }   // { music, fx, voice }: 0 .. 1.5
@@ -106,20 +108,23 @@ export function playSfx(name, { rate = 1, vol = 1 } = {}) {
     src.connect(g); g.connect(voice ? voiceBus : fxBus); src.start();
     lastSrc = src;
     const dur = src.buffer.duration / src.playbackRate.value;   // çalan sesin süresi (saniye)
-    if (voice) duck(dur);
+    if (voice) { stopShouts(); talkEnd = Math.max(talkEnd, ac.currentTime + dur); duck(dur, dur < 4 ? 0.7 : 1); }   // uzun girişlerde (SAYGILI 20 sn) efektler kısılmaz
     return dur;
 }
 
-// Konuşma boyunca müziği kıs, bitince yavaşça geri aç
-function duck(dur) {
-    if (!musicGain) return;
-    const now = ac.currentTime, g = musicGain.gain;
+// Konuşma boyunca müziği ve biraz da efektleri kıs (söz anlaşılsın), bitince yavaşça geri aç. fx: efektlerin indiği seviye (1: kısılmaz)
+function duck(dur, fx) {
+    const now = ac.currentTime;
     duckUntil = Math.max(duckUntil, now + dur);
-    g.cancelScheduledValues(now);
-    g.setValueAtTime(g.value, now);
-    g.linearRampToValueAtTime(MUSIC_DUCK * VOL.music, now + 0.15);
-    g.setValueAtTime(MUSIC_DUCK * VOL.music, duckUntil);
-    g.linearRampToValueAtTime(MUSIC_VOL * VOL.music, duckUntil + 0.6);
+    const dip = (g, low, full) => {
+        g.cancelScheduledValues(now);
+        g.setValueAtTime(g.value, now);
+        g.linearRampToValueAtTime(low, now + 0.15);
+        g.setValueAtTime(low, duckUntil);
+        g.linearRampToValueAtTime(full, duckUntil + 0.6);
+    };
+    if (fx < 1) dip(fxBus.gain, fx * VOL.fx, VOL.fx);
+    if (musicGain) dip(musicGain.gain, MUSIC_DUCK * VOL.music, MUSIC_VOL * VOL.music);
 }
 
 // Sentezlenmiş kısa sesler (zıplama, balyoz savurma, tencere)
@@ -224,24 +229,37 @@ export function splatSound(vol = 1) {
     if (!ac || muted) return; const t = ac.currentTime; noise(t, 0.13, 900, 0.5 * vol, fxBus, 'lowpass');
     const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.1); g.gain.setValueAtTime(0.22 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13); o.connect(g); g.connect(fxBus); o.start(t); o.stop(t + 0.14);
 }
-// Balkondan bağırma: cihazın kendi konuşma sesi (Türkçe ya da seçili dil); o dilde ses yoksa sentezlenmiş "yuuuh"
-let voices = [];
-const synth = () => window.speechSynthesis;
-const loadVoices = () => { try { voices = synth() ? synth().getVoices() : []; } catch (e) { voices = []; } };
-if (typeof window !== 'undefined' && window.speechSynthesis) { loadVoices(); try { synth().addEventListener('voiceschanged', loadVoices); } catch (e) {} }
-export function shout(text, { woman = false, seed = 0, vol = 1 } = {}) {
-    if (!ac || muted) return;
-    if (!voices.length) loadVoices();
-    const L = voices.filter(v => v.lang.toLowerCase().startsWith(lang)), local = L.filter(v => v.localService), all = local.length ? local : L;
-    if (!all.length || !window.SpeechSynthesisUtterance) { boo(woman, seed, vol); return; }
-    const s = synth(); if (s.speaking || s.pending) return;
-    try { const u = new SpeechSynthesisUtterance(tr(text).toLocaleLowerCase(lang)), r = seed * 7.3 % 1; u.voice = all[Math.floor(seed * 13.7) % all.length]; u.lang = u.voice.lang; u.pitch = woman ? 1.45 + r * 0.4 : 0.65 + r * 0.55; u.rate = 1.05 + r * 0.25; u.volume = Math.min(1, vol * VOL.voice); duck(1.8); s.speak(u); } catch (e) { boo(woman, seed, vol); }
+// --- BALKON HALKI: hazır kayıtlar (sfx/halk_<dil>.mp3; hangi söz nerede: halk_ses.js; ikisini de tools/halk_sesleri.py yazar) ---
+// Eskiden sözleri cihazın kendi konuşma sesi okuyordu: telefon o okurken oyunun bütün sesini kısıyor, o dilde iyi sesi olmayan cihazda söz
+// anlaşılmıyordu. Artık herkes aynı kayıtları duyar; uzaklık sesi kısmaz, aynı anda tek kişi bağırır, karakterlerin konuşması bölünmez.
+const crowd = { lang: '', buf: null, gain: 1, src: null, g: null };
+let talkEnd = 0;   // konuşan karakterin sözü ne zaman bitiyor (ses saati)
+function loadCrowd() {   // yalnız oyunun dili indirilir
+    const l = HALK_SES[lang] ? lang : 'tr';
+    if (crowd.lang === l) return;
+    crowd.lang = l; crowd.buf = null;
+    fetch(`../sfx/halk_${l}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b))
+        .then(d => { crowd.buf = d; crowd.gain = levelGain(d); }).catch(() => { crowd.lang = ''; });   // olmadıysa bir sonraki bağırışta yeniden dener
 }
-export function stopShouts() { try { if (window.speechSynthesis) synth().cancel(); } catch (e) {} }
-function boo(woman, seed, vol) {
-    const t = ac.currentTime, f = (woman ? 250 : 145) * (0.9 + (seed * 3.1 % 1) * 0.25), g = ac.createGain(), d = 0.95; g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.16 * vol, t + 0.1); g.gain.setValueAtTime(0.16 * vol, t + d * 0.6); g.gain.exponentialRampToValueAtTime(0.001, t + d); g.connect(fxBus);
-    const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 1.1, t); o.frequency.linearRampToValueAtTime(f * 1.3, t + 0.2); o.frequency.linearRampToValueAtTime(f * 0.85, t + d);
-    [[340, 9, 1], [820, 8, 0.6], [2300, 10, 0.12]].forEach(([q, Q, a]) => { const b = ac.createBiquadFilter(), k = ac.createGain(); b.type = 'bandpass'; b.frequency.value = q * (woman ? 1.15 : 1); b.Q.value = Q; k.gain.value = a * 2.2; o.connect(b); b.connect(k); k.connect(g); }); o.start(t); o.stop(t + d + 0.02);
+// Döner: sözün süresi (sn); 0: ses çalınamıyor (kapalı ya da kayıt inmedi); -1: şu an başkası konuşuyor, biraz sonra yeniden dene
+export function shout(text, { woman = false, seed = 0 } = {}) {
+    if (!ac || muted) return 0;
+    loadCrowd();
+    const now = ac.currentTime, V = HALK_SES[crowd.lang], i = HALK_SES.lines.indexOf(text);
+    if (!crowd.buf || !V || i < 0) return 0;
+    if (crowd.src || now < talkEnd + 0.4) return -1;
+    const men = Object.keys(V).filter(k => k[0] === 'm'), [at, len] = V[woman ? 'f1' : men[Math.floor(seed * 13.7) % men.length]][i], rate = 0.95 + (seed * 7.3 % 1) * 0.1;
+    const src = ac.createBufferSource(), g = ac.createGain();
+    src.buffer = crowd.buf; src.playbackRate.value = rate; g.gain.value = crowd.gain; src.connect(g); g.connect(voiceBus);
+    src.onended = () => { if (crowd.src === src) crowd.src = null; };
+    src.start(now, Math.max(0, at - 0.04), len + 0.14);   // pay: mp3'ün başındaki boşluğu her tarayıcı aynı kesmez
+    crowd.src = src; crowd.g = g; duck(len / rate, 0.35);
+    return len / rate;
+}
+export function stopShouts() {
+    const s = crowd.src; if (!s) return;
+    crowd.src = null; crowd.g.gain.setTargetAtTime(0, ac.currentTime, 0.03);
+    try { s.stop(ac.currentTime + 0.15); } catch (e) {}
 }
 // Siren: iki tonlu (TOMA meydana girerken)
 export function siren(dur = 2.4) {
@@ -262,7 +280,8 @@ export function stopMusic() { wantMusic = false; music.pause(); }
 // Hikâye replikleri: aynı anda tek konuşma (yenisi gelince eskisi susar)
 let lastSrc = null, voiceSrc = null;
 export function playVoice(kind) { stopVoice(); const d = playSfx(kind); if (d) voiceSrc = lastSrc; return d; }
-export function stopVoice() { if (voiceSrc) { try { voiceSrc.stop(); } catch (e) {} } voiceSrc = null; }
+export function stopVoice() { if (voiceSrc) { try { voiceSrc.stop(); talkEnd = 0; } catch (e) {} } voiceSrc = null; }
+export const talking = () => !!ac && !muted && ac.currentTime < talkEnd;   // şu an bir karakter konuşuyor mu (iki söz üst üste binmesin)
 export function isMuted() { return muted; }
 export function setMuted(m) {
     muted = m;

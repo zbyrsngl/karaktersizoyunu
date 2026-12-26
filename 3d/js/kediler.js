@@ -3,15 +3,15 @@
 // Yerleri bölümden bölüme değişir (PLACES), hep yürünerek ya da raflardan zıplayarak ulaşılır; dünya her açılışta aynı kurulduğu için sabittir.
 // İki kişilik oyunda herkes kendi kedisini bulur (karşıya bildirilmez). Canavar koşusunda yoktur.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, toast } from './state.js?v=1.46';
-import { tr, tf, numFmt } from './i18n.js?v=1.46';
-import { angDiff } from './util.js?v=1.46';
-import { HW, T2, START_Z, ARENA } from './world.js?v=1.46';
-import { groundAt } from './physics.js?v=1.46';
-import { meow, playSfx } from './audio.js?v=1.46';
-import { burst, floatText, spawnFx } from './fx.js?v=1.46';
-import { earn, give } from './dukkan.js?v=1.46';
-import { achEvent } from './achievements.js?v=1.46';
+import { G, toast } from './state.js?v=1.47';
+import { tr, tf, numFmt } from './i18n.js?v=1.47';
+import { angDiff } from './util.js?v=1.47';
+import { HW, T2, START_Z, ARENA } from './world.js?v=1.47';
+import { groundAt } from './physics.js?v=1.47';
+import { meow, playSfx } from './audio.js?v=1.47';
+import { burst, floatText, spawnFx } from './fx.js?v=1.47';
+import { earn, give } from './dukkan.js?v=1.47';
+import { achEvent } from './achievements.js?v=1.47';
 
 const KEY = 'hirhiz3dKedi', PRIZE = 15000;
 const TEST = new URLSearchParams(location.search).get('test');

@@ -2,11 +2,11 @@
 // (yürü, bak, zıpla, balyoz, çay, kalkan, yuvarlan, bomba). Kart kullanılan araca göre yazar: klavye tuşu, telefon düğmesi ya da kol.
 // Öğrenirken sakin başlangıç sürer (main.js updateCalm). Bir kez gösterilir (localStorage hirhiz3dOgren); ayarlardan yeniden açılır.
 // Erken yapılan adım sırası gelince atlanır. İki kişilik oyunda ve canavar koşusunda yoktur.
-import { G, toast } from './state.js?v=1.46';
-import { input, keyLabel, moveKeys, KEYS } from './input.js?v=1.46';
-import { tr, tf } from './i18n.js?v=1.46';
-import { playSfx } from './audio.js?v=1.46';
-import { grenadeMax } from './grenade.js?v=1.46';
+import { G, toast } from './state.js?v=1.47';
+import { input, keyLabel, moveKeys, KEYS } from './input.js?v=1.47';
+import { tr, tf } from './i18n.js?v=1.47';
+import { playSfx } from './audio.js?v=1.47';
+import { grenadeMax } from './grenade.js?v=1.47';
 
 const KEY = 'hirhiz3dOgren';
 const $ = id => document.getElementById(id);

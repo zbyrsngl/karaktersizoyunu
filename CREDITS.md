@@ -12,6 +12,9 @@
   **sfx/yaali.mp3** (ALEVİ'nin karşılaması), **sfx/kro.mp3** (KURT'un karşılaması),
   **sfx/gotununkili.mp3** (canavar ölünce gelen teyzeler, sonraki bölüme geçilene kadar tekrar eder): oyunun yapımcısının kendi sesiyle kaydedildi.
   - Kırpıldı, uğultusu azaltıldı, ses seviyesi eşitlendi, MP3'e dönüştürüldü.
+- **sfx/halk_tr.mp3, halk_en, halk_fr, halk_nl, halk_de, halk_ru** (balkondan bağıranlar): `tools/halk_sesleri.py` ile yapay sesle üretildi (Piper, https://github.com/rhasspy/piper), sonra perdesi ve tınısı değiştirildi.
+  - Türkçe: *fahrettin* ve *fettah*, İngilizce: *joe*, Almanca: *thorsten*, Flamanca: *rdh* ve *nathalie*, Rusça: *denis* ve *dmitri* — ses veri kümeleri CC0. İngilizce kadın: *ljspeech* — kamu malı.
+  - Fransızca: *siwis* — "The SIWIS French Speech Synthesis Database" (Honnet, Lazaridis, Garner, Yamagishi), https://datashare.is.ed.ac.uk/handle/10283/2353, lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Perdesi ve tınısı değiştirildi.
 - **sfx/feto_greet.mp3** (FETÖ'nün burun çekme ve tükürük sesi): `tools/feto_ses.py` ile sentezlenmiş özgün ses.
 - **sfx/hit1–5.mp3** (darbe sesleri): "37 Hits/Punches" — Independent.nu
   - Kaynak: https://opengameart.org/content/37-hitspunches

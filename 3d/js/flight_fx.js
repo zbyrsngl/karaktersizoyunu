@@ -3,11 +3,11 @@
 //   - uçağın seyir ışıkları (sol kırmızı, sağ yeşil, beyaz flaş), sert dönüşte kanat ucu buhar izleri, hafif türbülans
 //   - hız çizgileri, kanyonun üstünden geçen yolcu uçakları
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.46';
-import { floatText, addTrauma } from './fx.js?v=1.46';
-import { jetPass, sonicBoom } from './audio.js?v=1.46';
-import { box, mat, rand } from './util.js?v=1.46';
-import { buildFighter } from './jets.js?v=1.46';
+import { G } from './state.js?v=1.47';
+import { floatText, addTrauma } from './fx.js?v=1.47';
+import { jetPass, sonicBoom } from './audio.js?v=1.47';
+import { box, mat, rand } from './util.js?v=1.47';
+import { buildFighter } from './jets.js?v=1.47';
 
 const SPEED = 30;
 

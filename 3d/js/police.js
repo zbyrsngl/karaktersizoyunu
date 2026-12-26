@@ -6,14 +6,14 @@
 //   KÖPRÜNÜN ÜSTÜNDEKİ SINAYPIRCI: köprüde diz çöker; kırmızı lazerle seni izler, lazer yanıp sönünce kilitlenmiştir → kaç!
 // Rüşvet destesiyle (nişanlı atış) yenilen polis parayı alıp gider: "DOSYA KAPANDI!"
 import * as THREE from '../vendor/three.module.min.js';
-import { limb, walkPose, labelTorso } from './models.js?v=1.46';
-import { G, diff } from './state.js?v=1.46';
-import { hurtPlayer, blockFx } from './player.js?v=1.46';
-import { burst, addTrauma } from './fx.js?v=1.46';
-import { playSfx, beep } from './audio.js?v=1.46';
-import { makeCloud } from './hazards.js?v=1.46';
-import { rbox as box, bodyPart, mat, canvasTex, fitText, angDiff, dampAngle, rand } from './util.js?v=1.46';
-import { TYPES, patrol, keepRange, stepToward, go, finish, stun, shieldFacing, midPoint, handPos, shootStraight, shootAt, throwLob } from './enemies.js?v=1.46';
+import { limb, walkPose, labelTorso } from './models.js?v=1.47';
+import { G, diff } from './state.js?v=1.47';
+import { hurtPlayer, blockFx } from './player.js?v=1.47';
+import { burst, addTrauma } from './fx.js?v=1.47';
+import { playSfx, beep } from './audio.js?v=1.47';
+import { makeCloud } from './hazards.js?v=1.47';
+import { rbox as box, bodyPart, mat, canvasTex, fitText, angDiff, dampAngle, rand } from './util.js?v=1.47';
+import { TYPES, patrol, keepRange, stepToward, go, finish, stun, shieldFacing, midPoint, handPos, shootStraight, shootAt, throwLob } from './enemies.js?v=1.47';
 
 // --- MODELLER ---
 const UNI = '#1e40af', UNI_D = '#172554', ARM = '#1e3a8a', SKIN = '#e8b48f';
@@ -250,11 +250,11 @@ function sniper(e, dt, c) {
 // Askerler (soldiers.js) aynı davranışları kendi modelleriyle kullanır
 export const POLICE_AI = { police, riot, gas, sniper };
 
-const cop = (variant, name, update, extra = {}) => ({ kind: 'police', name, hp: 2, score: 3000, bribable: true, build: () => buildPolice(variant), update, ...extra });
+const cop = (variant, name, update, extra = {}) => ({ kind: 'police', name, hp: 4, score: 3000, bribable: true, build: () => buildPolice(variant), update, ...extra });
 Object.assign(TYPES, {
     police: cop('police', '17/25 POLİSİ', police),
-    riot: cop('riot', 'ÇEVİK KUVVET', riot, { shieldFront: true, score: 4000 }),
+    riot: cop('riot', 'ÇEVİK KUVVET', riot, { shieldFront: true, hp: 6, score: 4000 }),
     gas: cop('gas', 'GAZCI', gas, { score: 4000 }),
-    sniper: cop('sniper', 'SINAYPIRCI', sniper, { score: 5000, bribable: false, alert: 32, labelY: 1.95, height: 1.45, harmless: true,
+    sniper: cop('sniper', 'SINAYPIRCI', sniper, { hp: 3, score: 5000, bribable: false, alert: 32, labelY: 1.95, height: 1.45, still: true,
                                                   onDeath: e => { e.m.laser.visible = false; } })
 });

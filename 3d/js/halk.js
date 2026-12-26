@@ -6,15 +6,15 @@
 // Çizim: bütün insanlar üç InstancedMesh'tir (yuvarlak kutu, küre, silindir); hareketlinin matrisleri yeniden hesaplanır, durağanınki saklanır.
 // Kalabalıklar (decor.js crowd/poseCycle) tek ağ olarak kalır; ölen kişinin köşeleri ağda büzülür, yerine buradan bir ceset konur.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, toast } from './state.js?v=1.46';
-import { person, looks, CROWDS, SKINS, TALK, pick } from './decor.js?v=1.46';
-import { roundVerts, rebakeStatic } from './look.js?v=1.46';
-import { makeSmoke } from './jets.js?v=1.46';
-import { burst, floatText, addTrauma } from './fx.js?v=1.46';
-import { playSfx, clang, splatSound, hiss, shout } from './audio.js?v=1.46';
-import { canvasTex, textSprite, disposeSprite, clamp } from './util.js?v=1.46';
-import { groundAt } from './physics.js?v=1.46';
-import { shieldBlocks, blockFx } from './player.js?v=1.46';
+import { G, toast } from './state.js?v=1.47';
+import { person, looks, CROWDS, SKINS, TALK, pick } from './decor.js?v=1.47';
+import { roundVerts, rebakeStatic } from './look.js?v=1.47';
+import { makeSmoke } from './jets.js?v=1.47';
+import { burst, floatText, addTrauma } from './fx.js?v=1.47';
+import { playSfx, clang, splatSound, hiss, shout } from './audio.js?v=1.47';
+import { canvasTex, textSprite, disposeSprite, clamp } from './util.js?v=1.47';
+import { groundAt } from './physics.js?v=1.47';
+import { shieldBlocks, blockFx } from './player.js?v=1.47';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const MAX_BOX = COARSE ? 2600 : 5200, DRAW = COARSE ? 44 : 64, MAX_BLOOD = 260, MAX_SPLAT = 90;
@@ -327,6 +327,7 @@ function resLook(R) {
 }
 
 // ------------------------------------------------------------------ BALKON SAKİNLERİ
+// Yeni söz eklenirse tools/halk_sesleri.py ile seslendirilir (yoksa yalnız balonu çıkar)
 const LINES = ['Senin doğduğun güne lanet olsun!', 'Yuh sana, yuh!', 'Hırsız var!', 'Defol git mahallemizden!', 'Allah seni bildiği gibi yapsın!', 'Utan, utan!'];
 const STREET = ['Geçinemiyoruz be!', 'Bu faturayı sen öde!', 'Yeter artık, yeter!', 'Hakkımızı helal etmiyoruz!', 'Hırsız var!'], STREET_LEVELS = [1, 2, 3, 4, 5, 10];   // yoldaki kalabalığın sessiz balonları
 const POT = (b, sh) => { b.cyl(sh, 0.27, 0.17, 0.27, '#b4bec8', 0, -0.72, 0.04); b.cyl(sh, 0.29, 0.02, 0.29, '#dfe5ea', 0, -0.64, 0.04); b.cyl(sh, 0.235, 0.012, 0.235, '#8b949d', 0, -0.808, 0.04); [-1, 1].forEach(s => b.ball(sh, 0.07, 0.035, 0.09, '#2a2f35', s * 0.155, -0.69, 0.04)); };
@@ -469,7 +470,10 @@ export function updateHalk(dt, time) {
     // ara sıra balkondan biri bağırır: balon + ses
     if (G.state === 'play' && (S.sayT -= dt) <= 0) {
         S.sayT = 1.5; const c = G.player.pos, L = S.people.filter(p => p.role && p.role !== 'watch' && !p.dead && !p.bub && !(p.scare > 0) && Math.hypot(p.x - c.x, p.z - c.z) < 25);
-        if (L.length) { const p = L.sort((a, b) => a.far - b.far)[Math.floor(Math.random() * Math.min(5, L.length))], line = p.role === 'egg' && Math.random() < 0.4 ? 'Al sana yumurta!' : p.role === 'tomato' && Math.random() < 0.4 ? 'Al sana domates!' : S.first ? pick(LINES) : LINES[0]; S.first = true; say(p, line); shout(line, { woman: !!p.o.scarf, seed: p.ph, vol: clamp(1.1 - Math.hypot(p.x - c.x, p.z - c.z) / 34, 0.3, 1) }); S.sayT = rnd(24, 38); }
+        if (L.length) { const p = L.sort((a, b) => a.far - b.far)[Math.floor(Math.random() * Math.min(5, L.length))], line = p.role === 'egg' && Math.random() < 0.4 ? 'Al sana yumurta!' : p.role === 'tomato' && Math.random() < 0.4 ? 'Al sana domates!' : S.first ? pick(LINES) : LINES[0];
+            const len = shout(line, { woman: !!p.o.skirt, seed: p.ph });
+            if (len >= 0) { S.first = true; say(p, line, Math.max(2.6, len + 0.8)); S.sayT = rnd(24, 38); }   // -1: bir karakter konuşuyor, susunca bağırır
+        }
     }
     updateShots(dt); updatePools(dt); for (let i = S.falling.length - 1; i >= 0; i--) if (stepCollapse(S.falling[i], dt)) S.falling.splice(i, 1);
     S.smoke.update(dt); drawPeople();

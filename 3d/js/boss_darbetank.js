@@ -4,17 +4,17 @@
 //   VRRROOOM! (her üçüncü): titreyerek hazırlanır, sonra dümdüz hızla ileri sürer (yolundan çekil ya da kalkanla karşıla)
 // Hasar: üstüne zıplamak 2, balyoz 1, rüşvet 1. Yenilince kapağından beyaz bayrak çıkar: TESLİM!
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff, addScore, toast } from './state.js?v=1.46';
-import { hurtPlayer, blockFx, bouncePlayer } from './player.js?v=1.46';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.46';
-import { playSfx } from './audio.js?v=1.46';
-import { makeFire } from './hazards.js?v=1.46';
-import { rbox as box, mat, angDiff, dampAngle, clamp, rand } from './util.js?v=1.46';
-import { ARENA } from './world.js?v=1.46';
-import { throwLob } from './enemies.js?v=1.46';
-import { showBossBar, setBossBar } from './boss_core.js?v=1.46';
-import { tankCamo } from './tanks.js?v=1.46';
-import { tankParts, tankMeshes } from './kopru.js?v=1.46';
+import { G, diff, addScore, toast } from './state.js?v=1.47';
+import { hurtPlayer, blockFx, flingPlayer } from './player.js?v=1.47';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.47';
+import { playSfx } from './audio.js?v=1.47';
+import { makeFire } from './hazards.js?v=1.47';
+import { rbox as box, mat, angDiff, dampAngle, clamp, rand } from './util.js?v=1.47';
+import { ARENA } from './world.js?v=1.47';
+import { throwLob } from './enemies.js?v=1.47';
+import { showBossBar, setBossBar, shoveOut } from './boss_core.js?v=1.47';
+import { tankCamo } from './tanks.js?v=1.47';
+import { tankParts, tankMeshes } from './kopru.js?v=1.47';
 
 const HX = 1.55, HZ = 3.0, HULL_TOP = 1.5, TOP = 2.35;
 
@@ -43,13 +43,13 @@ function buildBigTank() {
 export function spawnDarbeTank(scene, pos) {
     const m = buildBigTank();
     m.root.position.copy(pos); scene.add(m.root);
-    const hp = Math.max(9, Math.round(18 * diff().boss));
+    const hp = Math.max(9, Math.round(38 * diff().boss));
     const b = {
         m, root: m.root, pos: m.root.position, name: 'DARBE TANKI', hp, maxHp: hp, dead: false, deadT: 0,
         facing: 0, st: 'walk', t: 0, timer: 1.6, attacks: 0, speed: 0, hurtT: 0, rage: false, steer: 0, hit: false,
         update: dt => update(b, dt),
         hitTest: pt => { const l = toLocal(b, pt); return Math.abs(l.x) < HX && Math.abs(l.z) < HZ && pt.y > 0 && pt.y < TOP + 0.2; },
-        onHammer: point => damage(b, 1, point, 'hammer'),
+        onHammer: point => damage(b, 1, point, 'hammer'), onBlast: point => damage(b, 4, point, 'blast'),
         onAmmo: p => damage(b, 1, p.pos, 'ammo'),
         reset: () => { b.hp = b.maxHp; b.pos.set(0, 0, -218); b.st = 'walk'; b.timer = 1.6; b.rage = false; setBossBar(b); }
     };
@@ -117,20 +117,20 @@ function update(b, dt) {
     const angry = b.st !== 'walk' || b.rage;
     m.brows.forEach((br, i) => { br.rotation.z = (i ? 1 : -1) * (angry ? -0.45 : -0.2); });
 
-    // Oyuncuyla temas: üstüne inerse hasar, yandan çarparsa itilir (hücumda can kaybeder)
+    // Oyuncuyla temas: üstüne inerse hasar, yandan değerse yalnızca itilir (hücumda çarparsa can kaybeder)
     const l = toLocal(b, p.pos), r = p.r;
     if (!p.dead && Math.abs(l.x) < HX + r && Math.abs(l.z) < HZ + r && p.pos.y < TOP + 0.05 && p.pos.y + p.h > 0.2) {
         const top = Math.abs(l.z + 0.4) < 1.25 && Math.abs(l.x) < 1.05 ? TOP : HULL_TOP;
-        if (p.pos.y > top - 0.55 && p.vel.y <= 0.5) { bouncePlayer(13); damage(b, 2, p.pos.clone(), 'stomp'); }
+        if (p.pos.y > top - 0.55 && p.vel.y <= 0.5) { const s = Math.sign(l.x) || 1; flingPlayer(b.pos, 13, { x: s * Math.cos(b.facing), z: -s * Math.sin(b.facing) }); damage(b, 2, p.pos.clone(), 'stomp'); }
         else {
             const px = HX + r - Math.abs(l.x), pz = HZ + r - Math.abs(l.z), c = Math.cos(b.facing), s = Math.sin(b.facing);
             const ox = px < pz ? Math.sign(l.x) * (px + 0.02) : 0, oz = px < pz ? 0 : Math.sign(l.z) * (pz + 0.02);
-            p.pos.x += ox * c + oz * s; p.pos.z += -ox * s + oz * c;
+            shoveOut(b, ox * c + oz * s, -ox * s + oz * c);
             if (b.st === 'dash' && !b.hit) {
                 b.hit = true;
                 if (p.shield && Math.abs(angDiff(p.facing, toP + Math.PI)) < 1.3) { blockFx(p.pos.clone().setY(p.pos.y + 1.2)); p.vel.x += Math.sin(b.facing) * 12; p.vel.z += Math.cos(b.facing) * 12; }
                 else hurtPlayer(b.pos, { knock: 13 });
-            } else if (move > 0.5) hurtPlayer(b.pos, { knock: 7 });
+            }
         }
     }
 }

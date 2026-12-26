@@ -2,8 +2,8 @@
 // Açılanlar: hirhiz3dAch = { id: zamanDamgası }, biriken sayaçlar: hirhiz3dAchN = { ad: sayı }. Test modunda (?test=...) kaydedilmez.
 // Oyun içinden: achEvent('won', {...}) bölüm bitince (main.js showWon), achEvent('grenade') el bombası atılınca (player.js),
 // achEvent('gorillaBoss') goril modunda canavar yenilince (main.js onBossDefeated), achEvent('shop') alışverişte (dukkan.js).
-import { tr } from './i18n.js?v=1.46';
-import { playSfx } from './audio.js?v=1.46';
+import { tr } from './i18n.js?v=1.47';
+import { playSfx } from './audio.js?v=1.47';
 
 // name/desc Türkçe, ekrana çıkarken tr() ile çevrilir
 export const ACH = [
@@ -11,7 +11,7 @@ export const ACH = [
     { id: 'hepsi', icon: '👑', name: 'HIRHIZ EFSANESİ', desc: '10. bölümü bitir' },
     { id: 'cansiz', icon: '💚', name: 'KILINA DOKUNULMADI', desc: 'Bir bölümü hiç can kaybetmeden bitir' },
     { id: 'balyozcu', icon: '🔨', name: 'SADECE BALYOZ', desc: 'Normal bir bölümü hiç çay / rüşvet atmadan bitir' },
-    { id: 'bombaci', icon: '💣', name: 'BİSMİLLAH USTASI', desc: 'Toplam 50 el bombası at', counter: 'grenade', goal: 50 },
+    { id: 'bombaci', icon: '💣', name: 'BOMBA USTASI', desc: 'Toplam 50 el bombası at', counter: 'grenade', goal: 50 },
     { id: 'goril', icon: '🦍', name: 'KRAL GORİL', desc: 'Goril modunda bir canavarı bitir' },
     { id: 'zor', icon: '🔥', name: 'ZOR ZAMANLAR', desc: 'ZOR seviyede bir bölümü bitir' },
     { id: 'uc_yildiz', icon: '🌟', name: 'MÜKEMMEL', desc: '10 bölümün hepsinden 3 yıldız al' },

@@ -5,16 +5,16 @@
 //   SIFIRLA!: üstteki sayaç sıfırlanır (sıfırlama sesi), oyuncunun çevresine gökten dolar yağar (kalkan yukarıdan da korur)
 // Saldırıdan sonra kapak bir süre AÇIK kalır: o sırada balyoz (1), kapaktan içeri rüşvet (1) ya da üstüne zıplamak (2) işler.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff, addScore, toast } from './state.js?v=1.46';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=1.46';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.46';
-import { playSfx } from './audio.js?v=1.46';
-import { groundAt } from './physics.js?v=1.46';
-import { roundGeo } from './look.js?v=1.46';
-import { rbox as box, mat, canvasTex, angDiff, dampAngle, clamp, rand } from './util.js?v=1.46';
-import { ARENA } from './world.js?v=1.46';
-import { throwLob, hitsPlayer, killProj } from './enemies.js?v=1.46';
-import { showBossBar, setBossBar } from './boss_core.js?v=1.46';
+import { G, diff, addScore, toast } from './state.js?v=1.47';
+import { hurtPlayer, shieldBlocks, blockFx, flingPlayer } from './player.js?v=1.47';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.47';
+import { playSfx } from './audio.js?v=1.47';
+import { groundAt } from './physics.js?v=1.47';
+import { roundGeo } from './look.js?v=1.47';
+import { rbox as box, mat, canvasTex, angDiff, dampAngle, clamp, rand } from './util.js?v=1.47';
+import { ARENA } from './world.js?v=1.47';
+import { throwLob, hitsPlayer, killProj } from './enemies.js?v=1.47';
+import { showBossBar, setBossBar, shoveOut } from './boss_core.js?v=1.47';
 
 const HX = 1.1, HZ = 0.8, TOP = 2.4;          // gövdenin yarı eni, yarı derinliği, tepe yüksekliği
 const OPEN_T = 0.57, EXPOSED_T = 1.9, RESET_T = 0.85;
@@ -71,13 +71,13 @@ function drawCounter(m, n, color) {
 export function spawnKasa(scene, pos) {
     const m = buildKasa();
     m.root.position.copy(pos); scene.add(m.root);
-    const hp = Math.max(6, Math.round(12 * diff().boss));
+    const hp = Math.max(6, Math.round(26 * diff().boss));
     const b = {
         m, root: m.root, pos: m.root.position, name: 'DEV ÇELİK KASA', hp, maxHp: hp, dead: false, deadT: 0,
         facing: 0, st: 'walk', t: 0, timer: 1.2, attacks: 0, door: 0, count: 0, hop: 0, hurtT: 0, rage: false, said: 0, cTimer: 0,
         update: dt => update(b, dt),
         hitTest: pt => { const l = toLocal(b, pt); return Math.abs(l.x) < HX && Math.abs(l.z) < HZ && pt.y > b.pos.y && pt.y < b.pos.y + TOP; },
-        onHammer: point => hit(b, 1, point, 'hammer'),
+        onHammer: point => hit(b, 1, point, 'hammer'), onBlast: point => hit(b, 3, point, 'blast'),
         onAmmo: p => {   // rüşvet ancak açık kapaktan içeri girerse işler
             const front = Math.abs(angDiff(b.facing, Math.atan2(-p.vel.x, -p.vel.z))) < 1.1;
             if (armored(b) || !front) { closedMsg(b); playSfx('hit', { rate: 1.6, vol: 0.4 }); return; }
@@ -168,17 +168,16 @@ function update(b, dt) {
     m.brows.forEach((br, i) => { br.rotation.z = (i ? 1 : -1) * (angry ? -0.35 : 0.15); });
     m.root.visible = !(b.hurtT > 0 && Math.floor(b.hurtT * 14) % 2 === 0);
 
-    // Oyuncuyla temas: üstüne iner ya da yandan çarpar
+    // Oyuncuyla temas: üstüne inerse kapak açıkken hasar; yandan değmek can götürmez, oyuncu dışarı itilir
     const l = toLocal(b, p.pos), r = p.r;
     if (!p.dead && Math.abs(l.x) < HX + r && Math.abs(l.z) < HZ + r && p.pos.y < b.pos.y + TOP + 0.05 && p.pos.y + p.h > 0.2) {
         if (p.pos.y > TOP - 0.6 && p.vel.y <= 0.5) {
-            bouncePlayer(13);
+            flingPlayer(b.pos, 13);
             if (armored(b)) { closedMsg(b); playSfx('hit', { rate: 1.3, vol: 0.5 }); } else hit(b, 2, p.pos.clone(), 'stomp');
         } else {
             const px = HX + r - Math.abs(l.x), pz = HZ + r - Math.abs(l.z), c = Math.cos(b.facing), s = Math.sin(b.facing);
             const ox = px < pz ? Math.sign(l.x) * (px + 0.02) : 0, oz = px < pz ? 0 : Math.sign(l.z) * (pz + 0.02);
-            p.pos.x += ox * c + oz * s; p.pos.z += -ox * s + oz * c;
-            if (b.st === 'walk' && d > 1) hurtPlayer(b.pos, { knock: 8 });
+            shoveOut(b, ox * c + oz * s, -ox * s + oz * c);
         }
     }
 }

@@ -10,19 +10,19 @@
 // tanker yalnızca ev sahibinde çalışır; misafir ev sahibinin listesini (netState → netApply) çizer. Misafir kendi uçağına değeni
 // kendisi hesaplar ve olay yollar (fl_mhit, fl_jhit, fl_bag); attığı rüşvet ev sahibinde gerçek zarf olur (fl_bribe).
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff, addScore, toast } from './state.js?v=1.46';
-import { input } from './input.js?v=1.46';
-import { resetPlayer, hurtPlayer, updateHearts } from './player.js?v=1.46';
-import { getHeadTex, makeShield } from './models.js?v=1.46';
-import { makeItem } from './world.js?v=1.46';
-import { burst, floatText, spawnFx, addTrauma } from './fx.js?v=1.46';
-import { playSfx } from './audio.js?v=1.46';
-import { showBossBar, setBossBar } from './boss_core.js?v=1.46';
-import { box, mat, canvasTex, fitText, textSprite, disposeSprite, clamp, damp, rand } from './util.js?v=1.46';
-import { initFlightLife, updateFlightLife, clearFlightLife } from './flight_fx.js?v=1.46';
-import { netEvent } from './net.js?v=1.46';
-import { addCanyon, moveCanyon, canyonCamera, WATER_Y } from './canyon.js?v=1.46';
-import { buildFighter, buildTankerBody, makeFlame, makeSmoke } from './jets.js?v=1.46';
+import { G, diff, addScore, toast } from './state.js?v=1.47';
+import { input } from './input.js?v=1.47';
+import { resetPlayer, hurtPlayer, updateHearts } from './player.js?v=1.47';
+import { getHeadTex, makeShield } from './models.js?v=1.47';
+import { makeItem } from './world.js?v=1.47';
+import { burst, floatText, spawnFx, addTrauma } from './fx.js?v=1.47';
+import { playSfx } from './audio.js?v=1.47';
+import { showBossBar, setBossBar } from './boss_core.js?v=1.47';
+import { box, mat, canvasTex, fitText, textSprite, disposeSprite, clamp, damp, rand } from './util.js?v=1.47';
+import { initFlightLife, updateFlightLife, clearFlightLife } from './flight_fx.js?v=1.47';
+import { netEvent } from './net.js?v=1.47';
+import { addCanyon, moveCanyon, canyonCamera, WATER_Y } from './canyon.js?v=1.47';
+import { buildFighter, buildTankerBody, makeFlame, makeSmoke } from './jets.js?v=1.47';
 
 const SPEED = 30;                       // havadaki şeylerin (torba, duman) arkaya akma hızı (m/s)
 const GROUND = 78;                      // kanyonun akma hızı (m/s): alçak uçuşun hız hissi
@@ -262,7 +262,7 @@ export function makeFlightMode() {
         // Darbeci jetler gelir (canavar yokken)
         if (!F.bossPhase && G.state === 'play' && !GUEST()) {
             F.spawnT -= dt;
-            if (F.spawnT <= 0 && F.jets.filter(j => !j.dead).length < 4) { F.spawnT = rand(1.4, 2.4) * diff().fire; spawnJet(); }
+            if (F.spawnT <= 0 && F.jets.filter(j => !j.dead).length < 5) { F.spawnT = rand(1.2, 2) * diff().fire; spawnJet(); }
         }
         if (G.state === 'play' && !GUEST() && !(F.tanker && F.tanker.dead)) {   // torbalar tanker dövüşünde de sürer
             F.bagT -= dt;
@@ -305,7 +305,7 @@ export function makeFlightMode() {
             b.pos.addScaledVector(b.vel, dt);
             for (const j of F.jets) {
                 if (j.dead) continue;
-                if (Math.abs(b.pos.x - j.pos.x) < 3 && Math.abs(b.pos.y - j.pos.y) < 1.6 && Math.abs(b.pos.z - j.pos.z) < 3.6) { if (b.real) killJet(j, true); return gone(b); }
+                if (Math.abs(b.pos.x - j.pos.x) < 3 && Math.abs(b.pos.y - j.pos.y) < 1.6 && Math.abs(b.pos.z - j.pos.z) < 3.6) { if (b.real) hitJet(j); return gone(b); }
             }
             const T = F.tanker;
             if (T && !T.dead && Math.abs(b.pos.x - T.pos.x) < 4.5 && Math.abs(b.pos.y - T.pos.y) < 2.4 && Math.abs(b.pos.z - T.pos.z) < 9) { if (b.real) hitTanker(T, b.pos.clone()); return gone(b); }
@@ -320,29 +320,43 @@ export function makeFlightMode() {
         const m = buildJet(); m.root.scale.setScalar(1.5);
         const x = rand(-XMAX, XMAX), y = rand(YMIN + 1, YMAX - 1);
         m.root.position.set(x, y, -190); F.scene.add(m.root);
-        F.jets.push({ id: ++F.nid, m, pos: m.root.position, baseX: x, baseY: y, ph: rand(0, 6), vz: rand(15, 20) * diff().speed, cool: rand(0.8, 1.6), t: 0, dead: false, deadT: 0 });
+        F.jets.push({ id: ++F.nid, m, pos: m.root.position, baseX: x, baseY: y, ph: rand(0, 6), vz: rand(15, 20) * diff().speed, cool: rand(0.8, 1.6), t: 0, dead: false, deadT: 0, push: 0,
+            hp: 8 + 2 * Math.sign(diff().foe) });   // kaç zarfla teslim olur: kolay 6, normal 8, zor 10
     }
-    function killJet(j, bribed) {
+    // Zarf isabet etti: son zarfta teslim olur; son üç zarfa gelince arkasından duman çıkar
+    function hitJet(j) {
         if (j.dead) return;
-        j.dead = bribed ? 1 : 2; j.deadT = 0;
+        if (--j.hp > 0) { if (j.hp < 4) j.smoky = true; F.smoke.boom(j.pos, 0.25); playSfx('hit', { rate: 1.3, vol: 0.35 }); return; }
+        killJet(j);
+    }
+    // Jete sürtünmek can götürmez (yalnız füzesi götürür): iki uçak da sarsılır, birbirinden savrulur
+    function graze(j) {
+        const s = Math.sign(j.pos.x - F.pos.x) || 1;
+        j.grazed = true; j.push = s * 16; F.vel.x -= s * 10;
+        floatText('SIYIRDIN!', F.pos.clone().setY(F.pos.y + 2.4), '#fde047', 0.6); F.smoke.boom(F.pos.clone().lerp(j.pos, 0.5), 0.25);
+        playSfx('hit', { rate: 0.7, vol: 0.6 }); addTrauma(0.35);
+    }
+    const touching = j => !G.player.dead && !j.grazed && Math.abs(j.pos.x - F.pos.x) < 3.4 && Math.abs(j.pos.y - F.pos.y) < 1.3 && Math.abs(j.pos.z - F.pos.z) < 4.5;
+    function killJet(j) {
+        if (j.dead) return;
+        j.dead = 1; j.deadT = 0;
         G.kills++; addScore(3000); mode.hud();
-        jetDownFx(j, bribed);
+        jetDownFx(j);
         if (G.kills >= G.target && !F.bossPhase) spawnTanker(false);
     }
     // Teslim olan jetin görüntüsü (misafirde ev sahibinin listesinden de çağrılır)
-    function jetDownFx(j, bribed) {
-        floatText(bribed ? 'TESLİM!' : 'ÇARPIŞTI!', j.pos.clone().setY(j.pos.y + 2), '#f8fafc', 0.9, 1.2);
+    function jetDownFx(j) {
+        floatText('TESLİM!', j.pos.clone().setY(j.pos.y + 2), '#f8fafc', 0.9, 1.2);
         burst(j.pos.clone(), { n: 10, color: ['#22c55e', '#bbf7d0', '#f8fafc'], speed: 4, up: 2, size: 0.25, gravity: 0 });
-        F.smoke.boom(j.pos, bribed ? 0.55 : 0.9);
+        F.smoke.boom(j.pos, 0.55);
         playSfx('hit', { rate: 0.9, vol: 0.6 });
         // pilot zarfı kapıp paraşütle atlar
-        const pil = buildPilot(bribed); pil.position.copy(j.pos).setY(j.pos.y + 1); F.scene.add(pil);
+        const pil = buildPilot(true); pil.position.copy(j.pos).setY(j.pos.y + 1); F.scene.add(pil);
         F.fxObjs.push({ g: pil, vel: new THREE.Vector3(rand(-1, 1), 3, 0), kind: 'pilot', t: 0 });
     }
     // Düşen jet suya / yere değince söner
     function jetSinks(j) { if (j.pos.y > WATER_Y + 1) return false; splash(j.pos); F.smoke.boom(j.pos, 0.7); return true; }
     function updateJets(dt) {
-        const p = G.player;
         F.jets = F.jets.filter(j => {
             j.t += dt;
             if (j.dead) {   // duman salarak dönerek düşer
@@ -354,20 +368,18 @@ export function makeFlightMode() {
                 return true;
             }
             j.pos.z += j.vz * dt;
+            if (j.push) { j.baseX = clamp(j.baseX + j.push * dt, -XMAX, XMAX); j.push = Math.abs(j.push) < 0.2 ? 0 : j.push * Math.pow(0.12, dt); }
+            if (j.smoky) smokeTrail(j.pos);
             j.pos.x = clamp(j.baseX + Math.sin(j.t * 1.1 + j.ph) * 3, -XMAX - 2, XMAX + 2);
             j.pos.y = j.baseY + Math.sin(j.t * 0.9 + j.ph * 2) * 1.5;
             j.m.root.rotation.z = Math.cos(j.t * 1.1 + j.ph) * 0.4;
             j.m.flame.scale.set(1, 0.8 + Math.random() * 0.5, 1);
             j.cool -= dt;
             if (j.cool <= 0 && j.pos.z < -30 && j.pos.z > -130 && target()) {
-                j.cool = rand(2.2, 3) * diff().fire;
-                fireMissile(j.pos.clone().add(new THREE.Vector3(0, -0.4, 2.6)), target().clone(), 34 * (0.9 + 0.1 * diff().speed));
+                j.cool = rand(1.5, 2.2) * diff().fire;
+                fireMissile(j.pos.clone().add(new THREE.Vector3(0, -0.4, 2.6)), target().clone(), 38 * (0.9 + 0.1 * diff().speed));
             }
-            // çarpışma
-            if (!p.dead && Math.abs(j.pos.x - F.pos.x) < 3.4 && Math.abs(j.pos.y - F.pos.y) < 1.3 && Math.abs(j.pos.z - F.pos.z) < 4.5) {
-                if (hurtPlayer(null)) { addTrauma(0.5); }
-                killJet(j, false);
-            }
+            if (touching(j)) graze(j);
             if (j.pos.z > 25) return gone2(j);
             return true;
         });
@@ -379,9 +391,9 @@ export function makeFlightMode() {
         if (mine && mate) return Math.random() < 0.5 ? F.pos : F.mate.pos;
         return mine ? F.pos : mate ? F.mate.pos : null;
     }
-    // Misafir: jetler ev sahibinin konumuna yumuşakça gider; kendi uçağına çarpanı ev sahibine bildirir
+    // Misafir: jetler ev sahibinin konumuna yumuşakça gider
     function updateJetsMirror(dt) {
-        const p = G.player, k = 1 - Math.exp(-10 * dt);
+        const k = 1 - Math.exp(-10 * dt);
         F.jets = F.jets.filter(j => {
             if (j.dead) {
                 j.deadT += dt; j.pos.y -= dt * (3 + j.deadT * 9); j.pos.z += SPEED * 0.4 * dt;
@@ -394,11 +406,7 @@ export function makeFlightMode() {
             j.pos.lerp(j.tgt, k);
             j.m.root.rotation.z = damp(j.m.root.rotation.z, j.rz, 10, dt);
             j.m.flame.scale.set(1, 0.8 + Math.random() * 0.5, 1);
-            if (!p.dead && !j.hitSent && Math.abs(j.pos.x - F.pos.x) < 3.4 && Math.abs(j.pos.y - F.pos.y) < 1.3 && Math.abs(j.pos.z - F.pos.z) < 4.5) {
-                j.hitSent = true;
-                if (hurtPlayer(null)) addTrauma(0.5);
-                netEvent('fl_jhit', { id: j.id });
-            }
+            if (touching(j)) graze(j);
             if (j.pos.z > 25) return gone2(j);
             return true;
         });
@@ -499,7 +507,7 @@ export function makeFlightMode() {
         F.bossPhase = true;
         F.jets.forEach(j => { if (!j.dead) { j.dead = true; j.deadT = 1.5; } });
         const m = buildTanker(); m.root.position.set(0, 12, -230); F.scene.add(m.root);
-        const hp = mirror ? mirror.hp : Math.max(10, Math.round(20 * diff().boss));
+        const hp = mirror ? mirror.hp : Math.max(10, Math.round(70 * diff().boss));
         const T = F.tanker = { m, root: m.root, pos: m.root.position, name: 'TANKER UÇAK', hp, maxHp: hp, dead: false, deadT: 0, t: 0, timer: 3, attacks: 0, burst: 0, burstT: 0, hurtT: 0,
                                update: () => {}, hitTest: () => false, mirror: !!mirror, tgt: new THREE.Vector3(0, 12, -230), rz: 0 };
         if (mirror) { T.maxHp = mirror.maxHp; m.root.position.copy(mirror.at); T.tgt.copy(mirror.at); }
@@ -556,7 +564,7 @@ export function makeFlightMode() {
         }
         T.timer -= dt;
         if (T.timer <= 0) {
-            T.attacks++; T.timer = 1.7 * diff().fire;
+            T.attacks++; T.timer = 1.4 * diff().fire;
             const from = T.pos.clone().add(new THREE.Vector3(0, -0.6, 11)), tp = target();
             if (T.attacks % 2) {
                 // Füze yelpazesi: yatay ya da dikey açılır; ortadaki üçünden biri atlanır, her zaman geçilecek bir boşluk kalır
@@ -667,7 +675,7 @@ export function makeFlightMode() {
                 j = { id, m, pos: m.root.position, tgt: new THREE.Vector3(x, y, z), vz, rz, dead: 0, deadT: 0 }; F.jets.push(j);
             }
             if (j.dead) continue;
-            if (dead) { j.dead = dead; j.deadT = dead === 3 ? 1.5 : 0; if (dead !== 3) jetDownFx(j, dead === 1); continue; }
+            if (dead) { j.dead = dead; j.deadT = dead === 3 ? 1.5 : 0; if (dead !== 3) jetDownFx(j); continue; }
             j.tgt.set(x, y, z); j.vz = vz; j.rz = rz;
         }
         F.jets = F.jets.filter(j => j.dead || seenJ.has(j.id) ? true : gone2(j));
@@ -696,7 +704,7 @@ export function makeFlightMode() {
             F.scene.remove(F.tanker.m.root); F.tanker = null; G.boss = null; document.getElementById('boss-bar').hidden = true;
         }
     };
-    // Olaylar: arkadaşın zarfı (iki tarafta da görünür; ev sahibinde gerçek), misafirin füze / jet / torba bildirimleri
+    // Olaylar: arkadaşın zarfı (iki tarafta da görünür; ev sahibinde gerçek), misafirin füze / torba bildirimleri
     mode.onNet = (k, m) => {
         if (!F || (G.state !== 'play' && G.state !== 'pause' && G.state !== 'dead')) return;
         if (k === 'fl_bribe') { addBribe(new THREE.Vector3(...m.p), new THREE.Vector3(...m.v), !GUEST()); return; }
@@ -704,9 +712,6 @@ export function makeFlightMode() {
         if (k === 'fl_mhit') {
             const q = F.missiles.find(o => o.id === m.id);
             if (q) { gone(q); F.missiles.splice(F.missiles.indexOf(q), 1); if (m.blk) addScore(100); }
-        } else if (k === 'fl_jhit') {
-            const j = F.jets.find(o => o.id === m.id);
-            if (j && !j.dead) killJet(j, false);
         } else if (k === 'fl_bag') {
             const b = F.bags.find(o => o.id === m.id);
             if (b) { G.collect++; addScore(5000); mode.hud(); bagFx(b); gone(b); F.bags.splice(F.bags.indexOf(b), 1); }

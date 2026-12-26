@@ -3,22 +3,22 @@
 // Ağır ağır yaklaşır. Saldırıları (her biri önce belli eder):
 //   1 DOLAR: avucundan 6 tane 1 dolar savurur; yükselip yaprak gibi sallanarak süzülür (kırmızı parıltılı = tehlikeli)
 //   BASTON (her üçüncü): bastonu havaya kaldırır ("HOOOP!"), yere vurur → yerde şok dalgası (üstünden zıpla)
-// Canı yarıya inince "YA ALLAH!" diye öfkelenir (sfx/feto2_greet.mp3), hızlanır.
+// Canı yarıya inince "YA ALLAH!" diye öfkelenir (sfx/feto2_greet.mp3), hızlanır. Gelirken ve bastonla vurmadan önce "Ya Allah, bismillah!" der.
 // Hasar: balyoz 2, üstüne zıplama 2, kelepçe 1.
-// 8. bölüm FETÖ: SON (opts.son): "YA ALLAH!" diye gelir, daha hızlı kovalar, oyuncu rafa çıkınca zıplayıp peşinden gelir (moveBody fiziği).
+// 8. bölüm FETÖ: SON (opts.son): daha hızlı kovalar, oyuncu rafa çıkınca zıplayıp peşinden gelir (moveBody fiziği).
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff, addScore, toast } from './state.js?v=1.46';
-import { hurtPlayer, shieldBlocks, blockFx, bouncePlayer } from './player.js?v=1.46';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.46';
-import { playSfx } from './audio.js?v=1.46';
-import { makeRing } from './hazards.js?v=1.46';
-import { limb, walkPose } from './models.js?v=1.46';
-import { groundAt, moveBody } from './physics.js?v=1.46';
-import { rbox as box, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=1.46';
-import { ARENA } from './world.js?v=1.46';
-import { hitsPlayer, killProj } from './enemies.js?v=1.46';
-import { layBlood } from './halk.js?v=1.46';
-import { showBossBar, setBossBar } from './boss_core.js?v=1.46';
+import { G, diff, addScore, toast } from './state.js?v=1.47';
+import { hurtPlayer, shieldBlocks, blockFx, bumpPlayer, flingPlayer } from './player.js?v=1.47';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.47';
+import { playSfx, playVoice, talking } from './audio.js?v=1.47';
+import { makeRing } from './hazards.js?v=1.47';
+import { limb, walkPose } from './models.js?v=1.47';
+import { groundAt, moveBody } from './physics.js?v=1.47';
+import { rbox as box, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=1.47';
+import { ARENA } from './world.js?v=1.47';
+import { hitsPlayer, killProj } from './enemies.js?v=1.47';
+import { layBlood } from './halk.js?v=1.47';
+import { showBossBar, setBossBar } from './boss_core.js?v=1.47';
 
 const TOP = 1.9, SKIN = '#e8c4a0';
 
@@ -80,28 +80,27 @@ export function spawnFeto(scene, pos, opts = {}) {
     const m = buildFeto();
     m.root.position.copy(pos); scene.add(m.root);
     const son = !!opts.son;
-    const hp = Math.max(10, Math.round((son ? 24 : 20) * diff().boss));
+    const hp = Math.max(10, Math.round((son ? 34 : 28) * diff().boss));
     const b = {
         m, root: m.root, pos: m.root.position, name: son ? 'FETÖ: SON' : 'FETÖ', hp, maxHp: hp, dead: false, deadT: 0, son, home: pos.clone(),
         vel: new THREE.Vector3(), grounded: true, jumpCd: 0,
         facing: 0, st: 'talk', t: 0, timer: 1.2, attacks: 0, phase: 0, hurtT: 0, rage: false, bubble: null,
         update: dt => update(b, dt),
         hitTest: pt => Math.abs(pt.x - b.pos.x) < 0.55 && Math.abs(pt.z - b.pos.z) < 0.55 && pt.y > b.pos.y && pt.y < b.pos.y + TOP + 0.2,
-        onHammer: point => damage(b, 2, point, 'hammer'),
+        onHammer: point => damage(b, 2, point, 'hammer'), onBlast: point => damage(b, 4, point, 'blast'),
         onAmmo: p => damage(b, 1, p.pos, 'ammo'),
         onRemove: () => clearBubble(b),
         reset: () => { b.hp = b.maxHp; b.pos.copy(b.home); b.vel.set(0, 0, 0); b.st = 'walk'; b.timer = 1.5; b.rage = false; setBossBar(b); }
     };
-    if (son) {   // 8. bölüm: FETÖ "YA ALLAH!" diye bağırarak gelir
-        b.t = Math.min(2.5, (playSfx('yaallah', { vol: 1 }) || 1.5) + 0.4);
-        floatText('YA ALLAH!', b.pos.clone().setY(TOP + 1), '#ef4444', 0.8, 2);
+    if (son) {   // 8. bölüm: FETÖ "Ya Allah, bismillah!" diyerek gelir
+        b.t = Math.min(3, sayBismillah(b, TOP, 0) + 0.3);
         toast('BÖLÜM SONU CANAVARI: FETÖ: SON!', 2600, '#fca5a5');
         G.boss = b; b.forceDefeat = () => { if (!b.dead) defeat(b); };   // çok oyunculu: ev sahibi yendiyse misafirde de
         showBossBar(b);
         return b;
     }
     // Karşılaşma: HIRHIZ konuşur (balon başında), FETÖ bekler
-    const dur = playSfx('hasret', { vol: 1 }) || 2.5;
+    const dur = playVoice('hasret') || 2.5;
     b.t = Math.min(4, dur + 0.3);
     b.bubble = textSprite('Hocam gel, bu hasret bitsin!', { size: 44, height: 0.42, color: '#111827', bg: 'rgba(248,250,252,0.96)' });
     b.bubble.position.set(0, 2.6, 0); G.player.m.root.add(b.bubble);
@@ -109,6 +108,16 @@ export function spawnFeto(scene, pos, opts = {}) {
     G.boss = b; b.forceDefeat = () => { if (!b.dead) defeat(b); };   // çok oyunculu: ev sahibi yendiyse misafirde de
     showBossBar(b);
     return b;
+}
+// FETÖ'nün sözü: gelirken ve bastonla vurmadan önce (5. bölümün HOCA'sı da söyler). En az gap saniyede bir ve kimse konuşmuyorken;
+// söylediyse süresini döndürür
+let lastSaid = -99;
+export function sayBismillah(b, top, gap = 11) {
+    if (G.time - lastSaid < gap || talking()) return 0;
+    lastSaid = G.time;
+    const len = playVoice('bismillah') || 2.2;
+    floatText('Ya Allah, bismillah!', b.pos.clone().setY(b.pos.y + top + 0.9), '#fde047', 0.55, Math.min(2.6, len));
+    return len;
 }
 function clearBubble(b) { if (b.bubble) { b.bubble.parent && b.bubble.parent.remove(b.bubble); disposeSprite(b.bubble); b.bubble = null; } }
 function pose(b) { const m = b.m; m.armL.rotation.set(0, 0, 0); m.armR.rotation.set(0, 0, 0); m.cash.visible = false; m.body.position.y = 0; }
@@ -143,9 +152,9 @@ function update(b, dt) {
         } else walkPose(m, b.phase, 0);
         b.timer -= dt;
         if (!p.dead && d < 30 && b.timer <= 0) {
-            b.attacks++; b.next = b.attacks % 3 === 0 && b.grounded ? 'slam' : 'volley';
+            b.attacks++; b.next = (b.attacks % 3 === 0 || d < 1.6) && b.grounded ? 'slam' : 'volley';   // dibine sokulana hep baston
             b.st = 'crouch'; b.t = b.next === 'slam' ? 0.57 : 0.5;
-            floatText(b.next === 'slam' ? 'HOOOP!' : 'AL!', b.pos.clone().setY(TOP + 0.5), '#fde047', 0.5, 0.9);
+            if (b.next !== 'slam' || !sayBismillah(b, TOP)) floatText(b.next === 'slam' ? 'HOOOP!' : 'AL!', b.pos.clone().setY(TOP + 0.5), '#fde047', 0.5, 0.9);
         }
     } else if (b.st === 'crouch') {   // hazırlanır: baston havaya kalkar ya da el geriye gider
         const k = 1 - Math.max(0, b.t) / (b.next === 'slam' ? 0.57 : 0.5);
@@ -171,11 +180,11 @@ function update(b, dt) {
     m.brows.forEach((br, i) => { br.rotation.z = (i ? -1 : 1) * (angry ? 0.35 : -0.15); });
     m.mouth.scale.y = 0.018 * (b.st === 'crouch' || b.st === 'talk' ? 3 : 1);   // box() birim küpü ölçekler: asıl yükseklikle çarp
 
-    // Temas: üstüne zıplarsa hasar, yandan değerse can kaybı
+    // Temas: üstüne zıplarsa hasar; yandan değmek can götürmez, oyuncu itilir
     if (!p.dead && Math.abs(dx) < 0.75 && Math.abs(dz) < 0.75) {
         const head = b.pos.y + TOP;
-        if (p.vel.y < 0 && p.pos.y > head - 0.5 && p.pos.y < head + 0.5) { bouncePlayer(12); damage(b, 2, b.pos.clone().setY(head), 'stomp'); }
-        else if (p.pos.y < head - 0.5 && b.st !== 'talk') hurtPlayer(b.pos, { knock: 7 });
+        if (p.vel.y < 0 && p.pos.y > head - 0.5 && p.pos.y < head + 0.5) { flingPlayer(b.pos, 12); damage(b, 2, b.pos.clone().setY(head), 'stomp'); }
+        else if (p.pos.y < head - 0.5) bumpPlayer(b.pos);
     }
 }
 
@@ -262,7 +271,7 @@ function damage(b, n, point, how) {
     burst(b.pos.clone().setY(1.3), { n: 10, color: ['#3b3f46', '#fde047', '#e8c4a0'], speed: 4, up: 4 });
     if (b.st === 'crouch' && how !== 'ammo') { pose(b); b.st = 'walk'; b.timer = 1; }   // balyoz hazırlığı keser
     if (!b.rage && b.hp <= b.maxHp / 2) {
-        b.rage = true; playSfx('yaallah', { vol: 1 });
+        b.rage = true; playVoice('yaallah');
         floatText('YA ALLAH!', b.pos.clone().setY(TOP + 1), '#ef4444', 0.8, 1.8); addTrauma(0.3);
     }
     if (b.hp <= 0) defeat(b);

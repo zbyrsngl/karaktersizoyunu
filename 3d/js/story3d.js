@@ -1,7 +1,7 @@
 // HIRHIZ 3D: bölüm başı hikâyeleri — 2 boyutlu çizim oynatıcısı story2d.js'te.
 // Her bölüm oturumda ilk açılışta hikâyesini oynatır; dokun / Enter / Boşluk: yazıyı tamamla, sonra sonraki sahne; GEÇ ya da Esc: atla.
-import { playVoice, stopVoice } from './audio.js?v=1.46';
-import { getHeadTex } from './models.js?v=1.46';
+import { playVoice, stopVoice } from './audio.js?v=1.47';
+import { getHeadTex } from './models.js?v=1.47';
 
 const W = window;
 let ready = false;

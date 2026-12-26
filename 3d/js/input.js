@@ -5,7 +5,7 @@
 // Telefon: ekranın solunda parmak nereye değerse orada oyun kolu açılır; sağda sürükleyince kamera döner; düğmeler sağ altta (solak düzende ters: input.lefty)
 // Oyun kolu (PS / Xbox, standart düzen): sol çubuk yürü, sağ çubuk kamera, ✕ zıpla, ○ balyoz, □/R2 çay, △/L2 kalkan, L1 el bombası, R1 goril, L3 hızlı koş,
 //  R3 ya da yön tuşu aşağı yuvarlan, Start duraklat. Menülerde yön tuşları / sol çubuk gezer, ✕ seçer, ○ geri (input.nav, padOk, padBack: kolmenu.js)
-import { tr } from './i18n.js?v=1.46';
+import { tr } from './i18n.js?v=1.47';
 export const input = {
     mx: 0, my: 0,                 // hareket (-1..1), my +1 = ileri
     camDX: 0, camDY: 0,           // bu karedeki kamera dönüşü (piksel)
