@@ -1,10 +1,10 @@
 // HIRHIZ 3D: canavarların ortak işleri — can çubuğu, kaldırma, her karede güncelleme.
 // Her canavar G.boss'a şunları koyar: { root, pos, hp, maxHp, name, dead, update(dt), hitTest(nokta), onHammer?(nokta), onAmmo?(mermi), reset?() }
-import { G } from './state.js?v=1.47';
-import { tr } from './i18n.js?v=1.47';
-import { nearestPlayer } from './enemies.js?v=1.47';
-import { ARENA } from './world.js?v=1.47';
-import { clamp } from './util.js?v=1.47';
+import { G } from './state.js?v=1.48';
+import { tr } from './i18n.js?v=1.48';
+import { nearestPlayer } from './enemies.js?v=1.48';
+import { ARENA } from './world.js?v=1.48';
+import { clamp } from './util.js?v=1.48';
 
 export function showBossBar(b) {
     document.querySelector('#boss-bar .boss-name').textContent = tr(b.name);

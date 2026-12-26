@@ -1,28 +1,29 @@
-// HIRHIZ 3D: gizli sokak kedileri. Yürünen her bölümde 3 kedi saklanır (toplam 24); yaklaşınca miyavlar, dokununca sevilir ve kaçar.
-// Bulunanlar cihazda kalır (hirhiz3dKedi: ["1a", "1b", ...]) ve bir daha çıkmaz. Her kedi kasaya hazine koyar, 24'ü de bulunca altın balyoz.
+// HIRHIZ 3D: gizli sokak kedileri. Yürünen her bölümde 3 kedi saklanır (toplam 27); yaklaşınca miyavlar, dokununca sevilir ve kaçar.
+// Bulunanlar cihazda kalır (hirhiz3dKedi: ["1a", "1b", ...]) ve bir daha çıkmaz. Her kedi kasaya hazine koyar, hepsi bulununca altın balyoz.
 // Yerleri bölümden bölüme değişir (PLACES), hep yürünerek ya da raflardan zıplayarak ulaşılır; dünya her açılışta aynı kurulduğu için sabittir.
 // İki kişilik oyunda herkes kendi kedisini bulur (karşıya bildirilmez). Canavar koşusunda yoktur.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, toast } from './state.js?v=1.47';
-import { tr, tf, numFmt } from './i18n.js?v=1.47';
-import { angDiff } from './util.js?v=1.47';
-import { HW, T2, START_Z, ARENA } from './world.js?v=1.47';
-import { groundAt } from './physics.js?v=1.47';
-import { meow, playSfx } from './audio.js?v=1.47';
-import { burst, floatText, spawnFx } from './fx.js?v=1.47';
-import { earn, give } from './dukkan.js?v=1.47';
-import { achEvent } from './achievements.js?v=1.47';
+import { G, toast } from './state.js?v=1.48';
+import { tr, tf, numFmt } from './i18n.js?v=1.48';
+import { angDiff } from './util.js?v=1.48';
+import { HW, T2, START_Z, ARENA } from './world.js?v=1.48';
+import { groundAt } from './physics.js?v=1.48';
+import { meow, playSfx } from './audio.js?v=1.48';
+import { burst, floatText, spawnFx } from './fx.js?v=1.48';
+import { earn, give } from './dukkan.js?v=1.48';
+import { achEvent } from './achievements.js?v=1.48';
 
 const KEY = 'hirhiz3dKedi', PRIZE = 15000;
 const TEST = new URLSearchParams(location.search).get('test');
 // arka: başlangıcın arkası · sokak: ara sokağın dibi · siper: bir siperin görünmeyen yüzü · raf: yüksek raf · meydan: canavar meydanının köşesi. İkinci sayı kaçıncısı olduğunu seçer
 const PLACES = {
     1: [['arka', 1], ['siper', 3], ['raf', 2]], 2: [['sokak', 1], ['raf', 1], ['meydan', 0]], 3: [['siper', 1], ['arka', 0], ['raf', 3]], 4: [['raf', 0], ['siper', 4], ['meydan', 1]],
-    5: [['arka', 0], ['raf', 5], ['siper', 2]], 8: [['sokak', 0], ['raf', 4], ['siper', 5]], 9: [['siper', 2], ['arka', 1], ['raf', 2]], 10: [['raf', 1], ['sokak', 1], ['siper', 6]]
+    5: [['arka', 0], ['raf', 5], ['siper', 2]], 8: [['sokak', 0], ['raf', 4], ['siper', 5]], 9: [['siper', 2], ['arka', 1], ['raf', 2]], 10: [['raf', 1], ['sokak', 1], ['siper', 6]],
+    11: [['sokak', 2], ['raf', 2], ['meydan', 1]]   // karanlıkta gözleri parlar (fener.js)
 };
 export const CAT_TOTAL = Object.keys(PLACES).length * 3;
 let found = [];
-export function loadCats() { try { const a = JSON.parse(localStorage.getItem(KEY)); found = Array.isArray(a) ? a.filter(k => /^(1|2|3|4|5|8|9|10)[abc]$/.test(k)) : []; } catch (e) { found = []; } found = [...new Set(found)]; }
+export function loadCats() { try { const a = JSON.parse(localStorage.getItem(KEY)); found = Array.isArray(a) ? a.filter(k => /^(1|2|3|4|5|8|9|10|11)[abc]$/.test(k)) : []; } catch (e) { found = []; } found = [...new Set(found)]; }
 loadCats();
 const save = () => { if (TEST && TEST !== 'kedi') return; try { localStorage.setItem(KEY, JSON.stringify(found)); } catch (e) {} };
 G.cats = () => [found.length, CAT_TOTAL];   // dükkândaki kilitli ödülün yazısı
@@ -68,7 +69,7 @@ function buildCat(i) {
     head.position.set(0, 0.45, 0.09); part(head, SPH, c, 0, 0, 0, 0.115, 0.1, 0.1); part(head, SPH, '#f5efe4', 0, -0.03, 0.075, 0.05, 0.035, 0.035);
     part(head, SPH, '#e58a8a', 0, -0.012, 0.108, 0.013, 0.009, 0.01);
     [-1, 1].forEach(s => { const e = part(head, CONE, c, s * 0.065, 0.1, -0.005, 0.042, 0.085, 0.03); e.rotation.z = -s * 0.22; part(head, CONE, '#e9a7a0', s * 0.065, 0.098, 0.012, 0.024, 0.055, 0.02).rotation.z = -s * 0.22; part(head, SPH, '#d9f26b', s * 0.043, 0.02, 0.083, 0.021, 0.024, 0.014); part(head, SPH, '#111827', s * 0.043, 0.02, 0.095, 0.007, 0.02, 0.006); });
-    for (let k = 0; k < 7; k++) part(tail, SPH, k > 4 ? d : c, 0.05 * k * 0.9, 0.02 + k * k * 0.006, -0.16 - Math.sin(k * 0.5) * 0.05, 0.036, 0.034, 0.036);
+    for (let i = 0; i < 15; i++) { const k = i * 6 / 14; part(tail, SPH, k > 4.2 ? d : c, 0.05 * k * 0.9, 0.02 + k * k * 0.006, -0.16 - Math.sin(k * 0.5) * 0.05, 0.036, 0.034, 0.036); }   // sık: boncuk gibi kopuk durmasın
     [body, head, tail].forEach(fuse); g.scale.setScalar(1.25); g.userData = { head, tail }; return g;
 }
 
@@ -84,7 +85,7 @@ export function placeCats(sc, W) {
         (W.cull = W.cull || []).push({ o: m, x: at[0], z: at[2], cat: true });
     });
 }
-export const levelCats = () => cats;   // test
+export const levelCats = () => cats;   // fener.js (gözleri) ve test
 export function updateCats(dt) {
     if (!cats.length) return;
     const p = G.player, rush = !!G.rush;

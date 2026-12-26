@@ -2,7 +2,8 @@
 # Sesler ücretsiz Piper seslerinden bir kez üretilir; oyun hazır kaydı çalar, böylece her cihazda aynı ve anlaşılır duyulur.
 #
 #   pip install piper-tts sherpa-onnx pyworld numpy scipy      (ffmpeg de gerekli)
-#   python -I tools/halk_sesleri.py SESLER_KLASORU [--dil tr] [--deneme 4]
+#   python -I tools/halk_sesleri.py SESLER_KLASORU [--dil tr] [--deneme 4] [--ek]
+#   --ek: 11. bölümün sözleri (LINES_EK) → sfx/halk11_<dil>.mp3 ve halk_ses.js HALK_EK; eski kayıtlara dokunmaz, yalnız o bölümde iner.
 #
 # SESLER_KLASORU: https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models adresindeki vits-piper-* paketleri (VOICES listesindekiler)
 # ve seçim için sherpa-onnx-whisper-small. Her söz birkaç kez üretilir; hem sessizde hem müzik gibi bir gürültü altında Whisper'ın en doğru
@@ -16,6 +17,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 LANGS = ['tr', 'en', 'fr', 'nl', 'de', 'ru']
 LINES = ['Senin doğduğun güne lanet olsun!', 'Yuh sana, yuh!', 'Hırsız var!', 'Defol git mahallemizden!',
          'Allah seni bildiği gibi yapsın!', 'Utan, utan!', 'Al sana yumurta!', 'Al sana domates!']
+LINES_EK = ['Elektrik geldi!', 'Trafoya kedi girmiş!', 'Mumları yakın, sayım sürüyor!']
 # Balonda bir kez yazan kısa söz, seslendirilirken iki kez bağrılır (tek başına çok kısa kalıyor)
 SPOKEN = {'Hırsız var!': 'Hırsız var, hırsız var!', 'Defol git mahallemizden!': 'Defol, defol git mahallemizden!'}
 # dil: [(ad, Piper sesi (+ ile yedeği: ilki sözü anlaşılır söyleyemezse), perde (Hz), ağız boşluğu katı)]. Adı m ile başlayan erkek, f ile başlayan kadın. Bağıran insanın perdesi yüksektir:
@@ -38,14 +40,14 @@ def find(base, pattern):
     return hits[0]
 
 
-def texts():
+def texts(lines):
     """Sözlerin 6 dildeki hali, oyunun kendi çeviri dosyasından."""
     src = open(os.path.join(ROOT, 'js', 'i18n.js') if os.path.exists(os.path.join(ROOT, 'js', 'i18n.js')) else os.path.join(ROOT, '3d', 'js', 'i18n.js'), encoding='utf-8').read()
     alt = os.path.join(ROOT, '3d', 'js', 'i18n.js')
     if os.path.exists(alt):
         src += open(alt, encoding='utf-8').read()
     out = {l: {} for l in LANGS}
-    for line in LINES:
+    for line in lines:
         m = re.search(r'["\']' + re.escape(line) + r'["\']\s*:\s*(\[[^\]]*\])', src)
         if not m:
             sys.exit('çevirisi yok: ' + line)
@@ -134,15 +136,22 @@ def main():
     ap.add_argument('base')
     ap.add_argument('--dil', nargs='*', default=LANGS)
     ap.add_argument('--deneme', type=int, default=4)
+    ap.add_argument('--ek', action='store_true')
     a = ap.parse_args()
+    lines, file = (LINES_EK, 'halk11') if a.ek else (LINES, 'halk')
     import sherpa_onnx as so
     from piper_tts import PiperVoice, SynthesisConfig
-    T = texts()
+    T = texts(lines)
     enc = find(a.base, 'small-encoder.int8.onnx')
     table_path = os.path.join(ROOT, '3d', 'js', 'halk_ses.js')
-    table = {}
+    tables = {'HALK_SES': {}, 'HALK_EK': {}}
     if os.path.exists(table_path):
-        table = json.loads(re.search(r'HALK_SES = (\{.*\});', open(table_path, encoding='utf-8').read(), re.S).group(1))
+        src = open(table_path, encoding='utf-8').read()
+        for k in tables:
+            m = re.search(k + r' = (\{.*?\});\n', src, re.S)
+            tables[k] = json.loads(m.group(1)) if m else {}
+    table = tables['HALK_EK' if a.ek else 'HALK_SES']
+    table['lines'] = lines
     for lang in a.dil:
         rec = so.OfflineRecognizer.from_whisper(encoder=enc, decoder=enc.replace('encoder', 'decoder'), tokens=enc.replace('encoder.int8.onnx', 'tokens.txt'), language=lang, task='transcribe', num_threads=2)
 
@@ -162,7 +171,7 @@ def main():
                 if v not in engines:
                     engines[v] = PiperVoice.load(find(a.base, v + '.onnx'))
             rows[name] = []
-            for line in LINES:
+            for line in lines:
                 best, text = None, SPOKEN.get(T[lang][line], T[lang][line])
                 for k, v in ((k, v) for v in voice.split('+') for k in range(a.deneme)):
                     if k == 0 and best and best[0] < 0.12:
@@ -186,15 +195,16 @@ def main():
         with tempfile.TemporaryDirectory() as tmp:
             raw = os.path.join(tmp, 'a.raw')
             (np.clip(y, -1, 1) * 32767).astype('<i2').tofile(raw)
-            out = os.path.join(ROOT, 'sfx', f'halk_{lang}.mp3')
+            out = os.path.join(ROOT, 'sfx', f'{file}_{lang}.mp3')
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', raw, '-c:a', 'libmp3lame', '-b:a', '64k', '-map_metadata', '-1', out], check=True)
         table[lang] = rows
         print(lang, f'{len(y) / SR:.1f} sn', os.path.getsize(out) // 1024, 'KB', flush=True)
-        body = json.dumps({'lines': LINES, **{l: table[l] for l in LANGS if l in table}}, ensure_ascii=False).replace('], "', '],\n    "').replace('}, "', '},\n  "')
+        def body(t):
+            return json.dumps({k: t[k] for k in ['lines', *LANGS] if k in t}, ensure_ascii=False).replace('], "', '],\n    "').replace('}, "', '},\n  "')
         open(table_path, 'w', encoding='utf-8').write(
-            '// HIRHIZ 3D: balkon halkının hazır kayıtları (sfx/halk_<dil>.mp3). Bu dosyayı tools/halk_sesleri.py yazar, elle değiştirme.\n'
-            '// Her ses (m: erkek, f: kadın) için lines sırasıyla [başlangıç, süre] saniye.\n'
-            'export const HALK_SES = ' + body + ';\n')
+            '// HIRHIZ 3D: balkon halkının hazır kayıtları (HALK_SES: sfx/halk_<dil>.mp3; HALK_EK: 11. bölümün sözleri, sfx/halk11_<dil>.mp3).\n'
+            '// Bu dosyayı tools/halk_sesleri.py yazar, elle değiştirme. Her ses (m: erkek, f: kadın) için lines sırasıyla [başlangıç, süre] saniye.\n'
+            + ''.join(f'export const {k} = {body(t)};\n' for k, t in tables.items()))
 
 
 main()

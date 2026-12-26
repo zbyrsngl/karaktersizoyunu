@@ -3,13 +3,15 @@
 // - ateş: meşalenin düştüğü yerde kısa süre yanar, basana can götürür
 // - ses dalgası: tencere tavadan yerde büyüyen halka; üstünden zıplanmazsa can götürür
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.47';
-import { hurtPlayer } from './player.js?v=1.47';
-import { floatText, burst, spawnFx, addTrauma } from './fx.js?v=1.47';
-import { playSfx } from './audio.js?v=1.47';
-import { rand } from './util.js?v=1.47';
+import { G } from './state.js?v=1.48';
+import { hurtPlayer } from './player.js?v=1.48';
+import { floatText, burst, spawnFx, addTrauma } from './fx.js?v=1.48';
+import { playSfx } from './audio.js?v=1.48';
+import { rand } from './util.js?v=1.48';
 
 let list = [];
+// Kendi güncellemesi olan tehlike (elektrik.js: cereyanlı zemin): { t, update(dt), remove() }; t bitince kalkar
+export function addHazard(h) { list.push(h); return h; }
 
 const CLOUD_MAT = new THREE.MeshLambertMaterial({ color: '#e5e7eb', transparent: true, opacity: 0.55, depthWrite: false });
 const CLOUD_GEO = new THREE.IcosahedronGeometry(1, 1);
@@ -75,7 +77,8 @@ export function blast(pos, r = BOMB_R) {
 export function updateHazards(dt) {
     const p = G.player;
     for (const h of list) {
-        if (h.kind === 'cloud') {
+        if (h.update) h.update(dt);
+        else if (h.kind === 'cloud') {
             h.t -= dt;
             const k = Math.min(1, h.t / 0.6, (h.max - h.t) / 0.3 + 0.2);
             h.g.scale.setScalar(Math.max(0.01, k)); h.g.rotation.y += dt * 0.6;
@@ -118,6 +121,7 @@ export function updateHazards(dt) {
     }
     list = list.filter(h => {
         if (h.t > 0) return true;
+        if (h.remove) { h.remove(); return false; }
         if (h.g) G.scene.remove(h.g);
         if (h.m) { G.scene.remove(h.m); h.m.geometry.dispose(); h.m.material.dispose(); }
         if (h.kind === 'bomb') { G.scene.remove(h.mesh); G.scene.remove(h.ring); h.ring.geometry.dispose(); h.ring.material.dispose(); }
@@ -125,6 +129,6 @@ export function updateHazards(dt) {
     });
 }
 export function clearHazards() {
-    list.forEach(h => { if (h.g) G.scene.remove(h.g); if (h.m) G.scene.remove(h.m); if (h.mesh) G.scene.remove(h.mesh); if (h.ring) G.scene.remove(h.ring); });
+    list.forEach(h => { if (h.remove) { h.remove(); return; } if (h.g) G.scene.remove(h.g); if (h.m) G.scene.remove(h.m); if (h.mesh) G.scene.remove(h.mesh); if (h.ring) G.scene.remove(h.ring); });
     list = [];
 }

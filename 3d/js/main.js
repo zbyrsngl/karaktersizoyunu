@@ -1,49 +1,50 @@
 // HIRHIZ 3D — ana döngü, kamera, ışık, bölüm yükleme, oyun akışı, menüler
 import * as THREE from '../vendor/three.module.min.js';
-import { G, UP, DIFFS, diff, addScore, toast } from './state.js?v=1.47';
-import { initInput, pollInput, consumePresses, clearAll, input, releasePointer, keyLabel, moveKeys, isPad, dropPad } from './input.js?v=1.47';
-import { buildWorld, updateWorld, ARENA, HW, makeBag, makeItem, START_Z } from './world.js?v=1.47';
-import { lookOff, rebakeStatic } from './look.js?v=1.47';
-import { updatePowers, applyPower, POWER_MAKERS } from './powerups.js?v=1.47';
-import { updateStreets, resetStreets } from './streets.js?v=1.47';
-import { createPlayer, resetPlayer, updatePlayer, updateHearts, addCollected, faceCamera, hurtPlayer } from './player.js?v=1.47';
-import { spawnEnemies, clearEnemies, updateEnemies, hammerHit, throwAmmo } from './enemies.js?v=1.47';
-import { updateHazards, clearHazards } from './hazards.js?v=1.47';
-import { updateBoss, removeBoss } from './boss_core.js?v=1.47';
-import { updateNeckBombs, clearNeckBombs } from './abiler.js?v=1.47';
-import { toggleGorilla, setGorilla, updateGorilla, throwBanana } from './gorilla.js?v=1.47';
-import { initFx, updateFx, clearFx, spawnFx, burst, floatText, shake, addTrauma, punch, updateJuiceReal, updateRecoils } from './fx.js?v=1.47';
-import { unlockAudio, playSfx, playMusic, stopMusic, isMuted, setMuted, stopShouts } from './audio.js?v=1.47';
-import { damp, angDiff, clamp, canvasTex, esc } from './util.js?v=1.47';
-import { initGrenades, updateGrenades, clearGrenades, resetGrenadeStock, grenadeMax } from './grenade.js?v=1.47';
-import { loadShop, earn, cash, apply as dressMe, closeShop, shopOpen, drawShop, label as shopLabel } from './dukkan.js?v=1.47';
-import { clearHalk, resetHalk, updateHalk, halkTargets, halkBoxes } from './halk.js?v=1.47';
-import { today, dailyWon, setCard, cardOf, share } from './gunluk.js?v=1.47';
-import { placeCats, updateCats, catsIn, loadCats } from './kediler.js?v=1.47';
-import { groundAt, segHitsBox } from './physics.js?v=1.47';
-import { initMarks, updateMarks } from './isaret.js?v=1.47';
-import { warm, warmUp, painted, skyReady } from './yukle.js?v=1.47';
-import { playLevelStory, storyOpen } from './story3d.js?v=1.47';
-import { initNet, updateNet, netEvent, netOn, netSceneChanged, netBeforeDispose, partnerDead, partnerPos, partnerHere, closeNet, coopNow, hostPlaying, backToGame, hostAt } from './net.js?v=1.47';
-import { isGuest } from './enemies.js?v=1.47';
-import { achEvent, achList } from './achievements.js?v=1.47';
-import { makeRush, rushRecord, mmss } from './bossrush.js?v=1.47';
-import { SET, setOpt, settingsOpen, closeSettings } from './settings.js?v=1.47';
-import { saveRun, clearRun, savedRun, applyRun, initMove, linkMove, openMove, closeMove, moveOpen } from './kayit.js?v=1.47';
-import { startTeach, stopTeach, updateTeach, teachOn, askTeach } from './ogretici.js?v=1.47';
-import { menuNav } from './kolmenu.js?v=1.47';
-import { lbAfterWon, openRanking, closeRanking, rankingOpen } from './leaderboard.js?v=1.47';
-import { tr, tf, lang, LANGS, LANG_NAMES, setLang, translateDom, numFmt } from './i18n.js?v=1.47';
-import { LEVEL1 } from './level1.js?v=1.47';
-import { LEVEL2 } from './level2.js?v=1.47';
-import { LEVEL3 } from './level3.js?v=1.47';
-import { LEVEL4 } from './level4.js?v=1.47';
-import { LEVEL5 } from './level5.js?v=1.47';
-import { LEVEL6 } from './level6.js?v=1.47';
-import { LEVEL7 } from './level7.js?v=1.47';
-import { LEVEL8 } from './level8.js?v=1.47';
-import { LEVEL9 } from './level9.js?v=1.47';
-import { LEVEL10 } from './level10.js?v=1.47';
+import { G, UP, DIFFS, diff, addScore, toast } from './state.js?v=1.48';
+import { initInput, pollInput, consumePresses, clearAll, input, releasePointer, keyLabel, moveKeys, isPad, dropPad } from './input.js?v=1.48';
+import { buildWorld, updateWorld, ARENA, HW, makeBag, makeItem, START_Z } from './world.js?v=1.48';
+import { lookOff, rebakeStatic } from './look.js?v=1.48';
+import { updatePowers, applyPower, POWER_MAKERS } from './powerups.js?v=1.48';
+import { updateStreets, resetStreets } from './streets.js?v=1.48';
+import { createPlayer, resetPlayer, updatePlayer, updateHearts, addCollected, faceCamera, hurtPlayer } from './player.js?v=1.48';
+import { spawnEnemies, clearEnemies, updateEnemies, hammerHit, throwAmmo } from './enemies.js?v=1.48';
+import { updateHazards, clearHazards } from './hazards.js?v=1.48';
+import { updateBoss, removeBoss } from './boss_core.js?v=1.48';
+import { updateNeckBombs, clearNeckBombs } from './abiler.js?v=1.48';
+import { toggleGorilla, setGorilla, updateGorilla, throwBanana } from './gorilla.js?v=1.48';
+import { initFx, updateFx, clearFx, spawnFx, burst, floatText, shake, addTrauma, punch, updateJuiceReal, updateRecoils } from './fx.js?v=1.48';
+import { unlockAudio, playSfx, playMusic, stopMusic, isMuted, setMuted, stopShouts } from './audio.js?v=1.48';
+import { damp, angDiff, clamp, canvasTex, esc } from './util.js?v=1.48';
+import { initGrenades, updateGrenades, clearGrenades, resetGrenadeStock, grenadeMax } from './grenade.js?v=1.48';
+import { loadShop, earn, cash, apply as dressMe, closeShop, shopOpen, drawShop, label as shopLabel } from './dukkan.js?v=1.48';
+import { clearHalk, resetHalk, updateHalk, halkTargets, halkBoxes } from './halk.js?v=1.48';
+import { today, dailyWon, setCard, cardOf, share } from './gunluk.js?v=1.48';
+import { placeCats, updateCats, catsIn, loadCats } from './kediler.js?v=1.48';
+import { groundAt, segHitsBox } from './physics.js?v=1.48';
+import { initMarks, updateMarks } from './isaret.js?v=1.48';
+import { warm, warmUp, painted, skyReady } from './yukle.js?v=1.48';
+import { playLevelStory, storyOpen } from './story3d.js?v=1.48';
+import { initNet, updateNet, netEvent, netOn, netSceneChanged, netBeforeDispose, partnerDead, partnerPos, partnerHere, closeNet, coopNow, hostPlaying, backToGame, hostAt } from './net.js?v=1.48';
+import { isGuest } from './enemies.js?v=1.48';
+import { achEvent, achList } from './achievements.js?v=1.48';
+import { makeRush, rushRecord, mmss, RUSH_LIST } from './bossrush.js?v=1.48';
+import { SET, setOpt, settingsOpen, closeSettings } from './settings.js?v=1.48';
+import { saveRun, clearRun, savedRun, applyRun, initMove, linkMove, openMove, closeMove, moveOpen } from './kayit.js?v=1.48';
+import { startTeach, stopTeach, updateTeach, teachOn, askTeach } from './ogretici.js?v=1.48';
+import { menuNav } from './kolmenu.js?v=1.48';
+import { lbAfterWon, openRanking, closeRanking, rankingOpen } from './leaderboard.js?v=1.48';
+import { tr, tf, lang, LANGS, LANG_NAMES, setLang, translateDom, numFmt } from './i18n.js?v=1.48';
+import { LEVEL1 } from './level1.js?v=1.48';
+import { LEVEL2 } from './level2.js?v=1.48';
+import { LEVEL3 } from './level3.js?v=1.48';
+import { LEVEL4 } from './level4.js?v=1.48';
+import { LEVEL5 } from './level5.js?v=1.48';
+import { LEVEL6 } from './level6.js?v=1.48';
+import { LEVEL7 } from './level7.js?v=1.48';
+import { LEVEL8 } from './level8.js?v=1.48';
+import { LEVEL9 } from './level9.js?v=1.48';
+import { LEVEL10 } from './level10.js?v=1.48';
+import { LEVEL11 } from './level11.js?v=1.48';
 
 // 1.41: 4. ve 5. bölüm yer değiştirdi; eski yıldız ve rekorlar bir kez yer değiştirir
 try {
@@ -60,8 +61,8 @@ try {
         localStorage.setItem('hirhiz3dPuan7', '1');
     }
 } catch (e) {}
-const LEVELS = { 1: LEVEL1, 2: LEVEL2, 3: LEVEL3, 4: LEVEL4, 5: LEVEL5, 6: LEVEL6, 7: LEVEL7, 8: LEVEL8, 9: LEVEL9, 10: LEVEL10 };
-const MAX_LEVEL = 10;
+const LEVELS = { 1: LEVEL1, 2: LEVEL2, 3: LEVEL3, 4: LEVEL4, 5: LEVEL5, 6: LEVEL6, 7: LEVEL7, 8: LEVEL8, 9: LEVEL9, 10: LEVEL10, 11: LEVEL11 };
+const MAX_LEVEL = 11;
 // Bölüm kilidi: bir bölüm, öncekisi herhangi bir zorlukta bitirilince açılır (hirhiz3dStars{N} > 0). false: hepsi açık.
 const KILIT = true;
 const URLQ = new URLSearchParams(location.search);
@@ -202,7 +203,7 @@ function loadLevel(id) {
 }
 // Eski sahnenin ekran kartındaki kopyalarını bırak (oyuncu modeli yeni sahneye taşındığı için ona dokunulmaz). Dünyalar ve dokular
 // sayfanın belleğinde saklanır; bölüm yeniden açılınca yukle.js ekran kartına yeniden gönderir. Bırakılmazsa bölümler dolaşıldıkça
-// ekran kartı belleği birikir (10 bölümde 130 → 430 MB) ve telefon görüntüyü geri alabilir.
+// ekran kartı belleği birikir (11 bölümde 130 → 470 MB) ve telefon görüntüyü geri alabilir.
 const freeTex = t => { if (t && t.isTexture && !t.isRenderTargetTexture && t.image) t.dispose(); };
 function disposeScene(sc) {
     if (player) sc.remove(player.m.root);
@@ -343,15 +344,15 @@ function applyShake() {
 G.onHammer = (point, p, fromNet) => {
     hammerHit(point, p);
     if (!fromNet) netEvent('hammer', { f: p.facing, c: p.combo, u: p.heavy ? 1 : 0 });
-    if (isGuest()) return;
+    const B = G.boss, onBoss = B && !B.dead && B.onHammer && (B.hitTest(point.clone().setY(1.2)) || Math.hypot(point.x - B.pos.x, point.z - B.pos.z) < 1.2);
+    if (isGuest()) { if (onBoss && !fromNet && B.guestHammer) B.guestHammer(point); return; }   // hasara ev sahibi karar verir; canavarın yalnız vuranı iten tepkisi burada
     for (const b of G.world.bricks) {   // tuğlalar
         if (b.broken) continue;
         const c = b.mesh.position;
         const r = p.power && p.power.hammer > 0 ? 1.8 : p.combo === 2 ? 1.5 : 1.1;   // dev balyoz ve serinin son vuruşu daha geniş alanı kırar
         if (Math.abs(c.x - point.x) < r && Math.abs(c.z - point.z) < r && point.y + 1.2 > b.aabb.min.y && point.y - 0.6 < b.aabb.max.y) breakBrick(b);
     }
-    const B = G.boss;
-    if (B && !B.dead && B.onHammer && (B.hitTest(point.clone().setY(1.2)) || Math.hypot(point.x - B.pos.x, point.z - B.pos.z) < 1.2)) B.onHammer(point);
+    if (onBoss) B.onHammer(point);
 };
 // El bombası patlaması: yarıçaptaki tuğlalar kırılır, canavar hasar alır (onBlast yoksa balyoz darbesi gibi)
 G.onBlast = (pos, R) => {
@@ -405,7 +406,7 @@ function assistTarget(p, cone) {
         if (a < bs) { bs = a; best = pt; locked.e = who; }
     };
     for (const e of G.enemies) {
-        if (e.dead || e.kind === 'duran' || !e.m.root.visible) continue;
+        if (e.dead || e.kind === 'duran' || !e.m.root.visible || (e.lit < 0.12 && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) > 5)) continue;   // 11. bölüm: karanlıkta kalana kilitlenmez
         consider(e.pos.clone().setY(e.pos.y + (e.T.height || 1.9) * 0.6), 40, e);
     }
     const B = G.boss;
@@ -650,8 +651,8 @@ $('net-btn').onclick = () => { const el = $('net'); el.hidden = !el.hidden; reve
 // 10. bölüm bitirildiyse menüde görünür; iki kişilik oyunda şimdilik kapalı
 function renderRush() {
     const b = $('rush-btn'), r = rushRecord();
-    b.hidden = netOn() || !(levelDone(MAX_LEVEL) || URLQ.get('kosu') === '1');
-    b.textContent = tr('👹 CANAVAR KOŞUSU') + (r.best ? ' · ⏱ ' + mmss(r.best) : r.max ? ` · ${r.max}/8` : '');
+    b.hidden = netOn() || !(levelDone(10) || levelDone(MAX_LEVEL) || URLQ.get('kosu') === '1');
+    b.textContent = tr('👹 CANAVAR KOŞUSU') + (r.best ? ' · ⏱ ' + mmss(r.best) : r.max ? ` · ${r.max}/${RUSH_LIST.length}` : '');
 }
 function startRush() {
     if (netOn()) return;
@@ -1130,7 +1131,7 @@ function frame(now) {
 const Q = new URLSearchParams(location.search), T = Q.get('test');
 // Telefon index.html'i ~10 dk önbellekte tutar; yeni sürüm yayındaysa sayfayı yeni adresle bir kez yeniden aç.
 // Dosyalar değişince buradaki VER, version.txt ve bütün ?v= numaraları birlikte artırılır.
-const VER = '1.47';
+const VER = '1.48';
 $('ver').textContent = tf('Sürüm {0}', VER);   // ana menüde: telefonda yeni sürümün yüklendiği buradan görülür
 if (!T) fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = v.trim();
@@ -1144,7 +1145,7 @@ else (async () => {   // menü hemen kullanılır; arkasındaki dünya hazır ol
     requestAnimationFrame(frame);
 })();
 window.bootReady = true;   // boot.js: açılış tamam
-if (T) import('./test.js?v=1.47').then(m => m.runTest(T, window.__H = { G, input, camera, startGame: (n) => startGame(n || G.level.id), loadLevel, retry, step, STEP, cam, updateCamera,
+if (T) import('./test.js?v=1.48').then(m => m.runTest(T, window.__H = { G, input, camera, startGame: (n) => startGame(n || G.level.id), loadLevel, retry, step, STEP, cam, updateCamera,
     render: () => renderer.render(scene, camera),
     watch: (fpsOf, sec) => { for (let t = 0; t < sec;) { const d = 1 / fpsOf(dyn.i); watchFps(d); t += d; } return `${dyn.i}. basamak ×${(renderer.getPixelRatio() / Math.min(devicePixelRatio, QL().ratio)).toFixed(2)} görüş=${viewDist() || '∞'} sis=${scene.fog ? Math.round(scene.fog.far) : '-'}${dyn.off ? ' kapandı' : ''}`; },
     setQuality: (q) => setQuality(q, false), startRush, toMenu, renderLevels, selected: () => selected, quality: () => ({ q: quality, shadow: renderer.shadowMap.enabled, type: renderer.shadowMap.type, ratio: renderer.getPixelRatio(), fog: scene.fog && [scene.fog.near, scene.fog.far], map: sun && sun.shadow.mapSize.x }),

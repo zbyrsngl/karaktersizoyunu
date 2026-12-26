@@ -14,16 +14,16 @@
 // Uçuş (6) ve BYLOCK (7) bölümleri de iki kişilik (mode.coop): kukla yerine bölüm kendi eşitlemesini yapar
 //  (mode.netPos/netPartner: oyuncunun konumu, mode.netState/netApply: ev sahibinin durumu, mode.onNet: bölüme özel olaylar).
 import * as THREE from '../vendor/three.module.min.js';
-import { G, toast } from './state.js?v=1.47';
-import { tr, tf } from './i18n.js?v=1.47';
-import { createPlayer, updatePuppet, puppetSwing, puppetThrow, hammerPoint } from './player.js?v=1.47';
-import { throwGrenade } from './grenade.js?v=1.47';
-import { showFur } from './gorilla.js?v=1.47';
-import { dress } from './kiyafet.js?v=1.47';
-import { apply as dressMe, wearFrom } from './dukkan.js?v=1.47';
-import { damageEnemy } from './enemies.js?v=1.47';
-import { setBossBar } from './boss_core.js?v=1.47';
-import { textSprite } from './util.js?v=1.47';
+import { G, toast } from './state.js?v=1.48';
+import { tr, tf } from './i18n.js?v=1.48';
+import { createPlayer, updatePuppet, puppetSwing, puppetThrow, hammerPoint } from './player.js?v=1.48';
+import { throwGrenade } from './grenade.js?v=1.48';
+import { showFur } from './gorilla.js?v=1.48';
+import { dress } from './kiyafet.js?v=1.48';
+import { apply as dressMe, wearFrom } from './dukkan.js?v=1.48';
+import { damageEnemy } from './enemies.js?v=1.48';
+import { setBossBar } from './boss_core.js?v=1.48';
+import { textSprite } from './util.js?v=1.48';
 
 // Taşıyıcı: herkese açık ücretsiz MQTT aracı sunucusu (WebSocket, wss). İki cihaz doğrudan bağlanmaz; mesajlar sunucudan geçer.
 // Böylece mobil operatör ağlarında da çalışır (önceki PeerJS/WebRTC doğrudan bağlantısı telefonlarda kurulamadı).
@@ -230,7 +230,8 @@ export function updateNet(dt) {
                 bo: G.bossDone ? 1 : 0, o: G.outro ? 1 : 0, ...(full ? lists() : {}),
                 ms: modeCoop() && G.level.mode.netState ? G.level.mode.netState() : undefined,
                 e: coop() ? G.enemies.map(e => e.dead ? (e.how === 'ammo' ? 1 : 0) : [r2(e.pos.x), r2(e.pos.y), r2(e.pos.z), e.hp]) : null,
-                b: coop() && B ? [r2(B.pos.x), r2(B.pos.y), r2(B.pos.z), r2(B.root.rotation.y), r2(B.hp), B.dead ? 1 : 0] : null });
+                b: coop() && B ? [r2(B.pos.x), r2(B.pos.y), r2(B.pos.z), r2(B.root.rotation.y), r2(B.hp), B.dead ? 1 : 0] : null,
+                bs: coop() && B && B.netState ? B.netState() : undefined });   // canavarın saldırısı (11. bölüm: kararları yalnız ev sahibi verir)
         }
     } else applyGuestCorrections(dt);
 }
@@ -290,6 +291,7 @@ function onData(m) {
         syncGuest(m);
         if (m.lv !== G.level.id) return;
         if (m.ms && modeCoop() && (!m.r || m.r === G.netRun) && G.level.mode.netApply) G.level.mode.netApply(m.ms);
+        if (m.bs && coop() && (!m.r || m.r === G.netRun) && G.boss && G.boss.netApply) G.boss.netApply(m.bs);
         if (m.br) applyLists(m);
         if (G.score !== m.sc || G.kills !== m.k || G.collect !== m.c) {
             const killsChanged = G.kills !== m.k;

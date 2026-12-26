@@ -1,7 +1,7 @@
 // HIRHIZ 3D: sesler (2D oyunun ses dosyaları kullanılır, ../sfx ve ana klasör)
 let ac = null, master = null, musicGain = null, voiceBus = null, voiceOut = null, fxBus = null, muted = false;
-import { tr, lang } from './i18n.js?v=1.47';
-import { HALK_SES } from './halk_ses.js?v=1.47';
+import { tr, lang } from './i18n.js?v=1.48';
+import { HALK_SES, HALK_EK } from './halk_ses.js?v=1.48';
 const BUF = {}, GAIN = {};
 // Konuşmalar: dosyalar çok farklı seviyede kaydedilmiş (bazısı -35 dB), yüklenirken aynı seviyeye getirilir
 // ve çalarken müzik kısılır (ducking).
@@ -140,10 +140,10 @@ export function beep(type) {
     else if (type === 'stomp') { o.type = 'square'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(880, t + 0.1); g.gain.setValueAtTime(0.1, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18); o.start(t); o.stop(t + 0.19); }
 }
 
-// Kedi miyavı (kediler.js): perdesi yükselip inen iki kaynak, ağzın açılıp kapanması gibi kayan süzgeç
-export function meow(vol = 1) {
+// Kedi miyavı (kediler.js): perdesi yükselip inen iki kaynak, ağzın açılıp kapanması gibi kayan süzgeç. deep: dev kedi (0.3 gibi: kalın ve uzun)
+export function meow(vol = 1, deep = 1) {
     if (!ac || muted) return;
-    const t = ac.currentTime, k = 0.92 + Math.random() * 0.25, len = 0.5 + Math.random() * 0.2, f = ac.createBiquadFilter(), g = ac.createGain();
+    const t = ac.currentTime, k = (0.92 + Math.random() * 0.25) * deep, len = (0.5 + Math.random() * 0.2) / Math.sqrt(deep), f = ac.createBiquadFilter(), g = ac.createGain();
     f.type = 'bandpass'; f.Q.value = 2.2; f.frequency.setValueAtTime(900 * k, t); f.frequency.linearRampToValueAtTime(2300 * k, t + len * 0.35); f.frequency.linearRampToValueAtTime(1000 * k, t + len);
     g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.3 * vol, t + 0.06); g.gain.setValueAtTime(0.26 * vol, t + len * 0.6); g.gain.exponentialRampToValueAtTime(0.001, t + len);
     [['sawtooth', 1], ['triangle', 1.005]].forEach(([type, d]) => {
@@ -224,33 +224,75 @@ function noise(t, dur, freq, vol, dest, type = 'bandpass') {
     if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; f.type = type; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(f); f.connect(g); g.connect(dest); s.start(t, Math.random()); s.stop(t + dur + 0.02);
 }
+// --- ELEKTRİK (11. bölüm) ---
+// Kıvılcım: 100 Hz'le kesilen cızırtı (hoparlörde ark sesi)
+export function zap(vol = 1, dur = 0.35) {
+    if (!ac || muted || vol <= 0.01) return;
+    const t = ac.currentTime, out = ac.createGain(), am = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
+    out.gain.setValueAtTime(0.42 * vol, t); out.gain.setValueAtTime(0.42 * vol, t + dur * 0.7); out.gain.exponentialRampToValueAtTime(0.001, t + dur); out.connect(fxBus);
+    am.gain.value = 0.5; lfo.type = 'square'; lfo.frequency.value = 97 + Math.random() * 12; lg.gain.value = 0.5; lfo.connect(lg); lg.connect(am.gain); am.connect(out);
+    noise(t, dur, 5200, 0.9, am, 'highpass'); noise(t, dur, 2300, 0.8, am);
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(100, t); g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g); g.connect(out); o.start(t); lfo.start(t); o.stop(t + dur); lfo.stop(t + dur);
+}
+// Şalter: ağır bir tak, ardından kısa trafo uğultusu
+export function relay(vol = 1) {
+    if (!ac || muted || vol <= 0.01) return;
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.07); g.gain.setValueAtTime(0.3 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.1); o.connect(g); g.connect(fxBus); o.start(t); o.stop(t + 0.11);
+    noise(t, 0.05, 1900, 0.5 * vol, fxBus);
+    [100, 200, 300].forEach((f, i) => { const h = ac.createOscillator(), q = ac.createGain(); h.type = 'triangle'; h.frequency.value = f; q.gain.setValueAtTime(0.001, t + 0.05); q.gain.linearRampToValueAtTime(0.06 * vol / (i + 1), t + 0.15); q.gain.exponentialRampToValueAtTime(0.001, t + 0.9); h.connect(q); q.connect(fxBus); h.start(t + 0.05); h.stop(t + 0.92); });
+}
+// Kısa devre: patlama, cızırtı ve elektriğin sönerken inen uğultusu
+export function shortCircuit() {
+    if (!ac || muted) return;
+    playSfx('boom', { rate: 0.8, vol: 0.9 }); zap(1.2, 0.9);
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(34, t + 1.5); f.type = 'lowpass'; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(180, t + 1.5);
+    g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.6); o.connect(f); f.connect(g); g.connect(fxBus); o.start(t); o.stop(t + 1.65);
+}
+// Bekçi düdüğü: içindeki bilyenin titrettiği iki yakın ton
+export function whistle(vol = 1, dur = 0.5) {
+    if (!ac || muted || vol <= 0.01) return;
+    const t = ac.currentTime, g = ac.createGain(), am = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); l.type = 'triangle'; l.frequency.value = 34; lg.gain.value = 0.42; am.gain.value = 0.58; l.connect(lg); lg.connect(am.gain);
+    [2780, 2915].forEach(f => { const o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f * 0.94, t); o.frequency.linearRampToValueAtTime(f, t + 0.05); o.connect(am); o.start(t); o.stop(t + dur + 0.02); });
+    g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.15 * vol, t + 0.03); g.gain.setValueAtTime(0.15 * vol, t + dur * 0.8); g.gain.linearRampToValueAtTime(0.001, t + dur); am.connect(g); g.connect(fxBus); l.start(t); l.stop(t + dur + 0.02); noise(t, dur, 3100, 0.05 * vol, g);
+}
+// Dev kedinin tıslaması / hırlaması ve mırlaması (24 Hz titreşim)
+export function catHiss(vol = 1, dur = 0.7) { if (!ac || muted) return; const t = ac.currentTime; noise(t, dur, 3400, 0.55 * vol, fxBus); noise(t, dur * 0.8, 1300, 0.4 * vol, fxBus); }
+export function growl(dur = 1.1, vol = 1, f0 = 88, rate = 27) {
+    if (!ac || muted) return;
+    const t = ac.currentTime, o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), am = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f0 * 0.8, t + dur); f.type = 'lowpass'; f.frequency.value = 620; f.Q.value = 3;
+    am.gain.value = 0.55; l.type = 'triangle'; l.frequency.value = rate; lg.gain.value = 0.45; l.connect(lg); lg.connect(am.gain);
+    g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.4 * vol, t + dur * 0.25); g.gain.setValueAtTime(0.4 * vol, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(f); f.connect(am); am.connect(g); g.connect(fxBus); o.start(t); l.start(t); o.stop(t + dur + 0.05); l.stop(t + dur + 0.05);
+}
 // Yumurta / domates patlaması: ıslak şap
 export function splatSound(vol = 1) {
     if (!ac || muted) return; const t = ac.currentTime; noise(t, 0.13, 900, 0.5 * vol, fxBus, 'lowpass');
     const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.1); g.gain.setValueAtTime(0.22 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13); o.connect(g); g.connect(fxBus); o.start(t); o.stop(t + 0.14);
 }
-// --- BALKON HALKI: hazır kayıtlar (sfx/halk_<dil>.mp3; hangi söz nerede: halk_ses.js; ikisini de tools/halk_sesleri.py yazar) ---
+// --- BALKON HALKI: hazır kayıtlar (sfx/halk_<dil>.mp3, 11. bölümünkiler halk11_<dil>.mp3; hangi söz nerede: halk_ses.js; hepsini tools/halk_sesleri.py yazar) ---
 // Eskiden sözleri cihazın kendi konuşma sesi okuyordu: telefon o okurken oyunun bütün sesini kısıyor, o dilde iyi sesi olmayan cihazda söz
 // anlaşılmıyordu. Artık herkes aynı kayıtları duyar; uzaklık sesi kısmaz, aynı anda tek kişi bağırır, karakterlerin konuşması bölünmez.
-const crowd = { lang: '', buf: null, gain: 1, src: null, g: null };
+const BANKS = [{ T: HALK_SES, file: 'halk' }, { T: HALK_EK, file: 'halk11' }], crowd = { src: null, g: null };   // ikincisi yalnız 11. bölümde iner
 let talkEnd = 0;   // konuşan karakterin sözü ne zaman bitiyor (ses saati)
-function loadCrowd() {   // yalnız oyunun dili indirilir
-    const l = HALK_SES[lang] ? lang : 'tr';
-    if (crowd.lang === l) return;
-    crowd.lang = l; crowd.buf = null;
-    fetch(`../sfx/halk_${l}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b))
-        .then(d => { crowd.buf = d; crowd.gain = levelGain(d); }).catch(() => { crowd.lang = ''; });   // olmadıysa bir sonraki bağırışta yeniden dener
+export function loadCrowd(i = 0) {   // yalnız oyunun dili indirilir
+    const B = BANKS[i], l = B.T[lang] ? lang : 'tr';
+    if (!ac || B.lang === l) return;
+    B.lang = l; B.buf = null;
+    fetch(`../sfx/${B.file}_${l}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b))
+        .then(d => { B.buf = d; B.gain = levelGain(d); }).catch(() => { B.lang = ''; });   // olmadıysa bir sonraki bağırışta yeniden dener
 }
 // Döner: sözün süresi (sn); 0: ses çalınamıyor (kapalı ya da kayıt inmedi); -1: şu an başkası konuşuyor, biraz sonra yeniden dene
 export function shout(text, { woman = false, seed = 0 } = {}) {
-    if (!ac || muted) return 0;
-    loadCrowd();
-    const now = ac.currentTime, V = HALK_SES[crowd.lang], i = HALK_SES.lines.indexOf(text);
-    if (!crowd.buf || !V || i < 0) return 0;
+    const n = BANKS.findIndex(b => b.T.lines.includes(text));
+    if (!ac || muted || n < 0) return 0;
+    loadCrowd(n);
+    const now = ac.currentTime, B = BANKS[n], V = B.T[B.lang], i = B.T.lines.indexOf(text);
+    if (!B.buf || !V) return 0;
     if (crowd.src || now < talkEnd + 0.4) return -1;
     const men = Object.keys(V).filter(k => k[0] === 'm'), [at, len] = V[woman ? 'f1' : men[Math.floor(seed * 13.7) % men.length]][i], rate = 0.95 + (seed * 7.3 % 1) * 0.1;
     const src = ac.createBufferSource(), g = ac.createGain();
-    src.buffer = crowd.buf; src.playbackRate.value = rate; g.gain.value = crowd.gain; src.connect(g); g.connect(voiceBus);
+    src.buffer = B.buf; src.playbackRate.value = rate; g.gain.value = B.gain; src.connect(g); g.connect(voiceBus);
     src.onended = () => { if (crowd.src === src) crowd.src = null; };
     src.start(now, Math.max(0, at - 0.04), len + 0.14);   // pay: mp3'ün başındaki boşluğu her tarayıcı aynı kesmez
     crowd.src = src; crowd.g = g; duck(len / rate, 0.35);
@@ -277,6 +319,8 @@ export function playMusic(src) {
     if (!muted) music.play().catch(() => {});
 }
 export function stopMusic() { wantMusic = false; music.pause(); }
+// Parçanın hızı, perdesi değişmeden (11. bölümün canavarı kızdıkça hızlanır); işi biten 1'e döndürür
+export function musicRate(v = 1) { try { music.preservesPitch = music.webkitPreservesPitch = true; music.playbackRate = v; } catch (e) {} }
 // Hikâye replikleri: aynı anda tek konuşma (yenisi gelince eskisi susar)
 let lastSrc = null, voiceSrc = null;
 export function playVoice(kind) { stopVoice(); const d = playSfx(kind); if (d) voiceSrc = lastSrc; return d; }

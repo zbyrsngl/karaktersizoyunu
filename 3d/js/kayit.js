@@ -4,9 +4,9 @@
 //     kırılan tuğlalar sıra numarasıyla tutulur (dünya her açılışta aynı kurulur). Dünya değişmişse (yeni sürüm) kayıt atılır.
 //  2. İlerleme kodu: yıldızlar, rekorlar, başarımlar, kasa ve kıyafetler tek satır yazı olur; başka cihazda yapıştırılınca ya da bağlantıyla
 //     açılınca oradakiyle birleşir (büyük olan kalır, hiçbir şey silinmez). Panel: #move (ayarlardan 💾).
-import { G, DIFFS } from './state.js?v=1.47';
-import { tr, tf, numFmt } from './i18n.js?v=1.47';
-import { grenadeMax } from './grenade.js?v=1.47';
+import { G, DIFFS } from './state.js?v=1.48';
+import { tr, tf, numFmt } from './i18n.js?v=1.48';
+import { grenadeMax } from './grenade.js?v=1.48';
 
 const Q = new URLSearchParams(location.search), TEST = Q.get('test');
 const $ = id => document.getElementById(id);
@@ -35,7 +35,7 @@ export function saveRun(force) {
 export const clearRun = lv => { if ((!TEST || TEST === 'devam') && (!lv || json(RUN).lv === lv)) put(RUN, null); };
 export function savedRun() {
     const s = json(RUN, null); if (s) for (const k of ['lv', 'k', 'sc', 'cp', 'b']) s[k] = Math.max(0, Math.floor(+s[k]) || 0);
-    return s && s.lv >= 1 && s.lv <= 10 && DIFFS[s.d] && Array.isArray(s.n) && Array.isArray(s.e) && Array.isArray(s.it) && Array.isArray(s.br) ? s : null;
+    return s && s.lv >= 1 && s.lv <= 11 && DIFFS[s.d] && Array.isArray(s.n) && Array.isArray(s.e) && Array.isArray(s.it) && Array.isArray(s.br) ? s : null;
 }
 // Bölüm yeni kurulmuşken (resetLevel sonrası) kaydı uygular; uymuyorsa false. Oyuncunun yerini main.js seçer (retry ile aynı kural)
 export function applyRun(s) {
@@ -57,11 +57,11 @@ export function applyRun(s) {
 }
 
 // --- 2. İLERLEME KODU ---
-const N = 10, num = k => Math.max(0, Math.floor(+get(k) || 0));
+const N = 11, num = k => Math.max(0, Math.floor(+get(k) || 0));
 const sum = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 1679616).toString(36).padStart(4, '0'); };   // kopyalarken eksik kalan kodu yakalar
 export function exportCode() {
     const lv = [...Array(N)].map((_, i) => i + 1), d = {
-        s: lv.map(i => num('hirhiz3dStars' + i)), b: lv.map(i => num('hirhiz3dBest' + i)), r: [num('hirhiz3dRushBest'), num('hirhiz3dRushMax')], a: Object.keys(json('hirhiz3dAch')), n: json('hirhiz3dAchN'),
+        s: lv.map(i => num('hirhiz3dStars' + i)), b: lv.map(i => num('hirhiz3dBest' + i)), r: [num('hirhiz3dRushBest'), num('hirhiz3dRushMax'), num('hirhiz3dRushN')], a: Object.keys(json('hirhiz3dAch')), n: json('hirhiz3dAchN'),
         e: num('hirhiz3dKasa'), o: json('hirhiz3dDukkan').own || {}, w: json('hirhiz3dDukkan').wear || {}, c: json('hirhiz3dKedi', []), g: json('hirhiz3dGunluk'), p: get('hirhizPid') || '', m: get('hirhizName') || '', l: [num('hirhiz3dLbBest'), num('hirhiz3dLbLevel')]
     };
     const t = btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -79,7 +79,7 @@ export function importCode(d) {
         const s = Math.min(3, int(d.s[i - 1])), b = int(d.b[i - 1]);
         if (s > num('hirhiz3dStars' + i)) put('hirhiz3dStars' + i, String(s)); if (b > num('hirhiz3dBest' + i)) put('hirhiz3dBest' + i, String(b));
     }
-    const [rb, rm] = (d.r || []).map(int), own = num('hirhiz3dRushBest'); if (rb && (!own || rb < own)) put('hirhiz3dRushBest', String(rb)); if (rm > num('hirhiz3dRushMax')) put('hirhiz3dRushMax', String(rm));
+    const [rb, rm, rn = 8] = (d.r || []).map(int), own = num('hirhiz3dRushBest'), on = num('hirhiz3dRushN') || 8; if (rb && (!own || rn > on || (rn === on && rb < own))) { put('hirhiz3dRushBest', String(rb)); put('hirhiz3dRushN', String(rn)); } if (rm > num('hirhiz3dRushMax')) put('hirhiz3dRushMax', String(rm));
     const ach = json('hirhiz3dAch'); (d.a || []).forEach(id => { if (typeof id === 'string' && !ach[id]) ach[id] = Date.now(); }); put('hirhiz3dAch', JSON.stringify(ach));
     const cnt = json('hirhiz3dAchN'); for (const k in d.n || {}) cnt[k] = Math.max(int(cnt[k]), int(d.n[k])); put('hirhiz3dAchN', JSON.stringify(cnt));
     if (int(d.e) > num('hirhiz3dKasa')) put('hirhiz3dKasa', String(int(d.e)));
@@ -90,7 +90,7 @@ export function importCode(d) {
         put('hirhizPid', d.p); put('hirhizName', String(d.m).slice(0, 20)); if (d.l) { put('hirhiz3dLbBest', String(int(d.l[0]))); put('hirhiz3dLbLevel', String(int(d.l[1]))); }
     }
 }
-const summary = d => `⭐ ${d.s.reduce((a, b) => a + Math.min(3, int(b)), 0)} / 30 · 💰 ${numFmt(d.b.reduce((a, b) => a + int(b), 0))} · 🏅 ${(d.a || []).length}`;
+const summary = d => `⭐ ${d.s.reduce((a, b) => a + Math.min(3, int(b)), 0)} / ${N * 3} · 💰 ${numFmt(d.b.reduce((a, b) => a + int(b), 0))} · 🏅 ${(d.a || []).length}`;
 
 // --- PANEL (#move) ---
 let after = () => {}, ready = null;   // ready: yüklenmeyi bekleyen çözülmüş kod

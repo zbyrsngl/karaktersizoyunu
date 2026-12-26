@@ -1,12 +1,12 @@
 // HIRHIZ 3D dünya sıralaması: her bölümün kendi sıralaması ve bir de TOPLAM sıralaması vardır.
 // Sunucu: Firebase Realtime Database (REST): adres ../js/lb_url.js (window.LB_URL); boşsa sıralama kapalıdır.
-// Yolu: scores3d/{pid} = { n: isim, s: hazine toplamı (hirhiz3dBest1..10), l: bitirilen en yüksek bölüm, b: { L1: 1. bölümün rekoru, ... L10 }, t: zaman }.
+// Yolu: scores3d/{pid} = { n: isim, s: hazine toplamı (hirhiz3dBest1..11), l: bitirilen en yüksek bölüm, b: { L1: 1. bölümün rekoru, ... L11 }, t: zaman }.
 // Bölüm rekorları (b) aynı satırda durur, o yüzden Firebase kuralı değişmez.
 // prog (main.js lbProgress): { total, level, best: { 1: hazine, ... }, names: { 1: bölüm adı, ... } }
 // Oyuncu kimliği (hirhizPid) ve adı (hirhizName) tarayıcıda saklanır. Sunucu kuralı skoru yalnızca büyütmeye izin verir.
 // Test modunda (?test=...) hiçbir şey gönderilmez ve okunmaz; test sahte sunucuyu window.__lbMock ile verir.
 // Ağ hatası oyunu asla durdurmaz: her çağrı try/catch içinde ve 5 sn zaman aşımlı.
-import { tr, tf, numFmt } from './i18n.js?v=1.47';
+import { tr, tf, numFmt } from './i18n.js?v=1.48';
 
 const TOP = 50, FETCH = 500, TIMEOUT = 5000;
 const TEST = new URLSearchParams(location.search).has('test');
@@ -111,7 +111,7 @@ async function afterSend(box, prog, n) {
     } catch (e) { box.textContent = '🌍 ' + tr('Sıralamaya ulaşılamadı. İnternet bağlantını kontrol et.'); }
 }
 
-// --- SIRALAMA paneli (#ranks): her bölümün kendi tablosu (1..10) ve TOPLAM (0); ilk 50, oyuncunun kendi satırı vurgulu ---
+// --- SIRALAMA paneli (#ranks): her bölümün kendi tablosu (1..11) ve TOPLAM (0); ilk 50, oyuncunun kendi satırı vurgulu ---
 const $ = id => document.getElementById(id);
 export const rankingOpen = () => !!$('ranks') && !$('ranks').hidden;
 export function closeRanking() { if ($('ranks')) $('ranks').hidden = true; }

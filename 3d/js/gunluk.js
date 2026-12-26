@@ -2,12 +2,12 @@
 // Her gün (cihazın takvimiyle) açık olan yürünen bölümlerden birine bir görev verilir; o bölüm görevin istediği gibi bitirilince kasaya ödül girer.
 // Üst üste günlerde ödül büyür. Kayıt: hirhiz3dGunluk = { day, lv, kind, done, streak, last (son tamamlanan gün) }. Gün içinde görev değişmez.
 // Paylaşma: karnedeki 📤, sonucu kare bir resme çizer; telefonda paylaşma penceresi, bilgisayarda indirme.
-import { G, diff } from './state.js?v=1.47';
-import { tr, tf, numFmt } from './i18n.js?v=1.47';
-import { earn } from './dukkan.js?v=1.47';
-import { achEvent } from './achievements.js?v=1.47';
+import { G, diff } from './state.js?v=1.48';
+import { tr, tf, numFmt } from './i18n.js?v=1.48';
+import { earn } from './dukkan.js?v=1.48';
+import { achEvent } from './achievements.js?v=1.48';
 
-const KEY = 'hirhiz3dGunluk', TEST = new URLSearchParams(location.search).get('test'), WALK = [1, 2, 3, 4, 5, 8, 9, 10];
+const KEY = 'hirhiz3dGunluk', TEST = new URLSearchParams(location.search).get('test'), WALK = [1, 2, 3, 4, 5, 8, 9, 10, 11];
 // only: yalnız bu bölümlerde verilir (düşmanı üçüncü vuruşa kalacak kadar dayanıklı). ok(s): bölüm sonundaki duruma bakar; s = { lives, time, collect, thrown, hard, dodge, slam, blast }
 const KINDS = {
     cansiz: { pay: 60000, text: '{0}. bölümü hiç can kaybetmeden bitir', ok: s => s.lives === 0 },
@@ -15,7 +15,7 @@ const KINDS = {
     topla: { pay: 40000, text: '{0}. bölümde 10/10 topla ve bitir', ok: s => s.collect >= 10 },
     balyoz: { pay: 50000, text: '{0}. bölümü çay ya da rüşvet atmadan bitir', ok: s => s.thrown === 0 },
     kac: { pay: 40000, text: '{0}. bölümde yuvarlanarak 3 saldırıdan kaç ve bitir', ok: s => s.dodge >= 3 },
-    seri: { pay: 40000, only: [8, 10], text: '{0}. bölümde balyozun 3. vuruşuyla 4 düşman yen ve bitir', ok: s => s.slam >= 4 },
+    seri: { pay: 40000, only: [8, 10, 11], text: '{0}. bölümde balyozun 3. vuruşuyla 4 düşman yen ve bitir', ok: s => s.slam >= 4 },
     bomba: { pay: 40000, text: '{0}. bölümde el bombasıyla 3 düşman yen ve bitir', ok: s => s.blast >= 3 },
     zor: { pay: 70000, text: '{0}. bölümü ZOR seviyede bitir', ok: s => s.hard }
 };

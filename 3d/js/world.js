@@ -3,11 +3,12 @@
 // Tuğla raflar (T1 = 1.8 m, T2 = 3.2 m), kafayla kırılan tuğlalar, toplanacaklar, yarı yolda kontrol noktası,
 // sonunda kapı/barikat (hedef sayıda düşman yenilince iner) ve canavar meydanı.
 import * as THREE from '../vendor/three.module.min.js';
-import { box, mat, canvasTex, fitText, AABB } from './util.js?v=1.47';
-import { tr, tf, lang } from './i18n.js?v=1.47';
-import { buildStreets } from './streets.js?v=1.47';
-import { initHalk, finishHalk } from './halk.js?v=1.47';
-import { extraScenes } from './levelscenes.js?v=1.47';
+import { G } from './state.js?v=1.48';
+import { box, mat, canvasTex, fitText, AABB } from './util.js?v=1.48';
+import { tr, tf, lang } from './i18n.js?v=1.48';
+import { buildStreets } from './streets.js?v=1.48';
+import { initHalk, finishHalk } from './halk.js?v=1.48';
+import { extraScenes } from './levelscenes.js?v=1.48';
 
 export const T1 = 1.8, T2 = 3.2;
 export const HW = 8;                                            // yolun yarı genişliği
@@ -147,7 +148,12 @@ export function entrySign(scene, text, bg) {
     scene.add(box(HW * 2 + 0.6, 0.25, 0.25, '#44403c', 0, 5.95, z));
     scene.add(box(0.25, 6, 0.25, '#44403c', -HW - 0.3, 3, z)); scene.add(box(0.25, 6, 0.25, '#44403c', HW + 0.3, 3, z));
 }
+let haloT = null;
 const glowBall = (color, r, y) => {
+    if (G.level && G.level.hq && G.level.hq.dark) {   // karanlık bölüm: düz disk gibi durmasın, yumuşak ışık halesi
+        haloT = haloT || canvasTex(128, 128, (g, W) => { const q = g.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2); q.addColorStop(0, 'rgba(255,255,255,0.75)'); q.addColorStop(0.25, 'rgba(255,255,255,0.32)'); q.addColorStop(0.6, 'rgba(255,255,255,0.08)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, W, W); });
+        const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloT, color, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); h.scale.setScalar(r * 4.2); h.position.y = y; return h;
+    }
     const g = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.15, depthWrite: false }));
     g.position.y = y; return g;
 };
@@ -229,7 +235,17 @@ function makeCharger() {   // şarj aleti: beyaz fiş, kablo, yeşil şimşek (4
     g.add(glowBall('#4ade80', 0.6, 0.55));
     return g;
 }
-const ITEM_MAKERS = { fidan: makeFidan, mask: makeMask, bag: makeBag, shoebox: makeShoebox, heart: makeHeart, tape: makeTape, charger: makeCharger };
+const boltShape = () => { const s = new THREE.Shape(); [[0.05, 0.3], [-0.13, -0.03], [-0.01, -0.03], [-0.06, -0.3], [0.14, 0.07], [0.02, 0.07]].forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath(); return s; };
+function makeSigorta() {   // sigorta: cam gövde, pirinç başlıklar, içinde kor gibi tel, önünde şimşek; karanlıkta kendi ışığıyla görünür (11. bölüm)
+    const g = new THREE.Group(), cap = new THREE.CylinderGeometry(0.2, 0.2, 0.2, 18), brass = mat('#d4a13a');
+    [0.24, 1.02].forEach(y => { const c = new THREE.Mesh(cap, brass); c.position.y = y; c.castShadow = true; g.add(c); });
+    const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, 0.62, 18), new THREE.MeshBasicMaterial({ color: '#bfe6ff', transparent: true, opacity: 0.28, depthWrite: false })); glass.position.y = 0.63; g.add(glass);
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.6, 6), new THREE.MeshBasicMaterial({ color: '#fff3b0' })); core.position.y = 0.63; g.add(core);
+    [-1, 1].forEach(s => { const b = new THREE.Mesh(new THREE.ExtrudeGeometry(boltShape(), { depth: 0.04, bevelEnabled: false }), new THREE.MeshBasicMaterial({ color: '#ffd21f' })); b.position.set(0, 0.63, s > 0 ? 0.19 : -0.19); if (s < 0) b.rotation.y = Math.PI; g.add(b); });
+    g.add(glowBall('#ffe58a', 0.62, 0.63), glowBall('#7cc4ff', 0.9, 0.63));
+    return g;
+}
+const ITEM_MAKERS = { fidan: makeFidan, mask: makeMask, bag: makeBag, shoebox: makeShoebox, heart: makeHeart, tape: makeTape, charger: makeCharger, sigorta: makeSigorta };
 export function makeItem(kind) { return ITEM_MAKERS[kind](); }
 
 // L: bölüm verisi (level1.js, level2.js)

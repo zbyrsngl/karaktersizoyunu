@@ -2,14 +2,17 @@
 // walkerOutro: (isteğe bağlı önce HIRHIZ konuşur) → bir karakter meydanın kenarından yürüyerek gelir, HIRHIZ'ın karşısında durur, konuşur.
 // Kafalar 2D'deki gibi fotoğraftan kesilir ve hep kameraya döner.
 //   3. bölüm: Cengiz (../resimler/cengiz.png) "Bu milletin a. koyacağız"
+//   11. bölüm: ışıklar yanar, küçülen yavru kedi HIRHIZ'ın çuvalına yerleşir (kediOutro)
 //   5. bölüm: HIRHIZ "Bir savcı 2 polisle hepinizi bitiririm!", sonra sonpeygamber resmindeki adam parmağını sallayarak konuşur
 import * as THREE from '../vendor/three.module.min.js';
-import { G, toast } from './state.js?v=1.47';
-import { burst } from './fx.js?v=1.47';
-import { limb, walkPose, sharpen } from './models.js?v=1.47';
-import { playSfx } from './audio.js?v=1.47';
-import { rbox as box, bodyPart, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp } from './util.js?v=1.47';
-import { ARENA } from './world.js?v=1.47';
+import { G, toast } from './state.js?v=1.48';
+import { burst, floatText } from './fx.js?v=1.48';
+import { limb, walkPose, sharpen } from './models.js?v=1.48';
+import { playSfx, meow, growl, shout } from './audio.js?v=1.48';
+import { cityOn, cityOff } from './fener.js?v=1.48';
+import { poseKedi } from './kedi_model.js?v=1.48';
+import { rbox as box, bodyPart, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp } from './util.js?v=1.48';
+import { ARENA } from './world.js?v=1.48';
 
 // Fotoğraftan elips kesimli kafa dokusu: src içindeki [sx, sy, sw, sh] kutusu, elips [cx, cy, rx, ry] (kutuya göre).
 // İsteğe bağlı [.., rxB, ryB]: alt yarı ayrı ölçülerle (yumurta biçimi: çeneye doğru daralır, yaka/arka plan girmez)
@@ -396,5 +399,32 @@ export function graveOutro(scene) {
         return t > GRAVE.end;
     };
     o.remove = () => o.objs.forEach(obj => scene.remove(obj));
+    return o;
+}
+
+// --- 11. BÖLÜM SONU: elektrik gelir, yavru kedi HIRHIZ'ı sahiplenir ---
+// Işıklar meydandan şehre doğru sırayla yanar, mahalleli sevinir; yavru koşar, çuvalın üstüne zıplar, mırıldar.
+export function kediOutro(scene) {
+    const b = G.boss, o = { t: 0, remove() { cityOff(); if (b) b.root.visible = false; } };
+    if (!b || !b.m) { cityOn(); o.update = dt => (o.t += dt) > 3; return o; }
+    b.tame = true; const S = 0.2, from = b.pos.clone(), P = { walk: 0, crouch: 0, wiggle: 0, arch: 0, paw: 0, spread: 0, jaw: 0, pupil: 0.9, ears: 0, lie: 0, sit: 1, look: 0, tail: 1 }, seat = new THREE.Vector3(), run = 1.9; let yaw = b.root.rotation.y, hop = 0;
+    const at = [[-14, -196], [14, -205], [-13, -222], [12, -231], [0, -190]], words = ['ELEKTRİK GELDİ!', 'OHHH!', 'YAŞASIN!', 'ELEKTRİK GELDİ!', 'SAYIM SÜRÜYOR!'];
+    o.update = dt => {
+        o.t += dt; const t = o.t, p = G.player, f = p.facing;
+        if (!o.on && t > 0.5) { o.on = true; cityOn(); toast('ELEKTRİK GELDİ!', 2600, '#fde047'); playSfx('coin', { rate: 0.6, vol: 0.8 }); }
+        words.forEach((w, i) => { if (!o['w' + i] && t > 1.3 + i * 0.75) { o['w' + i] = true; floatText(w, new THREE.Vector3(p.pos.x + (at[i][0] - p.pos.x) * 0.5, 3.4 + (i % 2), p.pos.z + (at[i][1] - p.pos.z) * 0.5), ['#fde68a', '#bae6fd', '#bbf7d0'][i % 3], 0.6, 1.7); if (i === 0) shout('Elektrik geldi!', { seed: 3 }); } });
+        // çuvalın üstü: oyuncunun sırtında, omuz hizasında
+        seat.set(p.pos.x - Math.sin(f) * 0.3 - Math.cos(f) * 0.08, p.pos.y + 1.42, p.pos.z - Math.cos(f) * 0.3 + Math.sin(f) * 0.08); let sp = 0;
+        const s0 = b.root.scale.x; b.root.scale.setScalar(s0 + (S - s0) * Math.min(1, dt * 3));
+        if (t < run) { P.sit = 1; P.look = Math.sin(t * 3) * 0.4; if (!o.m1 && t > 1.1) { o.m1 = true; meow(1, 1.3); } }
+        else if (!hop) {   // oyuncuya koşar
+            const dx = p.pos.x - b.pos.x, dz = p.pos.z - b.pos.z, d = Math.hypot(dx, dz), v = 8.5; P.sit = 0; P.walk = 1; sp = 5; yaw = dampAngle(yaw, Math.atan2(dx, dz), 12, dt); if (d > 1.15 && t < run + 4) { b.pos.x += dx / d * v * dt; b.pos.z += dz / d * v * dt; b.pos.y = Math.abs(Math.sin(t * 13)) * 0.12; } else { hop = t; from.copy(b.pos); meow(1, 1.35); playSfx('hit', { rate: 2, vol: 0.2 }); }
+        } else {
+            const k = clamp((t - hop) / 0.42, 0, 1); b.pos.lerpVectors(from, seat, k); b.pos.y += Math.sin(k * Math.PI) * 0.9; P.walk = 0; P.sit = k >= 1 ? 1 : 0; P.spread = k < 1 ? 1 : 0; yaw = dampAngle(yaw, f + Math.PI, 10, dt); P.look = Math.sin(t * 1.6) * 0.5;
+            if (k >= 1 && !o.seat) { o.seat = true; growl(2.6, 0.5, 58, 24); toast('KEDİ ARTIK SENİN!', 2600, '#fda4af'); burst(b.pos.clone().setY(b.pos.y + 0.7), { n: 14, color: ['#fb7185', '#fda4af', '#fecdd3'], speed: 1.8, up: 3.2, size: 0.1, life: 1.1, gravity: 2.5 }); }
+        }
+        b.root.rotation.y = yaw; poseKedi(b.m, P, dt, { charge: 0, soot: 0, speed: sp, blink: false });
+        return (o.seat && t > hop + 3.6) || t > 12;
+    };
     return o;
 }

@@ -3,13 +3,13 @@
 // kalır; burası yalnızca görünen yüzü kurar. Dokular kodla çizilir (renk + yükseklikten kabartma + pürüz); her şey malzemeye göre
 // birleştirilir (az çizim). Bir kez kurulur, bölüm yeniden açılınca aynısı kullanılır.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.47';
-import { canvasTex, fitText } from './util.js?v=1.47';
-import { tr } from './i18n.js?v=1.47';
-import { bakeSky, bakeEnv, skyDome } from './canyon.js?v=1.47';
-import { makeSmoke } from './jets.js?v=1.47';
-import { crowd, poseCycle, looks, HOLD } from './decor.js?v=1.47';
-import { bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.47';
+import { G } from './state.js?v=1.48';
+import { canvasTex, fitText } from './util.js?v=1.48';
+import { tr } from './i18n.js?v=1.48';
+import { bakeSky, bakeEnv, skyDome } from './canyon.js?v=1.48';
+import { makeSmoke } from './jets.js?v=1.48';
+import { crowd, poseCycle, looks, HOLD } from './decor.js?v=1.48';
+import { bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.48';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 export const SUN = new THREE.Vector3(0.40, 0.66, 0.62).normalize();
@@ -81,11 +81,11 @@ roughnessFactor=mix(roughnessFactor,.16,${wet.toFixed(2)}*smoothstep(.56,.68,gn(
 export function litGlass(m, off = 0.55) {
     m.onBeforeCompile = sh => {
         sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-if(uNight>.5){ float gm=smoothstep(.4,.6,texture2D(metalnessMap,vMetalnessMapUv).b);
-${off === 'map' ? 'totalEmissiveRadiance+=gm*diffuseColor.rgb*diffuseColor.rgb*2.6+gm*diffuseColor.rgb*.35;' : `vec2 cl=floor(vMapUv*${m.userData.sub || '1.'}); vec3 vq=floor(vColor.rgb*32.+.5); vec3 h3=fract(vec3(cl.x+vq.r*7.,cl.y+vq.g*5.,cl.x+vq.b*3.)*.1031); h3+=dot(h3,h3.yzx+33.33); float hh=fract((h3.x+h3.y)*h3.z);   // renk yuvarlanır: yoksa camlarda çizgi çizgi gürültü olur
+if(uNight>.5){ float gm=smoothstep(.4,.6,texture2D(metalnessMap,vMetalnessMapUv).b), po=lkPow((uCamW*vec4(-vViewPosition,1.)).z);   // po: elektrik var mı (kesintide pencereler lambalarıyla birlikte yanar, karanlıkta tek tük mum ışığı)
+${off === 'map' ? 'totalEmissiveRadiance+=po*gm*diffuseColor.rgb*(diffuseColor.rgb*2.6+.35);' : `vec2 cl=floor(vMapUv*${m.userData.sub || '1.'}); vec3 vq=floor(vColor.rgb*32.+.5); vec3 h3=fract(vec3(cl.x+vq.r*7.,cl.y+vq.g*5.,cl.x+vq.b*3.)*.1031); h3+=dot(h3,h3.yzx+33.33); float hh=fract((h3.x+h3.y)*h3.z);   // renk yuvarlanır: yoksa camlarda çizgi çizgi gürültü olur
 
 vec3 wc=mix(vec3(1.,.55,.22),mix(vec3(1.,.80,.52),vec3(.62,.78,1.),step(.93,fract(hh*17.3))),fract(hh*7.7));
-totalEmissiveRadiance+=gm*step(${typeof off === 'number' ? off.toFixed(2) : '.5'},hh)*wc*(.35+fract(hh*13.1)*.95)*(.35+diffuseColor.rgb*1.1);`}
+totalEmissiveRadiance+=gm*(po*step(${typeof off === 'number' ? off.toFixed(2) : '.5'},hh)*wc*(.35+fract(hh*13.1)*.95)*(.35+diffuseColor.rgb*1.1)+(1.-po)*step(${off === 0.6 ? '.985' : '.94'},fract(hh*5.71))*vec3(.26,.10,.02)*(.25+fract(hh*31.7)*.75));`}
 }`);
         patchLook(sh);
     };

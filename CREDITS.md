@@ -6,13 +6,15 @@
   - Lisans: CC0 (kamu malı). Orijinal WAV, 128 kbps MP3'e dönüştürüldü.
 - **bozkir_dortnal.mp3** (2. ve 5. bölüm): "Bozkır Dörtnal" — bu oyun için bestelenmiş özgün parça.
   - `tools/bozkir.py` ile sentezlenir: `python tools/bozkir.py bozkir.wav`, ardından MP3'e dönüştürülür.
+- **gece_kedisi.mp3** (11. bölüm): "Gece Kedisi" — bu oyun için bestelenmiş özgün parça.
+  - `tools/kedi_muzik.py` ile sentezlenir: `python tools/kedi_muzik.py kedi.wav`, ardından MP3'e dönüştürülür.
 
 ## Ses efektleri
 - **sfx/uufff.mp3** (polis ölüm sesi), **sfx/ahh.mp3** (Recep vurulunca/ölünce), **sfx/voice/kulhakki.mp3** (bölüm sonu canavarı yenilince),
   **sfx/yaali.mp3** (ALEVİ'nin karşılaması), **sfx/kro.mp3** (KURT'un karşılaması),
   **sfx/gotununkili.mp3** (canavar ölünce gelen teyzeler, sonraki bölüme geçilene kadar tekrar eder): oyunun yapımcısının kendi sesiyle kaydedildi.
   - Kırpıldı, uğultusu azaltıldı, ses seviyesi eşitlendi, MP3'e dönüştürüldü.
-- **sfx/halk_tr.mp3, halk_en, halk_fr, halk_nl, halk_de, halk_ru** (balkondan bağıranlar): `tools/halk_sesleri.py` ile yapay sesle üretildi (Piper, https://github.com/rhasspy/piper), sonra perdesi ve tınısı değiştirildi.
+- **sfx/halk_tr.mp3, halk_en, halk_fr, halk_nl, halk_de, halk_ru** ve **sfx/halk11_*.mp3** (balkondan bağıranlar; ikincisi 11. bölümün sözleri): `tools/halk_sesleri.py` ile yapay sesle üretildi (Piper, https://github.com/rhasspy/piper), sonra perdesi ve tınısı değiştirildi.
   - Türkçe: *fahrettin* ve *fettah*, İngilizce: *joe*, Almanca: *thorsten*, Flamanca: *rdh* ve *nathalie*, Rusça: *denis* ve *dmitri* — ses veri kümeleri CC0. İngilizce kadın: *ljspeech* — kamu malı.
   - Fransızca: *siwis* — "The SIWIS French Speech Synthesis Database" (Honnet, Lazaridis, Garner, Yamagishi), https://datashare.is.ed.ac.uk/handle/10283/2353, lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Perdesi ve tınısı değiştirildi.
 - **sfx/feto_greet.mp3** (FETÖ'nün burun çekme ve tükürük sesi): `tools/feto_ses.py` ile sentezlenmiş özgün ses.

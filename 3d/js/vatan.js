@@ -3,14 +3,14 @@
 // Islak yol: caddenin iki yanı ve Emniyet'in cephesi bir kez düz resim olarak çizilir; asfalt, bakış ışınının o cepheye değdiği yeri
 // okur (yansıma ışık ve tabelalarla birebir oturur, sahne ikinci kez çizilmez).
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.47';
-import { canvasTex, fitText } from './util.js?v=1.47';
-import { tr } from './i18n.js?v=1.47';
-import { bakeSky, bakeEnv, skyDome } from './canyon.js?v=1.47';
-import { makeSmoke } from './jets.js?v=1.47';
-import { poseCycle, looks, HOLD } from './decor.js?v=1.47';
-import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.47';
-import { slot, camBox, camBoxes, Paint, Mesher, materials, std, litGlass, GLASSW, wall, clothMesh, flagTR, treeGeo, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.47';
+import { G } from './state.js?v=1.48';
+import { canvasTex, fitText } from './util.js?v=1.48';
+import { tr } from './i18n.js?v=1.48';
+import { bakeSky, bakeEnv, skyDome } from './canyon.js?v=1.48';
+import { makeSmoke } from './jets.js?v=1.48';
+import { poseCycle, looks, HOLD } from './decor.js?v=1.48';
+import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.48';
+import { slot, camBox, camBoxes, Paint, Mesher, materials, std, litGlass, GLASSW, wall, clothMesh, flagTR, treeGeo, addAll, mx, CYL, rr, pick, reseed, rnd as R, T, HQ } from './taksim.js?v=1.48';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const MOON = new THREE.Vector3(0.34, 0.86, 0.38).normalize();
@@ -27,16 +27,16 @@ export function wetGround(o, puddle) {
     m.onBeforeCompile = sh => {
         Object.assign(sh.uniforms, WET);
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-uniform sampler2D uL,uR,uF; uniform float uWet,uTm; float pud;
+uniform sampler2D uL,uR,uF; uniform float uWet,uTm; float pud; float lkPow(float z);
 float gh(vec2 p){ p=fract(p*vec2(.1031,.1130)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x*97.); }
 float gn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+vec2(1,1)),f.x),f.y); }
 // damla halkaları (su birikintisinde)
 vec2 drops(vec2 p){ vec2 r=vec2(0.); for(int k=0;k<2;k++){ vec2 q=p*(1.7+float(k)*.9)+float(k)*7.3, i=floor(q), f=fract(q)-.5; float h=gh(i), t=fract(uTm*.9+h*7.); vec2 c=f-(vec2(gh(i+3.),gh(i+9.))-.5)*.5; float d=length(c); r+=c/max(d,.02)*sin((d-t*.45)*48.)*smoothstep(.06,.0,abs(d-t*.45))*(1.-t); } return r; }
 vec3 elev(vec3 W, vec3 R, float b){
     float P=W.z>18.?9.3:(W.z>-184.?16.:38.), s=R.x<0.?-1.:1., t=(s*P-W.x)/(abs(R.x)<1e-4?s*1e-4:R.x), tf=R.z<-1e-4?(${FRONT.toFixed(1)}-W.z)/R.z:1e5;
-    if(tf<t){ vec3 h=W+R*tf; vec2 q=vec2(h.x/${(ELEV.fx * 2).toFixed(1)}+.5,h.y/${ELEV.fh.toFixed(1)}); if(q.y>.98||abs(h.x)>${ELEV.fx.toFixed(1)}) return vec3(.05,.045,.06); return texture2D(uF,q,b).rgb*1.7*exp(-tf*.0035); }
+    if(tf<t){ vec3 h=W+R*tf; vec2 q=vec2(h.x/${(ELEV.fx * 2).toFixed(1)}+.5,h.y/${ELEV.fh.toFixed(1)}); if(q.y>.98||abs(h.x)>${ELEV.fx.toFixed(1)}) return vec3(.05,.045,.06); return texture2D(uF,q,b).rgb*1.7*exp(-tf*.0035)*(.06+.94*lkPow(-207.)); }
     vec3 h=W+R*t; float u=(h.z-(${ELEV.z1.toFixed(1)}))/${(ELEV.z0 - ELEV.z1).toFixed(1)}, v=h.y/${ELEV.h.toFixed(1)}; if(v>.98||u<0.||u>1.) return vec3(.05,.045,.06);
-    return (s<0.?texture2D(uL,vec2(1.-u,v),b):texture2D(uR,vec2(u,v),b)).rgb*exp(-t*.006);
+    return (s<0.?texture2D(uL,vec2(1.-u,v),b):texture2D(uR,vec2(u,v),b)).rgb*exp(-t*.006)*(.06+.94*lkPow(h.z));   // elektriği kesik sokak yansımaz
 }`)
             .replace('#include <map_fragment>', `#include <map_fragment>
 vec3 gW=(uCamW*vec4(-vViewPosition,1.)).xyz; float gM=gn(gW.xz*.13)*.5+gn(gW.xz*.43+7.)*.32+gn(gW.xz*1.7)*.18; diffuseColor.rgb*=mix(.7,1.2,gM);
@@ -45,7 +45,7 @@ pud=smoothstep(${(0.60 - puddle * 0.22).toFixed(3)},${(0.68 - puddle * 0.2).toFi
         patchLook(sh);
         sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `if(uWet>.5){
     vec3 V=normalize(cameraPosition-gW), n=inverseTransformDirection(normal,viewMatrix); n=normalize(mix(vec3(n.x*.30,n.y,n.z*.30),vec3(0.,1.,0.),pud)); float dist=length(cameraPosition-gW);
-    if(pud>.01&&dist<26.){ vec2 dr=drops(gW.xz)*.05*pud*smoothstep(26.,10.,dist); n=normalize(n+vec3(dr.x,0.,dr.y)); }
+    if(pud>.01&&dist<26.&&uNight<1.5){ vec2 dr=drops(gW.xz)*.05*pud*smoothstep(26.,10.,dist); n=normalize(n+vec3(dr.x,0.,dr.y)); }
     vec3 rR=reflect(-V,n); rR.y=max(rR.y,.004); float b=mix(2.6,.4,pud), sp=mix(.55,.14,pud);
     vec3 c=(elev(gW,rR,b)*1.2+elev(gW,normalize(rR*vec3(1.,1.-sp,1.)),b)+elev(gW,normalize(rR*vec3(1.,1.+sp*1.6,1.)),b))/3.2;
     for(int i=0;i<2;i++){ vec3 d=uPolP[i]-gW; float l=length(d); d=normalize(d*vec3(1.,.3,1.)); vec3 r=normalize(rR*vec3(1.,.3,1.)); c+=uPolC[i]*pow(max(dot(r,d),0.),420.)*.035/(1.+l*.05); }
@@ -57,9 +57,10 @@ pud=smoothstep(${(0.60 - puddle * 0.22).toFixed(3)},${(0.68 - puddle * 0.2).toFi
     return m;
 }
 // Bölüm açılırken: gölgelendiricileri arkada derlenince çizilir (yukle.js); G.bakes yoksa hemen
-export function queueElev(scene, owner, pts = []) {
+// lit: kesintideki sokak yansımalar çizilirken yakılır (fener.js bakeLit)
+export function queueElev(scene, owner, pts = [], lit = null) {
     if (WET.owner === owner) return;
-    const hide = v => pts.forEach(p => { p.visible = v; }), run = () => { hide(false); scene.updateMatrixWorld(true); bakeElev(G.renderer, scene); hide(true); WET.owner = owner; };
+    const hide = v => pts.forEach(p => { p.visible = v; }), run = () => { hide(false); lit && lit(true); scene.updateMatrixWorld(true); bakeElev(G.renderer, scene); hide(true); lit && lit(false); WET.owner = owner; };
     if (!G.bakes) { run(); return; }
     G.bakes.push({ run, prep() {   // çizimle aynı koşullar: dokuya çizim, sis yok
         const R = G.renderer, old = R.getRenderTarget(), fog = scene.fog, rt = ELEV.rt || (ELEV.rt = new THREE.WebGLRenderTarget(4, 4)); rt.texture.colorSpace = THREE.SRGBColorSpace;

@@ -7,12 +7,12 @@
 //  • Güç tuğlaları (mavi ★): içinden el bombası (her bölümde 3 sabit yerde), can, kalkan gücü, hız, dev balyoz çıkar (powerups.js).
 // Yerleşim bölüm numarasıyla tohumlanmış rastgele sayılarla yapılır: her açılışta aynı.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, toast } from './state.js?v=1.47';
-import { box, mat, canvasTex, AABB } from './util.js?v=1.47';
-import { HW, ARENA, EXT_Z0, START_Z, BRICK_Y, signBoard, TEX } from './world.js?v=1.47';
-import { powerBrickTex, POWER_KINDS } from './powerups.js?v=1.47';
-import { groundAt } from './physics.js?v=1.47';
-import { DAG_PROPS } from './barricades.js?v=1.47';
+import { G, toast } from './state.js?v=1.48';
+import { box, mat, canvasTex, AABB } from './util.js?v=1.48';
+import { HW, ARENA, EXT_Z0, START_Z, BRICK_Y, signBoard, TEX } from './world.js?v=1.48';
+import { powerBrickTex, POWER_KINDS } from './powerups.js?v=1.48';
+import { groundAt } from './physics.js?v=1.48';
+import { DAG_PROPS } from './barricades.js?v=1.48';
 
 // --- TEMALAR (bölüme göre) ---
 const THEMES = {
@@ -23,7 +23,8 @@ const THEMES = {
     4:  { walls: ['#fef3c7', '#e0f2fe', '#fde68a'], roof: '#c2410c', props: ['sandbags', 'crates', 'car', 'barrier'] },
     8:  { walls: ['#a16207', '#92400e', '#f5f5f4'], roof: '#365314', props: ['hay', 'logs', 'crates', 'hay'] },   // çiftlik köyü (bahar)
     9:  { walls: ['#a8a29e', '#8f8a84', '#d6d3d1'], roof: '#7c2d12', props: ['mevzi', 'cephane', 'kutuk', 'barikat'] },   // dağ köyü: taş evler
-    10: { walls: ['#e7e5e4', '#f5deb3', '#d6d3d1'], roof: '#57534e', props: ['policecar', 'barrier', 'car', 'dumpster'] }
+    10: { walls: ['#e7e5e4', '#f5deb3', '#d6d3d1'], roof: '#57534e', props: ['policecar', 'barrier', 'car', 'dumpster'] },
+    11: { walls: ['#a8a29e', '#8f8a84', '#c9c0b0'], roof: '#3f3f46', props: ['car', 'makara', 'pano', 'cuval', 'dumpster'] }   // elektriği kesik mahalle
 };
 const SHOPS = ['BAKKAL', 'BERBER', 'ÇAY OCAĞI', 'LOKANTA', 'ECZANE', 'KIRTASİYE', 'FIRIN', 'KUAFÖR', 'DÖNERCİ', 'TERZİ', 'KASAP', 'MANAV'];
 const SHOP_COLORS = ['#b91c1c', '#1d4ed8', '#15803d', '#a16207', '#7c3aed', '#0f766e'];
@@ -116,6 +117,7 @@ const PROPS = {
 };
 
 Object.assign(PROPS, DAG_PROPS);   // 9. bölümün barikatları
+Object.assign(PROPS, { makara: { w: 1.5, d: 1.7, h: 1.65 }, pano: { w: 1.7, d: 0.85, h: 1.62 }, cuval: { w: 2.6, d: 0.9, h: 1.1 } });   // 11. bölüm: kablo makarası, sokak panosu, oy çuvalları (görünüşleri karanlik.js props)
 
 // --- KURULUM ---
 export function buildStreets(scene, W, L) {

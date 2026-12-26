@@ -1,15 +1,16 @@
 // HIRHIZ 3D: CANAVAR KOŞUSU — canavarı olan bölümlerin canavarlarıyla arka arkaya, süre tutularak dövüşülür.
 // Akış burada; bölümü kurmak, panelleri göstermek main.js'te (makeRush'a verilen H).
 // G.rush = { i, list, t, livesLost, beaten, hp, intro, wait, deadT, over }
-// Kayıt: hirhiz3dRushBest (hepsini yenince en iyi süre, sn), hirhiz3dRushMax (en çok yenilen canavar). Test modunda kaydedilmez.
-import { G, toast } from './state.js?v=1.47';
-import { tf } from './i18n.js?v=1.47';
+// Kayıt: hirhiz3dRushBest (hepsini yenince en iyi süre, sn), hirhiz3dRushN (o süre kaç canavarlık koşuda yapıldı: yeni canavar eklenince eski süre sayılmaz),
+// hirhiz3dRushMax (en çok yenilen canavar). Test modunda kaydedilmez.
+import { G, toast } from './state.js?v=1.48';
+import { tf } from './i18n.js?v=1.48';
 
-export const RUSH_LIST = [1, 2, 3, 4, 5, 8, 9, 10];   // L.boss tanımlı bölümler
+export const RUSH_LIST = [1, 2, 3, 4, 5, 8, 9, 10, 11];   // L.boss tanımlı bölümler
 const TEST = new URLSearchParams(location.search).has('test');
 const getN = k => { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } };
 const setN = (k, v) => { if (TEST) return; try { localStorage.setItem(k, v); } catch (e) {} };
-export const rushRecord = () => ({ best: getN('hirhiz3dRushBest'), max: getN('hirhiz3dRushMax') });
+export const rushRecord = () => ({ best: (getN('hirhiz3dRushN') || 8) === RUSH_LIST.length ? getN('hirhiz3dRushBest') : 0, max: getN('hirhiz3dRushMax') });
 export const mmss = s => { s = Math.max(0, Math.floor(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 
 // H: { arena(id, hp)  bölümü kur, düşmanları temizle, barikatı aç, oyuncuyu meydanın girişine koy (hp: önceki can, null = tam can)
@@ -54,7 +55,7 @@ export function makeRush(H) {
         const rec = rushRecord();
         let newBest = false;
         if (R.beaten > rec.max) setN('hirhiz3dRushMax', R.beaten);
-        if (win && (!rec.best || R.t < rec.best)) { setN('hirhiz3dRushBest', Math.round(R.t)); newBest = true; }
+        if (win && (!rec.best || R.t < rec.best)) { setN('hirhiz3dRushBest', Math.round(R.t)); setN('hirhiz3dRushN', R.list.length); newBest = true; }
         H.showEnd({ win, beaten: R.beaten, total: R.list.length, t: R.t, livesLost: R.livesLost, record: rushRecord(), newBest });
     }
     let shown = '';

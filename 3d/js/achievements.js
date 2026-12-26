@@ -2,25 +2,26 @@
 // Açılanlar: hirhiz3dAch = { id: zamanDamgası }, biriken sayaçlar: hirhiz3dAchN = { ad: sayı }. Test modunda (?test=...) kaydedilmez.
 // Oyun içinden: achEvent('won', {...}) bölüm bitince (main.js showWon), achEvent('grenade') el bombası atılınca (player.js),
 // achEvent('gorillaBoss') goril modunda canavar yenilince (main.js onBossDefeated), achEvent('shop') alışverişte (dukkan.js).
-import { tr } from './i18n.js?v=1.47';
-import { playSfx } from './audio.js?v=1.47';
+import { tr } from './i18n.js?v=1.48';
+import { playSfx } from './audio.js?v=1.48';
 
 // name/desc Türkçe, ekrana çıkarken tr() ile çevrilir
 export const ACH = [
     { id: 'ilk', icon: '👣', name: 'İLK ADIM', desc: '1. bölümü bitir' },
-    { id: 'hepsi', icon: '👑', name: 'HIRHIZ EFSANESİ', desc: '10. bölümü bitir' },
+    { id: 'hepsi', icon: '👑', name: 'HIRHIZ EFSANESİ', desc: '11. bölümü bitir' },
     { id: 'cansiz', icon: '💚', name: 'KILINA DOKUNULMADI', desc: 'Bir bölümü hiç can kaybetmeden bitir' },
     { id: 'balyozcu', icon: '🔨', name: 'SADECE BALYOZ', desc: 'Normal bir bölümü hiç çay / rüşvet atmadan bitir' },
     { id: 'bombaci', icon: '💣', name: 'BOMBA USTASI', desc: 'Toplam 50 el bombası at', counter: 'grenade', goal: 50 },
     { id: 'goril', icon: '🦍', name: 'KRAL GORİL', desc: 'Goril modunda bir canavarı bitir' },
     { id: 'zor', icon: '🔥', name: 'ZOR ZAMANLAR', desc: 'ZOR seviyede bir bölümü bitir' },
-    { id: 'uc_yildiz', icon: '🌟', name: 'MÜKEMMEL', desc: '10 bölümün hepsinden 3 yıldız al' },
+    { id: 'uc_yildiz', icon: '🌟', name: 'MÜKEMMEL', desc: '11 bölümün hepsinden 3 yıldız al' },
     { id: 'bylock3', icon: '🔓', name: 'ŞİFRE CANAVARI', desc: "ByLock'u 3 yıldızla çöz" },
     { id: 'ikili', icon: '👥', name: 'YOL ARKADAŞI', desc: 'İki kişilik oyunda bir bölüm bitir' },
     { id: 'hepsini_topla', icon: '🧺', name: 'TOPLAYICI', desc: 'Bir bölümde 10/10 topla' },
     { id: 'hizli', icon: '⚡', name: 'ŞİMŞEK', desc: 'Normal bir bölümü 4 dakikanın altında bitir' },
     { id: 'esnaf', icon: '🛍️', name: 'ESNAF DOSTU', desc: 'Dükkândan ilk alışverişini yap' },
-    { id: 'kediler', icon: '🐱', name: 'MAHALLENİN KEDİLERİ', desc: '24 gizli kedinin hepsini bul' },
+    { id: 'kediler', icon: '🐱', name: 'MAHALLENİN KEDİLERİ', desc: '27 gizli kedinin hepsini bul' },
+    { id: 'karanlik', icon: '🔦', name: 'KARANLIĞA ALIŞKIN', desc: '11. bölümü hiç sigorta takmadan bitir' },
     { id: 'gorevci', icon: '📅', name: 'HER GÜN BURADA', desc: 'Üç gün üst üste günlük görevi tamamla' }
 ];
 
@@ -60,7 +61,8 @@ export function achEvent(type, d = {}) {
         else if (type === 'daily3') unlock('gorevci');
         else if (type === 'won') {
             if (d.id === 1) unlock('ilk');
-            if (d.id === 10) unlock('hepsi');
+            if (d.id === 11) unlock('hepsi');
+            if (d.id === 11 && d.collect === 0) unlock('karanlik');
             if (d.livesLost === 0) unlock('cansiz');
             if (d.normal && d.thrown === 0) unlock('balyozcu');
             if (d.hard) unlock('zor');

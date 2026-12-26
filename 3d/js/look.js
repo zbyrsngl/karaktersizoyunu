@@ -1,8 +1,10 @@
-// HIRHIZ 3D — "gerçekçi görünüm" katmanı (bölüm verisinde hq olan bölümler: 1. Gezi, 2. Vatan Caddesi, 3. Boğaz, 4. köprü, 5. Marmaris, 7. oda, 8. çiftlik, 9. dağ, 10. Saraçhane).
+// HIRHIZ 3D — "gerçekçi görünüm" katmanı (bölüm verisinde hq olan bölümler: 1. Gezi, 2. Vatan Caddesi, 3. Boğaz, 4. köprü, 5. Marmaris, 7. oda, 8. çiftlik, 9. dağ, 10. Saraçhane, 11. kesinti gecesi).
 //  • Durağan gölge: binaların ve ağaçların gölgesi güneşin gözünden bir kez büyük bir dokuya çizilir; bütün ışıklı malzemeler
 //    (karakterler de) onu okur. Oyun sırasında bedava: uzaktaki sokak da gölgeli görünür, her karede çizilen gölge yalnız hareketlilere kalır.
 //  • Gece (uNight): yol boyunca eşit aralıklı sokak lambaları ve en yakın iki polis çakarı her pikselde hesaplanır; karakterler,
 //    arabalar, binalar aynı ışığı alır (gerçek nokta ışık kullanılmaz, telefonda ucuz).
+//  • Elektrik kesintisi (uNight = 2, 11. bölüm, fener.js yönetir): her sokak lambasının açık/kapalı hâli uLampT dokusunda (32 göz: göz = lamba sırası + 14);
+//    kapalı lambanın çevresi karanlık (uDim), oyuncunun ve arkadaşının feneri (uTor*) her pikselde hesaplanır, pencereler ve tabelalar da ona bakar (lkPow).
 //  • Film tonu: parlak yerler patlamaz, renkler sıcaklaşır.
 // Öteki bölümlerde uOn = 0: görüntüleri değişmez.
 import * as THREE from '../vendor/three.module.min.js';
@@ -12,7 +14,9 @@ export const LOOK = { uOn: { value: 0 }, uStat: { value: null }, uStatM: { value
     uLampP: { value: new THREE.Vector4(18, 7.6, 5.9, 9) },      // aralık, yanlardaki x, yükseklik, z kayması
     uLampZ: { value: new THREE.Vector4(108, -240, -184, 22.5) }, // ilk ve son z; bu z'den sonra (meydan) lambaların x'i
     uLampC: { value: new THREE.Vector3(150, 92, 44) },
-    uPolP: { value: [new THREE.Vector3(0, -99, 0), new THREE.Vector3(0, -99, 0)] }, uPolC: { value: [new THREE.Vector3(), new THREE.Vector3()] } };
+    uPolP: { value: [new THREE.Vector3(0, -99, 0), new THREE.Vector3(0, -99, 0)] }, uPolC: { value: [new THREE.Vector3(), new THREE.Vector3()] },
+    uLampT: { value: null }, uDim: { value: 0.3 },   // kesinti: lambaların hâli, karanlıkta kalan dolaylı ışık
+    uTorP: { value: [new THREE.Vector3(0, -99, 0), new THREE.Vector3(0, -99, 0)] }, uTorD: { value: [new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, -1, 0)] }, uTorC: { value: [new THREE.Vector3(), new THREE.Vector3()] } };
 const world2stat = new THREE.Matrix4();
 
 // Gölge kenarı: telefonda 4, bilgisayarda 16 örnek (yumuşak kenar)
@@ -25,6 +29,9 @@ const SOFT = matchMedia('(pointer: coarse)').matches ? `    vec2 q=c.xy*uStatS-.
 `;
 const PARS = `
 uniform float uLookOn, uExpo, uNight; uniform mat4 uCamW; uniform vec4 uLampP, uLampZ; uniform vec3 uLampC, uPolP[2], uPolC[2]; uniform sampler2D uStat; uniform mat4 uStatM; uniform vec2 uStatS;
+uniform sampler2D uLampT; uniform float uDim; uniform vec3 uTorP[2], uTorD[2], uTorC[2];
+float lkLamp(float q){ return texture2D(uLampT,vec2((clamp(q,0.,19.)+.5)/32.,.5)).r; }
+float lkPow(float z){ return uNight<1.5?1.:lkLamp(floor((z-uLampP.w)/uLampP.x+.5)+14.); }   // o noktaya en yakın lamba yanıyor mu
 float lkD(vec2 p){ return dot(texture2D(uStat,p),vec4(5.9371814e-8,1.5199185e-5,.0038909912,.99609375)); }
 float lookShade(){
     if(uLookOn<.5) return 1.;
@@ -33,10 +40,12 @@ float lookShade(){
 ${SOFT}}
 vec3 lkNight(vec3 N, vec3 W){
     vec3 e=vec3(0.); float k=floor((W.z-uLampP.w)/uLampP.x);
-    for(int i=0;i<2;i++){ float z=(k+float(i))*uLampP.x+uLampP.w; if(z>uLampZ.x||z<uLampZ.y) continue; float lx=z<uLampZ.z?uLampZ.w:uLampP.y;
-        for(int s=-1;s<2;s+=2){ vec3 d=vec3(float(s)*lx,uLampP.z,z)-W; float r2=dot(d,d); d/=sqrt(r2); e+=uLampC*(max(dot(N,d),0.)*.85+.15)*smoothstep(-.35,.45,d.y)/(r2+7.); } }
-    if(W.z>22.&&abs(W.x)<9.4) e+=uLampC*.0102*exp(-(9.3-abs(W.x))*.42)*smoothstep(5.,2.,W.y);   // dükkânlardan taşan ışık
+    for(int i=0;i<2;i++){ float z=(k+float(i))*uLampP.x+uLampP.w; if(z>uLampZ.x||z<uLampZ.y) continue; float lx=z<uLampZ.z?uLampZ.w:uLampP.y, on=lkPow(z); if(on<.004) continue; if(uNight>1.5&&z<uLampZ.z) on*=4.;   // trafo merkezinin projektörleri
+        for(int s=-1;s<2;s+=2){ vec3 d=vec3(float(s)*lx,uLampP.z,z)-W; float r2=dot(d,d); d/=sqrt(r2); e+=on*uLampC*(max(dot(N,d),0.)*.85+.15)*smoothstep(-.35,.45,d.y)/(r2+7.); } }
+    if(W.z>22.&&abs(W.x)<9.4) e+=lkPow(W.z)*uLampC*.0102*exp(-(9.3-abs(W.x))*.42)*smoothstep(5.,2.,W.y);   // dükkânlardan taşan ışık
     for(int i=0;i<2;i++){ vec3 d=uPolP[i]-W; float r2=dot(d,d); d/=sqrt(r2); e+=uPolC[i]*(max(dot(N,d),0.)*.8+.2)/(r2+5.); }
+    if(uNight>1.5) for(int i=0;i<2;i++){ vec3 d=uTorP[i]-W; float r2=dot(d,d), l=max(sqrt(r2),.001); d/=l; float c=dot(-d,uTorD[i]);   // el feneri: parlak göbek, yumuşak kenar, sahibinin çevresinde hafif ışık
+        float s=smoothstep(.945,.990,c)*.70+smoothstep(.875,.945,c)*.30, w=max(dot(N,d),0.)*.45+.55*smoothstep(-.35,.15,dot(N,d)); vec3 tl=uTorC[i]*(w*s/(r2+75.)+(.45+.55*max(dot(N,d),0.))*.0016/(1.+r2*.14)); e+=tl/(1.+tl.g*.075); }
     return e;
 }
 vec3 lookTone(vec3 c){ c*=uExpo; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); return clamp(c,0.,1.); }
@@ -44,12 +53,13 @@ vec3 lookTone(vec3 c){ c*=uExpo; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); return
 // Malzemenin gölgelendiricisine durağan gölgeyi ve film tonunu ekler; extra: malzemenin kendi eki
 export function patchLook(sh) {
     sh.uniforms.uLookOn = LOOK.uOn; sh.uniforms.uStat = LOOK.uStat; sh.uniforms.uStatM = LOOK.uStatM; sh.uniforms.uStatS = LOOK.uStatS;
-    for (const k of ['uExpo', 'uNight', 'uCamW', 'uLampP', 'uLampZ', 'uLampC', 'uPolP', 'uPolC']) sh.uniforms[k] = LOOK[k];
+    for (const k of ['uExpo', 'uNight', 'uCamW', 'uLampP', 'uLampZ', 'uLampC', 'uPolP', 'uPolC', 'uLampT', 'uDim', 'uTorP', 'uTorD', 'uTorC']) sh.uniforms[k] = LOOK[k];
     sh.fragmentShader = sh.fragmentShader
         .replace('void main() {', PARS + 'void main() {')
         .replace('#include <lights_fragment_begin>', 'float lkS = lookShade();\n' + THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= lkS;'))
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-    if(uNight>.5) reflectedLight.directDiffuse += lkNight(inverseTransformDirection(normal,viewMatrix),(uCamW*vec4(-vViewPosition,1.)).xyz)*BRDF_Lambert(diffuseColor.rgb);`)
+    if(uNight>.5) reflectedLight.directDiffuse += lkNight(inverseTransformDirection(normal,viewMatrix),(uCamW*vec4(-vViewPosition,1.)).xyz)*BRDF_Lambert(diffuseColor.rgb);
+    if(uNight>1.5){ float dz=(uCamW*vec4(-vViewPosition,1.)).z, am=mix(uDim,1.,lkLamp((dz-uLampP.w)/uLampP.x+14.)); reflectedLight.indirectDiffuse*=am; reflectedLight.indirectSpecular*=am; }`)
         .replace('#include <tonemapping_fragment>', 'if(uLookOn>.5) gl_FragColor.rgb = lookTone(gl_FragColor.rgb);');
 }
 const base = function (sh) { patchLook(sh); };
@@ -90,7 +100,7 @@ export function bakeStatic(renderer, meshes, sun, bx, W, H) {
 export function rebakeStatic() { if (last && LOOK.uOn.value) bakeStatic(...last); }
 // Sahne çizilmeden hemen önce çağrılır (scene.onBeforeRender)
 export function lookFrame(camera) { LOOK.uStatM.value.multiplyMatrices(world2stat, camera.matrixWorld); LOOK.uCamW.value.copy(camera.matrixWorld); }
-export function lookOff() { LOOK.uOn.value = 0; LOOK.uNight.value = 0; LOOK.uExpo.value = 0.92; LOOK.uLampP.value.set(18, 7.6, 5.9, 9); LOOK.uLampZ.value.set(108, -240, -184, 22.5); LOOK.uLampC.value.set(150, 92, 44); LOOK.uPolC.value.forEach(c => c.set(0, 0, 0)); }
+export function lookOff() { LOOK.uOn.value = 0; LOOK.uNight.value = 0; LOOK.uExpo.value = 0.92; LOOK.uLampP.value.set(18, 7.6, 5.9, 9); LOOK.uLampZ.value.set(108, -240, -184, 22.5); LOOK.uLampC.value.set(150, 92, 44); LOOK.uPolC.value.forEach(c => c.set(0, 0, 0)); LOOK.uTorC.value.forEach(c => c.set(0, 0, 0)); LOOK.uDim.value = 0.3; }
 
 // --- YUMUŞAK KENARLI KUTU: karakterler ve süsler için (keskin küp yerine kenarları yuvarlatılmış) ---
 // Birim: her eksende 4 dilim [-1, -(1-r), (1-r), 1]; 96 köşe, 108 üçgen

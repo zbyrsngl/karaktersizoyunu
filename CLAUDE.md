@@ -23,19 +23,22 @@ Three.js tarayıcı oyunu, telefonda yatay oynanır. Oyunun kodu yalnızca `3d/`
 | 8 | Pensilvanya | `level8.js` | `ciftlik.js` | `abiler.js` | `boss_feto.js` | `outro.js` graveOutro |
 | 9 | Selo Dağda | `level9.js` | `dag.js`, `mountain.js`, `barricades.js` | `terrorists.js`, modelleri `rebels.js` | `boss_human.js` spawnSelo | `boss_human.js` seloJail |
 | 10 | Ekrem (Saraçhane) | `level10.js` | `sarachane.js` | `police.js` | `boss_human.js` spawnEkrem | `boss_human.js` ekremJail |
+| 11 | Trafo Kedisi (seçim gecesi, karanlık) | `level11.js` | `karanlik.js`; lambalar, sigortalar, el feneri `fener.js` | `kacak.js` | `boss_kedi.js`, modeli `kedi_model.js` | `outro.js` kediOutro |
 
 Eski notlarda ve bazı yorumlarda 4 ile 5 ters olabilir, doğrusu bu tablodur.
 
 **Bir bölümün başka yerde duran parçaları:**
-- Giriş hikâyesi: `story2d.js`, Grep `STORIES` ya da `// =====`. 8 ve 9. bölümü `story3d_patch.js` değiştirir.
+- Giriş hikâyesi: `story2d.js`, Grep `STORIES` ya da `// =====`. 8 ve 9. bölümü `story3d_patch.js` değiştirir, 11. bölümün hikâyesi (6 dilde `KEDI_STORY`) ve bütün görev kartlarının çizimi de oradadır.
 - Yazıların çevirisi: `i18n.js`. Anahtar Türkçe yazının kendisidir, yazıyı Grep ile ara.
+- Müzik: `levelN.js` `music` (kökteki mp3'ler). Oyuna özel iki parçayı `tools/bozkir.py` ve `tools/kedi_muzik.py` (11. bölüm) üretir.
 - Arka plandaki canlı sahneler: `levelscenes.js` (`gezi`, `aralik`, `temmuz`, `sarachane` işlevleri) ve `decor.js`.
 
 ## Ortak dosyalar (değişiklik bütün bölümleri etkiler)
 
 - `main.js` ana döngü, kamera, bölüm yükleme, menüler · `yukle.js` donmasız açılış (gölgelendiriciler arkada derlenir; yükleme ekranı `main.js` openLevel) · `state.js` paylaşılan durum `G` · `world.js` bölüm kurucu · `streets.js` baştaki mahalle ve siperler · `look.js` gölge ve ışık
 - `player.js` oyuncu · `input.js` giriş · `physics.js` çarpışma · `grenade.js` bomba · `gorilla.js` goril modu · `powerups.js` güçler
-- `enemies.js` düşman çekirdeği (can: türün `hp`'si + bölümün `tough`'u + zorluğun `foe`'su, `foeHp`) · `boss_core.js` canavar çekirdeği · `hazards.js` gaz, ateş, bomba · `halk.js` balkon halkı (sayı `RESIDENTS`, model `citizen`; bağırışlar hazır kayıt: `sfx/halk_<dil>.mp3` ve yer tablosu `halk_ses.js`, ikisini `tools/halk_sesleri.py` yazar), yoldakilerin sessiz balonları (`streetTalk`), kan, yıkılan binalar
+- `enemies.js` düşman çekirdeği (can: türün `hp`'si + bölümün `tough`'u + zorluğun `foe`'su, `foeHp`) · `boss_core.js` canavar çekirdeği · `hazards.js` gaz, ateş, bomba · `halk.js` balkon halkı (sayı `RESIDENTS`, model `citizen`; bağırışlar hazır kayıt: `sfx/halk_<dil>.mp3`, 11. bölümünkiler `sfx/halk11_<dil>.mp3`, yer tablosu `halk_ses.js`; hepsini `tools/halk_sesleri.py` yazar), yoldakilerin sessiz balonları (`streetTalk`), kan, yıkılan binalar
+- `elektrik.js` şimşek, kıvılcım, cereyanlı yer halkası (`makeVolt`), sarkan tel; şimdilik yalnız 11. bölüm kullanır
 - `models.js` karakterler · `sculpt.js` yuvarlak modeller · `fx.js` efektler · `audio.js` sesler · `util.js` araçlar
 - `net.js` iki kişilik oyun · `leaderboard.js` sıralama · `achievements.js` başarımlar · `bossrush.js` canavar koşusu · `settings.js` ayarlar paneli (kamera, sesler, titreşim, düğme boyu, solak düzen, tuş değiştirme, oyun kolunu kapatma)
 - `ogretici.js` 1. bölümün adım adım öğreticisi · `isaret.js` yerdeki gölge, hedef çerçevesi, düşmanın can çubuğu, hasar yönü, ekran dışı oklar · `kolmenu.js` menülerde kol ve oklarla gezinme
@@ -49,6 +52,7 @@ Eski notlarda ve bazı yorumlarda 4 ile 5 ters olabilir, doğrusu bu tablodur.
 - `boss_feto.js`: 8; `boss_hoca.js` (5) de ondan parça alır.
 - `kopru.js`: 5; `marmaris.js`, `tanks.js` ve `boss_darbetank.js` (4) de ondan parça alır.
 - `taksim.js`, `vatan.js`, `canyon.js`, `jets.js`: başka dünyalar da bunlardan parça alır.
+- `look.js`: karanlık bölümün (11) sokak ışığı ve fener hesabı bütün malzemelerin gölgelendiricisindedir (`lkLamp`, `lkPow`, `uNight` 2); öbür bölümlerde etkisizdir.
 
 Bunlarda dışa aktarılan (`export`) bir şeyi değiştirmeden önce kullananları Grep ile bul. Yalnız bir bölüm değişecekse ayarı o bölümün `levelN.js` dosyasına koymayı yeğle.
 
@@ -60,6 +64,8 @@ Bunlarda dışa aktarılan (`export`) bir şeyi değiştirmeden önce kullananla
 - Düşman hasarı ve puan iki kişilik oyunda ev sahibindedir (`isGuest`). Yeni önemli olay hem `netEvent` hem S durumuna (`syncGuest`) girer.
 - Düşmana ya da canavara değmek can götürmez, yalnız saldırısı götürür: gövdeler `player.js` `bumpPlayer`, büyük araçlar `boss_core.js` `shoveOut` ile iter; canavarın tepesine basınca oyuncu `flingPlayer` ile savrulur (test: `temas`). Yeni düşman ya da canavar yakında duranı da vurabilmeli, yoksa dibi güvenli köşe olur.
 - Oyun kolu yalnız `input.js` `livePads()` üzerinden okunur: takılı direksiyon, pedal ve düğme kutusu da `getGamepads()` listesinde çıkar, doğrudan okunursa oyun kendi kendine oynar (test: `direksiyon`).
+- 11. bölümde hangi sokağın aydınlık olduğu alınan sigortalardan hesaplanır (`fener.js`), ayrıca saklanmaz: DEVAM ET, tekrar deneme ve iki kişilik oyun böyle doğru kalır. Karanlıktaki düşmanın adı ve nişanı `e.lit`'e bağlıdır.
+- Kararlarını yalnız ev sahibinin verdiği canavar `netState` / `netApply` verir (örnek `boss_kedi.js`), `net.js` bunu S durumuyla taşır.
 - Yeni içe aktarmada diğerleriyle aynı `?v=` olmalı, yoksa modül iki kez yüklenir.
 - Yeni oyun yazısı 6 dile çevrilir. Eksikler: `node tools/strings3d.js --missing`.
 - Oyuna "SON / THE END" yazma, yeni bölümler gelecek.

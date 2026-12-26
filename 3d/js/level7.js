@@ -1,5 +1,5 @@
 // HIRHIZ 3D — 7. BÖLÜM: BYLOCK (şifre kırma bulmacası; bütün oyun puzzle.js'te)
-import { makePuzzleMode } from './puzzle.js?v=1.47';
+import { makePuzzleMode } from './puzzle.js?v=1.48';
 
 const mode = makePuzzleMode();
 export const LEVEL7 = {
