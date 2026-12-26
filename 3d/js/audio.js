@@ -1,7 +1,7 @@
 // HIRHIZ 3D: sesler (2D oyunun ses dosyaları kullanılır, ../sfx ve ana klasör)
 let ac = null, master = null, musicGain = null, voiceBus = null, voiceOut = null, fxBus = null, muted = false;
-import { tr, lang } from './i18n.js?v=1.48';
-import { HALK_SES, HALK_EK } from './halk_ses.js?v=1.48';
+import { tr, lang } from './i18n.js?v=1.49';
+import { HALK_SES, HALK_EK, HALK_12 } from './halk_ses.js?v=1.49';
 const BUF = {}, GAIN = {};
 // Konuşmalar: dosyalar çok farklı seviyede kaydedilmiş (bazısı -35 dB), yüklenirken aynı seviyeye getirilir
 // ve çalarken müzik kısılır (ducking).
@@ -224,6 +224,34 @@ function noise(t, dur, freq, vol, dest, type = 'bandpass') {
     if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; f.type = type; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(f); f.connect(g); g.connect(dest); s.start(t, Math.random()); s.stop(t + dur + 0.02);
 }
+// --- ARABA (12. bölüm) ---
+// Motor: her karede çağrılır, çağrı kesilince (duraklatma, menü, bölüm sonu) 0,2 saniyede kendiliğinden susar. v: hız (m/s)
+let eng = null;
+export function engine(v, { gas = false, turbo = false, air = false } = {}) {
+    if (!ac || muted) return;
+    if (!eng) {
+        const o1 = ac.createOscillator(), o2 = ac.createOscillator(), o3 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), g2 = ac.createGain(), g3 = ac.createGain(), w = ac.createBufferSource(), wf = ac.createBiquadFilter(), wg = ac.createGain();
+        o1.type = 'sawtooth'; o2.type = 'square'; o3.type = 'triangle'; f.type = 'lowpass'; f.Q.value = 1.2; g.gain.value = 0; g2.gain.value = 0.5; g3.gain.value = 0.8; o1.connect(f); o2.connect(g2); g2.connect(f); o3.connect(g3); g3.connect(f); f.connect(g); g.connect(fxBus);
+        noise(ac.currentTime, 0.01, 800, 0.0001, fxBus); w.buffer = noiseBuf; w.loop = true; wf.type = 'bandpass'; wf.frequency.value = 620; wf.Q.value = 0.5; wg.gain.value = 0; w.connect(wf); wf.connect(wg); wg.connect(fxBus); [o1, o2, o3, w].forEach(o => o.start()); eng = { o1, o2, o3, f, g, wf, wg };
+    }
+    const t = ac.currentTime, G4 = [0, 9, 18, 28, 60], k = G4.findIndex(x => v < x), i = Math.max(1, k < 0 ? 4 : k), u = (v - G4[i - 1]) / (G4[i] - G4[i - 1]), hz = (i === 1 ? 34 + u * 52 : 54 + u * (i === 4 ? 46 : 34)) * (air ? 1.25 : 1) * (turbo ? 1.12 : 1);   // vites değiştikçe devir düşer
+    const set = (p, val, c = 0.05) => { p.cancelScheduledValues(t); p.setTargetAtTime(val, t, c); }, vol = gas || turbo ? 0.074 : 0.044;
+    set(eng.o1.frequency, hz); set(eng.o2.frequency, hz * 0.5); set(eng.o3.frequency, hz * 2.01); set(eng.f.frequency, 260 + v * 16 + (gas ? 260 : 0) + (turbo ? 500 : 0)); set(eng.g.gain, vol); eng.g.gain.setTargetAtTime(0, t + 0.16, 0.06);
+    set(eng.wf.frequency, 420 + v * 16); set(eng.wg.gain, Math.min(0.11, v * v * 0.000045)); eng.wg.gain.setTargetAtTime(0, t + 0.16, 0.06);
+}
+// Korna: iki sesli; her seferinde başka bir araba
+export function horn(vol = 1) {
+    if (!ac || muted) return; const t = ac.currentTime, f = [392, 440, 349, 494][Math.random() * 4 | 0], n = Math.random() < 0.4 ? 2 : 1, d = n === 2 ? 0.13 : 0.34;
+    for (let i = 0; i < n; i++) [f, f * 1.26].forEach(h => { const o = ac.createOscillator(), g = ac.createGain(), q = ac.createBiquadFilter(), a = t + i * 0.2; o.type = 'sawtooth'; o.frequency.value = h; q.type = 'lowpass'; q.frequency.value = 1900; g.gain.setValueAtTime(0.001, a); g.gain.linearRampToValueAtTime(0.07 * vol, a + 0.015); g.gain.setValueAtTime(0.07 * vol, a + d); g.gain.linearRampToValueAtTime(0.001, a + d + 0.05); o.connect(q); q.connect(g); g.connect(fxBus); o.start(a); o.stop(a + d + 0.07); });
+}
+// Lastik cıyaklaması
+export function screech(vol = 1) { if (!ac || muted) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(960 + Math.random() * 240, t); o.frequency.linearRampToValueAtTime(820, t + 0.2); g.gain.setValueAtTime(0.055 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.24); o.connect(g); g.connect(fxBus); o.start(t); o.stop(t + 0.25); noise(t, 0.2, 2300, 0.2 * vol, fxBus); }
+// Gişe bipi: k perdeyi değiştirir
+export function chime(k = 1) { if (!ac || muted) return; const t = ac.currentTime; [[1175, 0], [1568, 0.09]].forEach(([f, a]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = f * k; g.gain.setValueAtTime(0.05, t + a); g.gain.setValueAtTime(0.05, t + a + 0.07); g.gain.exponentialRampToValueAtTime(0.001, t + a + 0.16); o.connect(g); g.connect(fxBus); o.start(t + a); o.stop(t + a + 0.17); }); }
+// Çarpma: gövde gümlemesi, sac ve cam
+export function crash(vol = 1) { if (!ac || muted) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.22); g.gain.setValueAtTime(0.5 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3); o.connect(g); g.connect(fxBus); o.start(t); o.stop(t + 0.31); noise(t, 0.22, 700, 0.55 * vol, fxBus, 'lowpass'); noise(t + 0.02, 0.35, 4200, 0.16 * vol, fxBus, 'highpass'); clang(0.22 * vol, Math.random()); }
+// Fatura yazıcısı: iğne vuruşlu cızırtı ve satır sonları
+export function printer(dur = 3) { if (!ac || muted) return; const t = ac.currentTime; for (let a = 0; a < dur; a += 0.058) noise(t + a, 0.034, 2600 + (Math.floor(a / 0.4) % 2) * 700, 0.42, fxBus); for (let a = 0.38; a < dur; a += 0.4) noise(t + a, 0.07, 900, 0.5, fxBus, 'lowpass'); }
 // --- ELEKTRİK (11. bölüm) ---
 // Kıvılcım: 100 Hz'le kesilen cızırtı (hoparlörde ark sesi)
 export function zap(vol = 1, dur = 0.35) {
@@ -270,10 +298,10 @@ export function splatSound(vol = 1) {
     if (!ac || muted) return; const t = ac.currentTime; noise(t, 0.13, 900, 0.5 * vol, fxBus, 'lowpass');
     const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.1); g.gain.setValueAtTime(0.22 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13); o.connect(g); g.connect(fxBus); o.start(t); o.stop(t + 0.14);
 }
-// --- BALKON HALKI: hazır kayıtlar (sfx/halk_<dil>.mp3, 11. bölümünkiler halk11_<dil>.mp3; hangi söz nerede: halk_ses.js; hepsini tools/halk_sesleri.py yazar) ---
+// --- BALKON HALKI: hazır kayıtlar (sfx/halk_<dil>.mp3, 11. bölümünkiler halk11_<dil>.mp3, 12. bölümün trafiğindekiler halk12_<dil>.mp3; hangi söz nerede: halk_ses.js; hepsini tools/halk_sesleri.py yazar) ---
 // Eskiden sözleri cihazın kendi konuşma sesi okuyordu: telefon o okurken oyunun bütün sesini kısıyor, o dilde iyi sesi olmayan cihazda söz
 // anlaşılmıyordu. Artık herkes aynı kayıtları duyar; uzaklık sesi kısmaz, aynı anda tek kişi bağırır, karakterlerin konuşması bölünmez.
-const BANKS = [{ T: HALK_SES, file: 'halk' }, { T: HALK_EK, file: 'halk11' }], crowd = { src: null, g: null };   // ikincisi yalnız 11. bölümde iner
+const BANKS = [{ T: HALK_SES, file: 'halk' }, { T: HALK_EK, file: 'halk11' }, { T: HALK_12, file: 'halk12' }], crowd = { src: null, g: null };   // ikincisi yalnız 11., üçüncüsü yalnız 12. bölümde iner
 let talkEnd = 0;   // konuşan karakterin sözü ne zaman bitiyor (ses saati)
 export function loadCrowd(i = 0) {   // yalnız oyunun dili indirilir
     const B = BANKS[i], l = B.T[lang] ? lang : 'tr';
@@ -284,7 +312,7 @@ export function loadCrowd(i = 0) {   // yalnız oyunun dili indirilir
 }
 // Döner: sözün süresi (sn); 0: ses çalınamıyor (kapalı ya da kayıt inmedi); -1: şu an başkası konuşuyor, biraz sonra yeniden dene
 export function shout(text, { woman = false, seed = 0 } = {}) {
-    const n = BANKS.findIndex(b => b.T.lines.includes(text));
+    const n = BANKS.findIndex(b => (b.T.lines || []).includes(text));
     if (!ac || muted || n < 0) return 0;
     loadCrowd(n);
     const now = ac.currentTime, B = BANKS[n], V = B.T[B.lang], i = B.T.lines.indexOf(text);

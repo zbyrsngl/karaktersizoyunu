@@ -7,10 +7,10 @@
 //  • vurulup ayakta kalan düşmanın başının üstünde birkaç saniye can çubuğu
 // main.js updateCamera her karede updateMarks çağırır. Çerçeve, yay, oklar ve can çubuğu ayarlardan kapanır (settings.js 'marks').
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.48';
-import { SET } from './settings.js?v=1.48';
-import { canvasTex, angDiff } from './util.js?v=1.48';
-import { groundAt, segHitsBox } from './physics.js?v=1.48';
+import { G } from './state.js?v=1.49';
+import { SET } from './settings.js?v=1.49';
+import { canvasTex, angDiff } from './util.js?v=1.49';
+import { groundAt, segHitsBox } from './physics.js?v=1.49';
 
 const $ = id => document.getElementById(id);
 const MAX = 40, GAP = 0.035;   // en çok düşman lekesi; zeminden yükseklik (titreşmesin)

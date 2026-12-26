@@ -4,9 +4,9 @@
 //     kırılan tuğlalar sıra numarasıyla tutulur (dünya her açılışta aynı kurulur). Dünya değişmişse (yeni sürüm) kayıt atılır.
 //  2. İlerleme kodu: yıldızlar, rekorlar, başarımlar, kasa ve kıyafetler tek satır yazı olur; başka cihazda yapıştırılınca ya da bağlantıyla
 //     açılınca oradakiyle birleşir (büyük olan kalır, hiçbir şey silinmez). Panel: #move (ayarlardan 💾).
-import { G, DIFFS } from './state.js?v=1.48';
-import { tr, tf, numFmt } from './i18n.js?v=1.48';
-import { grenadeMax } from './grenade.js?v=1.48';
+import { G, DIFFS } from './state.js?v=1.49';
+import { tr, tf, numFmt } from './i18n.js?v=1.49';
+import { grenadeMax } from './grenade.js?v=1.49';
 
 const Q = new URLSearchParams(location.search), TEST = Q.get('test');
 const $ = id => document.getElementById(id);
@@ -35,7 +35,7 @@ export function saveRun(force) {
 export const clearRun = lv => { if ((!TEST || TEST === 'devam') && (!lv || json(RUN).lv === lv)) put(RUN, null); };
 export function savedRun() {
     const s = json(RUN, null); if (s) for (const k of ['lv', 'k', 'sc', 'cp', 'b']) s[k] = Math.max(0, Math.floor(+s[k]) || 0);
-    return s && s.lv >= 1 && s.lv <= 11 && DIFFS[s.d] && Array.isArray(s.n) && Array.isArray(s.e) && Array.isArray(s.it) && Array.isArray(s.br) ? s : null;
+    return s && s.lv >= 1 && s.lv <= 12 && DIFFS[s.d] && Array.isArray(s.n) && Array.isArray(s.e) && Array.isArray(s.it) && Array.isArray(s.br) ? s : null;
 }
 // Bölüm yeni kurulmuşken (resetLevel sonrası) kaydı uygular; uymuyorsa false. Oyuncunun yerini main.js seçer (retry ile aynı kural)
 export function applyRun(s) {
@@ -57,7 +57,7 @@ export function applyRun(s) {
 }
 
 // --- 2. İLERLEME KODU ---
-const N = 11, num = k => Math.max(0, Math.floor(+get(k) || 0));
+const N = 12, num = k => Math.max(0, Math.floor(+get(k) || 0));
 const sum = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 1679616).toString(36).padStart(4, '0'); };   // kopyalarken eksik kalan kodu yakalar
 export function exportCode() {
     const lv = [...Array(N)].map((_, i) => i + 1), d = {

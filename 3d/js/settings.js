@@ -2,12 +2,12 @@
 // Değerler SET'te durur; kim okur: kamera (main.js updateCamera), sesler (audio.js setVolumes), sarsıntı ve titreşim (fx.js shake.on,
 // haptic.on), dokunmatik düğme boyu ve solak düzen (style.css --pb, body.lefty). Yeni ayar: DEF'e değer, SLIDERS ya da SWITCHES'a satır,
 // applySettings()'e etkisi. Alttaki düğmeler: öğretici (main.js G.playTeach), tuş değiştirme (bu dosyada, input.js bindKey), ilerlemeyi taşıma (kayit.js).
-import { tr, lang } from './i18n.js?v=1.48';
-import { setVolumes, playSfx, shout, unlockAudio } from './audio.js?v=1.48';
-import { shake, haptic, buzz } from './fx.js?v=1.48';
-import { input, KEYS, keyLabel, bindKey, captureKey, padSeen } from './input.js?v=1.48';
-import { G } from './state.js?v=1.48';
-import { esc } from './util.js?v=1.48';
+import { tr, lang } from './i18n.js?v=1.49';
+import { setVolumes, playSfx, shout, unlockAudio } from './audio.js?v=1.49';
+import { shake, haptic, buzz } from './fx.js?v=1.49';
+import { input, KEYS, keyLabel, bindKey, captureKey, padSeen } from './input.js?v=1.49';
+import { G } from './state.js?v=1.49';
+import { esc } from './util.js?v=1.49';
 
 const KEY = 'hirhiz3dAyar';
 const DEF = { dyn: true, portrait: false, sens: 1, music: 1, fx: 1, voice: 1, btn: 1, invert: false, follow: true, marks: true, lefty: false, shake: true, haptic: true, pad: true };

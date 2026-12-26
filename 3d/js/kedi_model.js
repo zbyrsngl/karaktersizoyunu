@@ -2,8 +2,8 @@
 // Uzuv başına tek ağ. Tüy dokusu, cereyan parıltısı (uAura) ve kurum (uSoot) gölgelendiricide; sırttaki tüyler şarjla dikilir.
 // poseKedi: durumlardan gelen istekleri (çömelme, sallanma, pençe, serilme, oturma…) yumuşatarak eklemlere dağıtır.
 import * as THREE from '../vendor/three.module.min.js';
-import { patchLook } from './look.js?v=1.48';
-import { damp, clamp } from './util.js?v=1.48';
+import { patchLook } from './look.js?v=1.49';
+import { damp, clamp } from './util.js?v=1.49';
 
 const FUR = '#7d5c38', DARK = '#2a1a0e', LIGHT = '#a4845a', WHITE = '#d2bf9c', PINK = '#c4766c';
 const BALL = new THREE.SphereGeometry(1, 26, 18), CONE = new THREE.ConeGeometry(1, 1, 12), CYL = new THREE.CylinderGeometry(1, 1, 1, 8), TUFT = new THREE.ConeGeometry(1, 1, 5, 1);

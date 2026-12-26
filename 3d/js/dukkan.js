@@ -4,13 +4,13 @@
 // Geliştirmeler state.js UP'a yazılır; can, bomba gibi şeyler bölüm başlarken / yeniden denerken geçerli olur. Dünya sıralamasının
 // puanını değiştirmez. Görünüşler kiyafet.js'te. Oyuncunun ayrıca kapatabilmesi için alınan geliştirmeler açılır kapanır.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, UP } from './state.js?v=1.48';
-import { tr, tf, numFmt } from './i18n.js?v=1.48';
-import { playSfx, unlockAudio } from './audio.js?v=1.48';
-import { buildHirhiz } from './models.js?v=1.48';
-import { HATS, CAPES, SUITS, HAMMERS, dress, waveCape } from './kiyafet.js?v=1.48';
-import { faceCamera } from './player.js?v=1.48';
-import { achEvent } from './achievements.js?v=1.48';
+import { G, UP } from './state.js?v=1.49';
+import { tr, tf, numFmt } from './i18n.js?v=1.49';
+import { playSfx, unlockAudio } from './audio.js?v=1.49';
+import { buildHirhiz } from './models.js?v=1.49';
+import { HATS, CAPES, SUITS, HAMMERS, dress, waveCape } from './kiyafet.js?v=1.49';
+import { faceCamera } from './player.js?v=1.49';
+import { achEvent } from './achievements.js?v=1.49';
 
 const Q = new URLSearchParams(location.search), TEST = Q.has('test');
 const $ = id => document.getElementById(id);

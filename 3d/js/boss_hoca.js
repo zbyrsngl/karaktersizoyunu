@@ -3,18 +3,18 @@
 // saldırıdan sonra soluklanırken alır (★ ★). Saldırılar: 1 DOLAR yaylımı · baston darbesi (dalga) · bastonla hücum · havadan çakılma ·
 // son evrede yukarıdan yağan dev tesbih taneleri. Üç evre: her evrede hızlanır.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff, toast, addScore } from './state.js?v=1.48';
-import { playSfx, playVoice, talking, beep } from './audio.js?v=1.48';
-import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.48';
-import { hurtPlayer, bumpPlayer, blockFx, flingPlayer } from './player.js?v=1.48';
-import { makeRing, blast } from './hazards.js?v=1.48';
-import { walkPose } from './models.js?v=1.48';
-import { groundAt, moveBody } from './physics.js?v=1.48';
-import { mat, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=1.48';
-import { ARENA } from './world.js?v=1.48';
-import { showBossBar, setBossBar } from './boss_core.js?v=1.48';
-import { buildFeto, volley, sayBismillah, TILT } from './boss_feto.js?v=1.48';
-import { layBlood, halkSmoke } from './halk.js?v=1.48';
+import { G, diff, toast, addScore } from './state.js?v=1.49';
+import { playSfx, playVoice, talking, beep } from './audio.js?v=1.49';
+import { burst, floatText, spawnFx, addTrauma, bossHit } from './fx.js?v=1.49';
+import { hurtPlayer, bumpPlayer, blockFx, flingPlayer } from './player.js?v=1.49';
+import { makeRing, blast } from './hazards.js?v=1.49';
+import { walkPose } from './models.js?v=1.49';
+import { groundAt, moveBody } from './physics.js?v=1.49';
+import { mat, textSprite, disposeSprite, dampAngle, clamp, rand } from './util.js?v=1.49';
+import { ARENA } from './world.js?v=1.49';
+import { showBossBar, setBossBar } from './boss_core.js?v=1.49';
+import { buildFeto, volley, sayBismillah, TILT } from './boss_feto.js?v=1.49';
+import { layBlood, halkSmoke } from './halk.js?v=1.49';
 
 const TOP = 1.95, GR = 30, BODY = { r: 0.4, h: 1.9 };
 function build() {

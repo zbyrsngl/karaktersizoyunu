@@ -2,8 +2,9 @@
 # Sesler ücretsiz Piper seslerinden bir kez üretilir; oyun hazır kaydı çalar, böylece her cihazda aynı ve anlaşılır duyulur.
 #
 #   pip install piper-tts sherpa-onnx pyworld numpy scipy      (ffmpeg de gerekli)
-#   python -I tools/halk_sesleri.py SESLER_KLASORU [--dil tr] [--deneme 4] [--ek]
-#   --ek: 11. bölümün sözleri (LINES_EK) → sfx/halk11_<dil>.mp3 ve halk_ses.js HALK_EK; eski kayıtlara dokunmaz, yalnız o bölümde iner.
+#   python -I tools/halk_sesleri.py SESLER_KLASORU [--dil tr] [--deneme 4] [--bolum 11]
+#   --bolum: yalnız o bölümde inen ek sözler (BANKS): 11 → sfx/halk11_<dil>.mp3 ve halk_ses.js HALK_EK; 12 (trafiktekiler) → sfx/halk12_<dil>.mp3 ve HALK_12.
+#            Öbür kayıtlara dokunmaz.
 #
 # SESLER_KLASORU: https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models adresindeki vits-piper-* paketleri (VOICES listesindekiler)
 # ve seçim için sherpa-onnx-whisper-small. Her söz birkaç kez üretilir; hem sessizde hem müzik gibi bir gürültü altında Whisper'ın en doğru
@@ -18,6 +19,9 @@ LANGS = ['tr', 'en', 'fr', 'nl', 'de', 'ru']
 LINES = ['Senin doğduğun güne lanet olsun!', 'Yuh sana, yuh!', 'Hırsız var!', 'Defol git mahallemizden!',
          'Allah seni bildiği gibi yapsın!', 'Utan, utan!', 'Al sana yumurta!', 'Al sana domates!']
 LINES_EK = ['Elektrik geldi!', 'Trafoya kedi girmiş!', 'Mumları yakın, sayım sürüyor!']
+LINES_12 = ['Önüne bak, önüne!', 'Burası bedava yol, köprüden git!', 'Sıraya gir, sıraya!', 'Çakarı yakan geçiyor!', 'Makam arabasıymış, bak sen!']
+# bölüm: (sözler, dosya adı, halk_ses.js'teki tablo)
+BANKS = {0: (LINES, 'halk', 'HALK_SES'), 11: (LINES_EK, 'halk11', 'HALK_EK'), 12: (LINES_12, 'halk12', 'HALK_12')}
 # Balonda bir kez yazan kısa söz, seslendirilirken iki kez bağrılır (tek başına çok kısa kalıyor)
 SPOKEN = {'Hırsız var!': 'Hırsız var, hırsız var!', 'Defol git mahallemizden!': 'Defol, defol git mahallemizden!'}
 # dil: [(ad, Piper sesi (+ ile yedeği: ilki sözü anlaşılır söyleyemezse), perde (Hz), ağız boşluğu katı)]. Adı m ile başlayan erkek, f ile başlayan kadın. Bağıran insanın perdesi yüksektir:
@@ -136,21 +140,21 @@ def main():
     ap.add_argument('base')
     ap.add_argument('--dil', nargs='*', default=LANGS)
     ap.add_argument('--deneme', type=int, default=4)
-    ap.add_argument('--ek', action='store_true')
+    ap.add_argument('--bolum', type=int, default=0, choices=list(BANKS))
     a = ap.parse_args()
-    lines, file = (LINES_EK, 'halk11') if a.ek else (LINES, 'halk')
+    lines, file, key = BANKS[a.bolum]
     import sherpa_onnx as so
     from piper_tts import PiperVoice, SynthesisConfig
     T = texts(lines)
     enc = find(a.base, 'small-encoder.int8.onnx')
     table_path = os.path.join(ROOT, '3d', 'js', 'halk_ses.js')
-    tables = {'HALK_SES': {}, 'HALK_EK': {}}
+    tables = {b[2]: {} for b in BANKS.values()}
     if os.path.exists(table_path):
         src = open(table_path, encoding='utf-8').read()
         for k in tables:
             m = re.search(k + r' = (\{.*?\});\n', src, re.S)
             tables[k] = json.loads(m.group(1)) if m else {}
-    table = tables['HALK_EK' if a.ek else 'HALK_SES']
+    table = tables[key]
     table['lines'] = lines
     for lang in a.dil:
         rec = so.OfflineRecognizer.from_whisper(encoder=enc, decoder=enc.replace('encoder', 'decoder'), tokens=enc.replace('encoder.int8.onnx', 'tokens.txt'), language=lang, task='transcribe', num_threads=2)
@@ -202,7 +206,7 @@ def main():
         def body(t):
             return json.dumps({k: t[k] for k in ['lines', *LANGS] if k in t}, ensure_ascii=False).replace('], "', '],\n    "').replace('}, "', '},\n  "')
         open(table_path, 'w', encoding='utf-8').write(
-            '// HIRHIZ 3D: balkon halkının hazır kayıtları (HALK_SES: sfx/halk_<dil>.mp3; HALK_EK: 11. bölümün sözleri, sfx/halk11_<dil>.mp3).\n'
+            '// HIRHIZ 3D: balkon halkının hazır kayıtları (HALK_SES: sfx/halk_<dil>.mp3; HALK_EK: 11. bölümün sözleri, sfx/halk11_<dil>.mp3; HALK_12: 12. bölümde trafiktekiler, sfx/halk12_<dil>.mp3).\n'
             '// Bu dosyayı tools/halk_sesleri.py yazar, elle değiştirme. Her ses (m: erkek, f: kadın) için lines sırasıyla [başlangıç, süre] saniye.\n'
             + ''.join(f'export const {k} = {body(t)};\n' for k, t in tables.items()))
 

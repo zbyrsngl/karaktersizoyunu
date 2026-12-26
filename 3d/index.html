@@ -17,7 +17,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="../resimler/ikon/favicon-32.png?i=2">
     <link rel="apple-touch-icon" href="../resimler/ikon/apple-touch-icon.png?i=2">
     <title>HIRHIZ 3D</title>
-    <link rel="stylesheet" href="style.css?v=1.48">
+    <link rel="stylesheet" href="style.css?v=1.49">
     <link rel="modulepreload" href="vendor/three.module.min.js">
 </head>
 <body class="in-menu">
@@ -38,6 +38,8 @@
         <div class="hud-row" id="rush-time">⏱ 00:00</div>
     </div>
 </div>
+<!-- 12. bölüm: hız ve çakar göstergesi (js/surus.js) -->
+<div id="drive"><div class="dr-num"><b id="dr-kmh">0</b><i data-t="km/sa">km/sa</i></div><div class="dr-track"><div id="dr-fill"></div><span data-t="ÇAKAR">ÇAKAR</span></div></div>
 <div id="battery" hidden><span>📱</span><div class="bat-track"><div id="bat-fill"></div><b id="bat-text">%100</b></div></div>
 <div id="boss-bar" hidden><div class="boss-name">TOMA</div><div class="boss-track"><div id="boss-fill"></div></div></div>
 <div id="cross"></div>
@@ -128,6 +130,18 @@
             <p id="won-cash" class="small gold" hidden></p>
         </div>
         <div id="won-lb" class="lb-box" hidden></div>
+        <!-- sıradaki bölümün duyurusu, kapalı durur (main.js SOON) -->
+        <div id="won-teaser" hidden><svg viewBox="0 0 104 84" aria-hidden="true"><g class="tz-body">
+            <path d="M73 70 82 55l8 5 9-27M91 36l9-5 3 10" fill="none" stroke="#f97316" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M50 13C44 2 58-3 60 6" fill="none" stroke="#d6a35c" stroke-width="2" stroke-linecap="round"/>
+            <g fill="#1c1510" stroke="#f59e0b" stroke-width="2.2" stroke-linejoin="round">
+                <path d="M0-14 9-5v17H-9V-5z" transform="translate(13 44) rotate(-38)"/><path d="M0-11 7-4v13H-7V-4z" transform="translate(22 66) rotate(-72)"/>
+                <path d="M50 6 77 29v51l-6.75-6-6.75 6-6.75-6-6.75 6-6.75-6-6.75 6-6.75-6L23 80V29z"/>
+            </g>
+            <circle cx="50" cy="17" r="3" fill="#f59e0b"/><circle cx="9.3" cy="39.5" r="1.7" fill="#f59e0b"/><text x="50" y="35" font-family="Arial, sans-serif" font-size="13" font-weight="900" text-anchor="middle" fill="#f59e0b">₺</text>
+            <g class="tz-eyes"><path d="M30 37l16 7a8.5 8.5 0 0 1-16 1.5z" fill="#fde047"/><path d="M70 37l-16 7a8.5 8.5 0 0 0 16 1.5z" fill="#fde047"/><circle cx="38.5" cy="45" r="2.4" fill="#7f1d1d"/><circle cx="61.5" cy="45" r="2.4" fill="#7f1d1d"/></g>
+            <path d="M33 59l4.25 5 4.25-5 4.25 5 4.25-5 4.25 5 4.25-5 4.25 5 4.25-5" fill="none" stroke="#fde047" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+        </g></svg><p><small>🔒 <span id="tz-no">13. BÖLÜM</span></small><b id="tz-name">ENFLASYON CANAVARI</b></p><i id="tz-tag">PEK YAKINDA</i></div>
         <button id="next" class="big">2. BÖLÜME GEÇ</button>
         <button id="again" class="mid" data-t="TEKRAR OYNA">TEKRAR OYNA</button>
         <div class="row"><button class="chip" id="won-share" type="button" data-t="📤 PAYLAŞ">📤 PAYLAŞ</button><button class="chip shop-btn" type="button">🛒</button><button class="chip to-menu" data-t="ANA MENÜ">ANA MENÜ</button></div>
@@ -186,17 +200,17 @@
 
 <div id="story"><canvas id="story-canvas"></canvas><button id="story-skip" type="button"></button></div>
 
-<script src="js/boot.js?v=1.48"></script>
-<script src="../js/fx_sheets.js?v=1.48"></script>
+<script src="js/boot.js?v=1.49"></script>
+<script src="../js/fx_sheets.js?v=1.49"></script>
 <!-- Bölüm başı hikâyeleri (diller + arka plan yazıları + oynatıcı): js/story3d.js kullanır -->
-<script src="../js/i18n.js?v=1.48"></script>
-<script src="../js/bgtext.js?v=1.48"></script>
-<script src="js/story3d_shim.js?v=1.48"></script>
-<script src="js/story2d.js?v=1.48"></script>
-<script src="js/story3d_patch.js?v=1.48"></script>
+<script src="../js/i18n.js?v=1.49"></script>
+<script src="../js/bgtext.js?v=1.49"></script>
+<script src="js/story3d_shim.js?v=1.49"></script>
+<script src="js/story2d.js?v=1.49"></script>
+<script src="js/story3d_patch.js?v=1.49"></script>
 <!-- dünya sıralamasının adresi: js/leaderboard.js okur -->
-<script src="../js/lb_url.js?v=1.48"></script>
-<script src="../js/pwa.js?v=1.48"></script>
-<script type="module" src="js/main.js?v=1.48" onerror="bootFail('net')"></script>
+<script src="../js/lb_url.js?v=1.49"></script>
+<script src="../js/pwa.js?v=1.49"></script>
+<script type="module" src="js/main.js?v=1.49" onerror="bootFail('net')"></script>
 </body>
 </html>

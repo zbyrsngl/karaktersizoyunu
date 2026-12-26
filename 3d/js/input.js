@@ -5,7 +5,7 @@
 // Telefon: ekranın solunda parmak nereye değerse orada oyun kolu açılır; sağda sürükleyince kamera döner; düğmeler sağ altta (solak düzende ters: input.lefty)
 // Oyun kolu (PS / Xbox, standart düzen): sol çubuk yürü, sağ çubuk kamera, ✕ zıpla, ○ balyoz, □/R2 çay, △/L2 kalkan, L1 el bombası, R1 goril, L3 hızlı koş,
 //  R3 ya da yön tuşu aşağı yuvarlan, Start duraklat. Menülerde yön tuşları / sol çubuk gezer, ✕ seçer, ○ geri (input.nav, padOk, padBack: kolmenu.js)
-import { tr } from './i18n.js?v=1.48';
+import { tr } from './i18n.js?v=1.49';
 export const input = {
     mx: 0, my: 0,                 // hareket (-1..1), my +1 = ileri
     camDX: 0, camDY: 0,           // bu karedeki kamera dönüşü (piksel)
@@ -13,6 +13,7 @@ export const input = {
     hammerPressed: false, throwPressed: false, grenadePressed: false, gorillaPressed: false, rollPressed: false, skipPressed: false, shieldHeld: false, sprint: false,
     pausePressed: false, restartPressed: false,
     touch: false, camTouched: 0,  // son kamera dokunuşundan beri geçen süre (otomatik takip için)
+    throwHeld: false, drive: false, gas: 0, brake: 0,   // atış düğmesi basılı mı; araba bölümü (12): kolun R2'si gaz, L2'si fren olur
     lefty: false,                 // solak düzen: oyun kolu sağda, düğmeler solda (settings.js)
     pad: false, padOk: false, padBack: false, padStart: false,   // oyun kolu kullanılıyor mu; menüler için ✕, ○ ve Start basışları (main.js her kare siler)
     padOff: false, padAt: -1,     // kol ayarlardan kapatıldı mı; kullanılan kolun listedeki yeri (titreşim yalnız ona gider)
@@ -74,7 +75,7 @@ export function initInput(canvas, anyInput) {
         keys.delete(e.code);
         if (actOf(e.code) === 'jump') input.jumpHeld = false;
     });
-    addEventListener('blur', () => { keys.clear(); input.jumpHeld = false; mouseShield = false; away = true; });
+    addEventListener('blur', () => { keys.clear(); input.jumpHeld = false; mouseShield = mouseThrow = false; away = true; });
     addEventListener('focus', () => { away = false; });
     document.addEventListener('visibilitychange', () => { if (document.hidden) dropTouch(); });
 
@@ -83,10 +84,10 @@ export function initInput(canvas, anyInput) {
         if (input.touch) return;
         clearPad();
         if (document.pointerLockElement !== canvas) { if (anyInput && anyInput()) canvas.requestPointerLock?.(); return; }
-        if (e.button === 0) input.throwPressed = true;   // sol tık: çay at (nişanlı)
+        if (e.button === 0) { input.throwPressed = true; mouseThrow = true; }   // sol tık: çay at (nişanlı)
         if (e.button === 2) mouseShield = true;
     });
-    addEventListener('mouseup', e => { if (e.button === 2) mouseShield = false; });
+    addEventListener('mouseup', e => { if (e.button === 2) mouseShield = false; if (e.button === 0) mouseThrow = false; });
     canvas.addEventListener('contextmenu', e => e.preventDefault());
     addEventListener('mousemove', e => {
         if (document.pointerLockElement === canvas) { input.camDX += e.movementX; input.camDY += e.movementY; if (e.movementX || e.movementY) clearPad(); }
@@ -95,12 +96,12 @@ export function initInput(canvas, anyInput) {
     initTouch(canvas);
     if (matchMedia('(pointer: coarse)').matches) setTouch();   // telefon ve tablet: düğmeler ilk dokunuşu beklemeden görünsün
 }
-let mouseShield = false;
+let mouseShield = false, mouseThrow = false;
 export function releasePointer() { if (document.pointerLockElement) document.exitPointerLock?.(); }
 
 // --- DOKUNMATİK ---
 const joy = { id: null, ox: 0, oy: 0, x: 0, y: 0 }, look = { id: null, x: 0, y: 0 };
-let touchShield = false;
+let touchShield = false, touchThrow = false;
 function initTouch(canvas) {
     const base = document.getElementById('joy'), knob = document.getElementById('joy-knob');
     const R = 60;
@@ -145,7 +146,7 @@ function initTouch(canvas) {
     btn('b-jump', () => { clearTimeout(jumpUpTimer); jumpDownAt = performance.now(); input.jumpPressed = true; input.jumpHeld = true; },
         () => { clearTimeout(jumpUpTimer); jumpUpTimer = setTimeout(() => { input.jumpHeld = false; }, Math.max(0, 220 - (performance.now() - jumpDownAt))); });
     btn('b-hammer', () => { input.hammerPressed = true; });
-    btn('b-bribe', () => { input.throwPressed = true; });
+    btn('b-bribe', () => { input.throwPressed = true; touchThrow = true; }, () => { touchThrow = false; });
     btn('b-grenade', () => { input.grenadePressed = true; });
     btn('b-gorilla', () => { input.gorillaPressed = true; });
     btn('b-roll', () => { input.rollPressed = true; });
@@ -158,7 +159,7 @@ function setTouch() {
 function clearTouch() {
     if (!input.touch) return;
     input.touch = false; document.body.classList.remove('touch');
-    dropTouch(); touchShield = false;
+    dropTouch(); touchShield = touchThrow = false;
 }
 function dropTouch() { joy.id = look.id = null; joy.x = joy.y = 0; document.getElementById('joy').classList.remove('on'); }
 
@@ -169,7 +170,7 @@ function dropTouch() { joy.id = look.id = null; joy.x = joy.y = 0; document.getE
 const PAD_DZ = 0.25, NOT_PAD = /wheel|racing|pedal|moza|fanatec|hotas|button.?box/i;   // ölü bölge: eskiyen çubuklar bırakılınca 0,2 kadar yanda durabilir
 const devs = new Map();   // aygıt → { ok: kol mu, mid: [sol, sağ] çubuk ortada görüldü mü, prev: önceki okumadaki düğmeler }
 const padKey = g => g.index + '|' + g.id;
-let padOn = '', padShield = false, padSprint = false, away = false;   // padOn: en son kullanılan kol; away: başka pencere önde
+let padOn = '', padShield = false, padThrow = false, padSprint = false, away = false;   // padOn: en son kullanılan kol; away: başka pencere önde
 function setPad() { if (!input.pad) { input.pad = true; document.body.classList.add('pad'); } }
 function clearPad() { if (input.pad) { input.pad = false; document.body.classList.remove('pad'); } }
 // Ölü bölge: 0,9'da tam hız
@@ -206,21 +207,24 @@ function readPad() {
     if (away && document.hasFocus()) away = false;
     const L = livePads(), off = input.padOff || away, q = off ? null : L.find(o => o.act && o.k === padOn) || L.find(o => o.act) || L.find(o => o.k === padOn) || L[0];   // birden çok kol: oynanan
     for (const o of L) if (o !== q) o.s.prev = o.now;
-    if (!q) { if (input.padOff) clearPad(); padShield = padSprint = false; navDir = ''; return [0, 0]; }
+    if (!q) { if (input.padOff) clearPad(); padShield = padThrow = padSprint = false; input.gas = input.brake = 0; navDir = ''; return [0, 0]; }
     const now = q.now, padPrev = q.s.prev, down = i => !!now[i], edge = i => !!now[i] && !padPrev[i], [lx, ly] = q.l, [rx, ry] = q.r;
     if (q.act) { setPad(); padOn = q.k; input.padAt = q.g.index; }
     if (edge(0)) { input.jumpPressed = true; input.jumpHeld = true; input.padOk = true; }
     else if (!down(0) && padPrev[0]) input.jumpHeld = false;
     if (edge(1)) { input.hammerPressed = true; input.padBack = true; }
     if (edge(11) || edge(13)) input.rollPressed = true;
-    if (edge(2) || edge(7)) input.throwPressed = true;
+    if (edge(2) || (edge(7) && !input.drive)) input.throwPressed = true;
+    padThrow = down(2) || (down(7) && !input.drive);
+    const trig = i => { const b = q.g.buttons[i]; return b ? Math.max(b.value || 0, b.pressed ? 1 : 0) : 0; };
+    input.gas = input.drive ? trig(7) : 0; input.brake = input.drive ? trig(6) : 0;
     if (edge(4)) input.grenadePressed = true;
     if (edge(5)) input.gorillaPressed = true;
     if (edge(8)) input.skipPressed = true;   // Select
     if (edge(9)) { input.pausePressed = true; input.padStart = true; }
     if (edge(10)) padSprint = !padSprint;   // L3: hızlı koş; çubuk bırakılınca biter
     if (!lx && !ly) padSprint = false;
-    padShield = down(3) || down(6);
+    padShield = down(3) || (down(6) && !input.drive);
     input.camDX += rx * 14; input.camDY += ry * 14;   // fareden yavaş, dokunmatikten akıcı
     // menüde gezinme: basılı tutunca yineler
     const nx = (down(15) ? 1 : 0) - (down(14) ? 1 : 0) || (Math.abs(lx) > 0.6 ? Math.sign(lx) : 0), ny = (down(13) ? 1 : 0) - (down(12) ? 1 : 0) || (Math.abs(ly) > 0.6 ? -Math.sign(ly) : 0);
@@ -248,6 +252,7 @@ export function pollInput() {
     if (d > 1) { x /= d; y /= d; }
     input.mx = x; input.my = y;
     input.shieldHeld = held('shield') || mouseShield || touchShield || padShield;
+    input.throwHeld = held('throw') || mouseThrow || touchThrow || padThrow;
     input.sprint = held('sprint') || padSprint;
 }
 // Basışlar sabit adımda kullanılınca silinir
@@ -256,6 +261,6 @@ export function consumePresses() {
 }
 export function clearAll() {
     consumePresses(); input.pausePressed = input.restartPressed = false;
-    input.camDX = input.camDY = 0; mouseShield = touchShield = false;
+    input.camDX = input.camDY = 0; mouseShield = touchShield = mouseThrow = touchThrow = false;
     input.padOk = input.padBack = input.padStart = false; input.nav = '';
 }

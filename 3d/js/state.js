@@ -1,5 +1,5 @@
 // HIRHIZ 3D: oyunun paylaşılan durumu (modüller arası)
-import { tr } from './i18n.js?v=1.48';
+import { tr } from './i18n.js?v=1.49';
 export const DIFFS = {
     // hp: oyuncunun canı, foe: her düşmanın canına eklenen, boss: canavar canının katı
     easy:   { hp: 5, speed: 0.75, fire: 1.4, foe: -1, boss: 0.7, score: 0.5, name: 'KOLAY' },

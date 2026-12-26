@@ -65,7 +65,7 @@ export function patchLook(sh) {
 const base = function (sh) { patchLook(sh); };
 [THREE.MeshLambertMaterial, THREE.MeshStandardMaterial, THREE.MeshPhongMaterial].forEach(M => { M.prototype.onBeforeCompile = base; });
 
-// Durağan gölgeyi çizer. meshes: gölge verenler; sun: güneşe doğru birim vektör; box: gölgenin düşeceği alan {x0,x1,z0,z1,h}
+// Durağan gölgeyi çizer. meshes: gölge verenler; sun: güneşe doğru birim vektör; box: gölgenin düşeceği alan {x0,x1,z0,z1,h}; D: güneş gözünün uzaklığı (çok uzun alanda büyütülür: 12. bölüm)
 let rt = null, last = null;
 const DEPTH = new Map();
 function depthMat(m) {
@@ -79,7 +79,7 @@ export function bakeStatic(renderer, meshes, sun, bx, W, H) {
     rt = new THREE.WebGLRenderTarget(W, H, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
     const c = new THREE.Vector3((bx.x0 + bx.x1) / 2, 0, (bx.z0 + bx.z1) / 2);
     const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 600);
-    cam.up.set(0, 0, -1); cam.position.copy(c).addScaledVector(sun, 300); cam.lookAt(c); cam.updateMatrixWorld(true);
+    cam.up.set(0, 0, -1); cam.position.copy(c).addScaledVector(sun, bx.D || 300); cam.lookAt(c); cam.updateMatrixWorld(true);
     const b = new THREE.Box3(), v = new THREE.Vector3(), inv = cam.matrixWorld.clone().invert();
     for (const x of [bx.x0, bx.x1]) for (const z of [bx.z0, bx.z1]) for (const y of [-3, bx.h]) b.expandByPoint(v.set(x, y, z).applyMatrix4(inv));
     Object.assign(cam, { left: b.min.x, right: b.max.x, bottom: b.min.y, top: b.max.y, near: Math.max(1, -b.max.z - 120), far: -b.min.z + 10 }); cam.updateProjectionMatrix();

@@ -16,18 +16,18 @@ export function runTest(name, H) {
     try {
         if (name === 'hikaye') {   // bölümün giriş hikâyesi (2D oynatıcı); &sahne=N: N kez ilerlet
             const Q = new URLSearchParams(location.search), n = +(Q.get('sahne') || 0);
-            import('./story3d.js?v=1.48').then(S => {
+            import('./story3d.js?v=1.49').then(S => {
                 S.playLevelStory(G.level.id, () => say('hikaye bitti'));
                 for (let i = 0; i < n * 2; i++) window.storyNext();
                 setTimeout(() => say('hikaye açık=' + S.storyOpen() + ' kafa=' + !!window.headCanvas), 1500);
             });
         }
         if (name === 'kazan') {   // bölüm sonu yazısı: ev sahibi (2 ve 10. bölüm) ve misafir (G.net sahte, bağlantı kapalı)
-            const res = [], soon = document.getElementById('won-soon');
-            for (const [n, guest] of [[2, false], [10, false], [2, true], [10, true]]) {
+            const res = [], soon = document.getElementById('won-soon'), afis = document.getElementById('won-teaser');
+            for (const [n, guest] of [[2, false], [12, false], [2, true], [12, true]]) {
                 G.net = guest ? { guest: true } : null;
                 H.startGame(n); G.state = 'play'; G.showWon();
-                res.push(`${guest ? 'misafir' : 'ev'}${n}: ${soon.hidden ? 'gizli' : soon.textContent}`);
+                res.push(`${guest ? 'misafir' : 'ev'}${n}: ${soon.hidden ? 'gizli' : soon.textContent}${afis.hidden ? '' : ` [duyuru: ${[...afis.querySelectorAll('small, b, i')].map(e => e.textContent).join(' ')}]`}`);
             }
             G.net = null; say(res.join(' · '));
         }
@@ -79,7 +79,7 @@ export function runTest(name, H) {
         }
         if (name === 'kilit') {   // &kilit=1 ile: boş kayıtla kilitler, toplam satırı, 1. bölüm bitince 2. açılır, kilitli seçimin düşmesi, 🏆
             const ls = (k, v) => { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
-            for (let i = 1; i <= 11; i++) { ls('hirhiz3dStars' + i); ls('hirhiz3dBest' + i); }
+            for (let i = 1; i <= 12; i++) { ls('hirhiz3dStars' + i); ls('hirhiz3dBest' + i); }
             ls('hirhiz3dLevel', 5);
             const locks = () => document.querySelectorAll('#levels .chip.lock').length, tot = () => document.getElementById('menu-total').textContent;
             const res = [];
@@ -90,13 +90,14 @@ export function runTest(name, H) {
             H.startGame(1); G.state = 'play'; G.showWon();
             res.push(`ikinci kez: [${document.getElementById('won-unlock').hidden ? 'yazı yok' : document.getElementById('won-unlock').textContent}]`);
             H.toMenu(); res.push(`kilitli=${locks()} [${tot()}]`);
-            for (let i = 1; i <= 11; i++) ls('hirhiz3dStars' + i, 3);
+            for (let i = 1; i <= 12; i++) ls('hirhiz3dStars' + i, 3);
             H.renderLevels(); res.push(`hepsi 3: kilitli=${locks()} [${tot()}]`);
+            { const s0 = H.selected(); document.querySelector('#levels .chip.soon').click(); res.push(`duyurulan bölüme tık: seçili ${s0}→${H.selected()} kayıtlı=${localStorage.getItem('hirhiz3dLevel')} toast=${document.getElementById('toast').textContent}`); }
             say(res.join(' · '));
         }
         if (name === 'sirala') {   // dünya sıralaması, sahte sunucuyla (window.__lbMock; gerçek Firebase'e hiçbir şey gitmez): isim, gönderim, panel, ağ hatası, testte kapalı
             const ls = (k, v) => { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
-            for (let i = 1; i <= 11; i++) { ls('hirhiz3dStars' + i); ls('hirhiz3dBest' + i); }
+            for (let i = 1; i <= 12; i++) { ls('hirhiz3dStars' + i); ls('hirhiz3dBest' + i); }
             ['hirhizName', 'hirhiz3dLbBest', 'hirhiz3dLbLevel'].forEach(k => ls(k));
             const db = { a1: { n: 'Ayşe', s: 9000, l: 4, b: { L1: 2000, L2: 7000 } }, b2: { n: 'Bora', s: 7000, l: 3, b: { L1: 6000 } }, c3: { n: '<i>x</i>', s: 100, l: 1 } };
             let puts = 0, mode = 'ok', realFetch = 0;
@@ -214,7 +215,7 @@ export function runTest(name, H) {
         if (name === 'lobi') {   // menüde iki kişilik oyun paneli (telefon görünümü kontrolü)
             G.state = 'menu'; document.getElementById('menu').hidden = false; document.body.classList.add('in-menu');
             document.getElementById('net').hidden = false; document.getElementById('net-btn').scrollIntoView();
-            import('./net.js?v=1.48').then(N => N.hostRoom('LOBI')); setTimeout(() => say('lobi ' + document.getElementById('net-status').textContent), 6000);
+            import('./net.js?v=1.49').then(N => N.hostRoom('LOBI')); setTimeout(() => say('lobi ' + document.getElementById('net-status').textContent), 6000);
         }
         if (name === 'net') {   // iki kişilik oyun: &rol=host|guest &kod=XXXX — iki iframe'li bir sayfada (biri host, biri guest, aynı kod) gerçek zamanlı aç (sanal zaman WebRTC'yi beklemez). Sonuç başlıkta.
             const Q = new URLSearchParams(location.search), rol = Q.get('rol'), kod = Q.get('kod') || 'TEST', LV = +(Q.get('lv') || 2);
@@ -281,7 +282,7 @@ export function runTest(name, H) {
                     await wait(() => G.level.id === LV && G.state === 'play', 20000);
                     await wait(() => F().jets.some(j => !j.dead && j.pos.z > -150), 15000).catch(() => {});
                     // kendini düşür: 4 sn sonra ev sahibinin yanında doğmalı
-                    const P = await import('./player.js?v=1.48');
+                    const P = await import('./player.js?v=1.49');
                     G.player.invuln = 0; G.player.hp = 1; P.hurtPlayer(null, { force: true });
                     const öldü = G.player.dead;
                     await sleep(5500);
@@ -297,7 +298,7 @@ export function runTest(name, H) {
                     say(`guest: ev sahibi uçağı görüldü=${seen.mate} jet görüldü=${seen.jets} füze görüldü=${seen.mis} öldü=${öldü} doğdu=${doğdu} x farkı=${yan} tanker=${tankerGeldi} çubuk=${bar} yenilen=${G.kills} durum=${G.state} outro=${!!G.outro}`);
                 }
             };
-            import('./net.js?v=1.48').then(async NET => {
+            import('./net.js?v=1.49').then(async NET => {
                 try {
                     if (LV === 7) return await puzzleNet(NET);
                     if (LV === 6) return await flightNet(NET);
@@ -308,12 +309,12 @@ export function runTest(name, H) {
                         G.enemies.forEach(e => { e.cd = 99; });
                         // ev sahibi 3 düşmanı yenik sayar (misafirde de ölmeli)
                         const victims = G.enemies.filter(e => !e.dead && e.kind !== 'duran').slice(0, 3);
-                        victims.forEach(e => { e.hurtT = 0; import('./enemies.js?v=1.48').then(E => E.damageEnemy(e, 99, 'hammer')); });
+                        victims.forEach(e => { e.hurtT = 0; import('./enemies.js?v=1.49').then(E => E.damageEnemy(e, 99, 'hammer')); });
                         await sleep(7000);
                         // ev sahibi bütün düşmanları yener ve meydana girer: canavar iki tarafta da gelmeli
-                        const E = await import('./enemies.js?v=1.48');
+                        const E = await import('./enemies.js?v=1.49');
                         G.enemies.forEach(e => { if (!e.dead && e.kind !== 'duran') { e.hurtT = 0; E.damageEnemy(e, 99, 'hammer'); } });
-                        const { ARENA } = await import('./world.js?v=1.48');
+                        const { ARENA } = await import('./world.js?v=1.49');
                         await sleep(2200); p.pos.set(0, 0, ARENA.z0 - 4); p.hp = 99; await sleep(2500);
                         p.pos.set(3, 0, ARENA.z0 - 1); await sleep(1500);   // misafir canavara daha yakın
                         if (G.boss) { G.boss.forceDefeat(); await wait(() => G.state === 'won', 40000).catch(() => {}); }
@@ -379,7 +380,7 @@ export function runTest(name, H) {
             }
             const P = p.power; res.push(`bomba=${G.grenades} kalkan=${P.shieldUp.toFixed(0)} hız=${P.speed.toFixed(0)} balyoz=${P.hammer.toFixed(0)}`);
             P.shieldUp = 5; const hp0 = p.hp; p.invuln = 0; G.onHammer && 0; const hurt = (await_ => 0);
-            import('./player.js?v=1.48').then(M => {
+            import('./player.js?v=1.49').then(M => {
                 M.hurtPlayer(p.pos.clone().setX(p.pos.x + 1)); res.push(`kalkanlıyken can ${hp0}->${p.hp}`);
                 P.hammer = 10; P.shieldUp = 10; run(0.4);
                 cam.yaw = 2.4; cam.pitch = 0.2; cam.dist = 4; updateCamera(0.0001); render();
@@ -427,7 +428,7 @@ export function runTest(name, H) {
             res.push(`${G.level.id}:pad${vis('pad')}`); say(res.join(' '));
         }
         if (name === 'ses') {   // konuşma seslerinin yükseltme katsayıları ve müziğin Web Audio'dan geçmesi
-            import('./audio.js?v=1.48').then(A => { A.unlockAudio(); setTimeout(() => {
+            import('./audio.js?v=1.49').then(A => { A.unlockAudio(); setTimeout(() => {
                 const D = A.audioDebug(), r = [];
                 for (const k of ['hasret', 'yaallah', 'savci', 'peygamber', 'cengiz', 'selo', 'saygili', 'ekrem']) r.push(k + '=' + (D.gains[k] ? D.gains[k][0].toFixed(2) : '-'));
                 say('müzik=' + D.music + ' ' + r.join(' '));
@@ -504,7 +505,7 @@ export function runTest(name, H) {
             say(`öldü=${e.dead} kills=${G.kills} skor=${G.score}`);
         }
         if (name === 'vurus') {   // vuruş hissi: parlama, geri sekme, ezil-uzan, donma, FOV darbesi hepsi yerine dönüyor mu; &an=sn: o anda resim
-            import('./fx.js?v=1.48').then(F => {
+            import('./fx.js?v=1.49').then(F => {
                 const Q = new URLSearchParams(location.search), an = Q.get('an');
                 const e = G.enemies.find(x => x.kind !== 'duran'); e.cd = 99; e.hp = 50;
                 p.pos.set(e.pos.x, e.pos.y, e.pos.z + 1.0); p.facing = Math.PI; cam.target.set(p.pos.x, 1.6, p.pos.z);
@@ -522,7 +523,7 @@ export function runTest(name, H) {
                 const s = e.m.body.scale, g = e.m.recoil;
                 r.push(`sonra beyaz=${still.length} ölçek=${s.x.toFixed(3)},${s.y.toFixed(3)} geri=${g.position.length().toFixed(3)}/${g.rotation.x.toFixed(3)} sarsıntı=${F.shake.trauma.toFixed(2)} fov=${F.punch.v.toFixed(2)}`);
                 // öldüren vuruş: büyük kademe
-                e.hp = 1; e.hurtT = 0; import('./enemies.js?v=1.48').then(E => {
+                e.hp = 1; e.hurtT = 0; import('./enemies.js?v=1.49').then(E => {
                     E.damageEnemy(e, 2, 'hammer');
                     r.push(`öldü=${e.dead} fovDarbe=${F.punch.v.toFixed(2)} donma=${G.hitStop.toFixed(2)}`);
                     for (let t = 0; t < 1; t += STEP) { F.updateJuiceReal(STEP); step(STEP); }
@@ -585,7 +586,7 @@ export function runTest(name, H) {
         }
         if (name === 'retry') {   // ölüp "Tekrar dene": duruş düzelmeli
             p.hp = 1; G.enemies.forEach(e => e.dead = true);
-            import('./player.js?v=1.48').then(() => {});
+            import('./player.js?v=1.49').then(() => {});
             p.pos.set(0, 0, -10); run(0.2);
             G.player.dead = false; p.invuln = 0; H.G.onPlayerDead = () => {};
             p.hp = 1; p.invuln = 0;
@@ -685,7 +686,7 @@ export function runTest(name, H) {
                 const es = ['keles', 'bombaci', 'canli', 'keles'].map(k => G.enemies.find(e => e.skin === k && !e.lined && (e.lined = true)));
                 p.pos.set(0, 0, 10); p.facing = 0; run(0.1);
                 G.enemies.forEach(e => { e.m.root.visible = false; if (e.cover) e.cover.visible = false; }); p.m.root.visible = false;
-                import('./rebels.js?v=1.48').then(R => {
+                import('./rebels.js?v=1.49').then(R => {
                     es.forEach((e, i) => { const m = e.m; m.root.visible = true; m.root.position.set(-2.1 + i * 1.4, 0, 4); m.root.rotation.y = i === 3 ? 2.6 : 0.25; m.body.position.y = 0; [m.legL, m.legR, m.torso].forEach(o => o.rotation.set(0, 0, 0)); R.bendKnees(m); if (i === 0) R.aimPose(m, 1); if (i === 3) R.aimPose(m, 0); if (i === 1) { m.armR.rotation.x = -2.4; m.elbR.rotation.x = -0.6; } });
                     shot([0.2, 1.7, 9], [0, 1.0, 4]); say('düşman ' + H.calls());
                 });
@@ -856,7 +857,7 @@ export function runTest(name, H) {
             render(); say('kasa');
         }
         if (name === 'headtex') {   // fotoğraf kafa kesimlerini ekrana koy
-            import('./outro.js?v=1.48').then(async o => {
+            import('./outro.js?v=1.49').then(async o => {
                 const t1 = o.photoHead('../resimler/sonpeygamber.png', [174, 78, 112, 158], [56, 80, 52, 77], { amt: 1.6, con: 1.15, blur: 4, tint: [0.97, 1.04, 0.9] });
                 const t2 = o.photoHead('../resimler/cengiz.png', [50, 22, 88, 112], [44, 53, 37, 51]);
                 await new Promise(r => setTimeout(r, 1500));
@@ -964,7 +965,7 @@ export function runTest(name, H) {
         if (name === 'moderetry') {   // uçuşta düş, tekrar dene; EKREM seçim tekrarındayken öl, tekrar dene
             let t = 0;
             if (G.level.mode) {
-                p.hp = 1; while (!p.dead && t < 40) { step(STEP); updateCamera(STEP); t += STEP; }
+                p.hp = 1; if (G.level.mode.kind === 'drive') key('KeyW', true); while (!p.dead && t < 60) { step(STEP); updateCamera(STEP); t += STEP; }
                 const died = p.dead; run(1.6); const st = G.state; H.retry(); run(1);
                 say(`öldü=${died} panel=${st} sonra=${G.state} can=${p.hp} ölü=${p.dead}`);
             } else {
@@ -986,7 +987,7 @@ export function runTest(name, H) {
             say(`hücum=${sawCharge} sersem=${stunned} can=${p.hp}/${p.maxHp}`);
         }
         // --- bölümü kilitleyen eski hatalar (1.44) ---
-        const kill = () => import('./player.js?v=1.48').then(P => { p.hp = 1; p.invuln = 0; P.hurtPlayer(null, { force: true }); }), shown = id => !document.getElementById(id).hidden, click = id => document.getElementById(id).click();
+        const kill = () => import('./player.js?v=1.49').then(P => { p.hp = 1; p.invuln = 0; P.hurtPlayer(null, { force: true }); }), shown = id => !document.getElementById(id).hidden, click = id => document.getElementById(id).click();
         if (name === 'olduraklat') {   // ölünce panel gelmeden duraklat: devam edince panel gelmeli; baştan başlatınca gelmemeli
             kill().then(() => { run(0.4); click('pause-btn'); run(0); const a = G.state; click('resume'); run(1.4); const b = G.state, pa = shown('dead');
                 H.startGame(); G.calm = 0; return kill().then(() => { run(0.4); click('pause-btn'); click('restart'); run(3); say(`duraklat=${a} devam edince=${b} panel=${pa} · baştan başlatınca=${G.state} yanlış panel=${shown('dead')} ölü=${p.dead}`); }); });
@@ -998,11 +999,37 @@ export function runTest(name, H) {
                 run(5); const st = G.state; H.retry(); let t = 0; while (G.state !== 'won' && t < 40) { run(0.5); t += 0.5; }
                 say(`${B && B.name}: can çubuğu=${bar} ölünce=${st} canavar öldü=${B && B.dead} tekrar deneyince=${G.state} (${t} sn)`); });
         }
+        if (name === 'surus') {   // 12. bölüm: gazsız gitmez, değmek can götürmez, saldırılar götürür, kalkan, canavarın geçidi, bölüm sonu
+            const M = G.level.mode, F = M.debug(), C = F.C, res = [], ok = (ad, v, not = '') => res.push(`${v ? '✓' : '✗ HATA'} ${ad}${not ? ' ' + not : ''}`), pads = l => Object.defineProperty(navigator, 'getGamepads', { value: () => l, configurable: true });
+            const B = (n, on = []) => Array.from({ length: n }, (_, i) => ({ pressed: on.includes(i), value: on.includes(i) ? 1 : 0 })), sit = () => { p.hp = p.maxHp; p.invuln = 0; F.inv = 0; F.foes.clear(); F.spawnT = 999; F.cars.forEach(c => { c.on = false; }); C.v = 0; C.vx = 0; C.y = 0; C.air = false; C.turbo = false; C.throwCd = 0; }, S = k => { for (const q of ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyE']) key(q, k.includes(q)); };
+            import('./yol.js?v=1.49').then(Y => {
+                let d0 = C.d; run(6); ok('gazsız durur', C.d === d0);
+                pads([{ index: 0, id: 'MOZA R3 Base (Vendor: 346e)', connected: true, mapping: '', axes: [0.9, -1, -1, -1, -1, -1], buttons: B(32) }, { index: 1, id: 'PXN-CB1 (Vendor: 11ff)', connected: true, mapping: '', axes: [0, 0], buttons: B(32, [3, 6, 7]) }]); run(4); ok('takılı direksiyon ve pedal oynatmaz', C.d === d0 && !H.input.shieldHeld); pads([]);
+                S(['KeyW']); run(3); ok('gazla gider', C.d - d0 > 50, `${(C.d - d0).toFixed(0)}m ${C.v.toFixed(0)}m/s`); S([]); run(9); ok('gaz bırakılınca durur', C.v < 0.05); d0 = C.d; run(3); ok('durunca kıpırdamaz', C.d - d0 < 0.05);
+                const pd = { index: 0, id: 'Xbox (STANDARD GAMEPAD)', connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: B(17) }; pads([pd]); run(0.3); d0 = C.d; pd.buttons[7].pressed = true; pd.buttons[7].value = 1; run(1.5); const g2 = C.d - d0, thr = F.bribes.length; pd.buttons[7].pressed = false; pd.buttons[7].value = 0; pd.buttons[6].pressed = true; pd.buttons[6].value = 1; run(1); ok('kol: R2 gaz, L2 fren', g2 > 12 && !thr && C.v === 0 && !H.input.shieldHeld, `${g2.toFixed(0)}m`); pads([]); run(0.1);
+                // değmek can götürmez
+                const at = (d, x) => { sit(); C.d = d; C.x = x; F.pq = undefined; }; at(Y.COAST[0] + 200, 1.7); S(['KeyW']); Object.assign(F.cars[0], { on: true, d: C.d + 30, x: 1.7, lane: 2, tx: 1.7, v: 12, vt: 12, was: 1, y: 0, hop: 0, spin: 0 }); run(4); ok('trafiğe çarpmak', p.hp === p.maxHp, `hız ${C.v.toFixed(0)}`); at(Y.COAST[0] + 200, 1.7); S([]); Object.assign(F.cars[0], { on: true, d: C.d - 30, x: 1.7, lane: 2, tx: 1.7, v: 17, vt: 17, was: 0, y: 0, hop: 0, spin: 0 }); d0 = C.d; run(5); ok('arkadan gelen itmez', C.d - d0 < 0.05 && p.hp === p.maxHp);
+                at(Y.BRIDGE[0] + 20, 5); S(['KeyW', 'KeyD']); run(2.5); ok('korkuluğa sürtmek', p.hp === p.maxHp && Math.abs(C.x) < Y.HALF); at(Y.PLAZA - 30, 5.2); F.gSet = F.passes; F.gate = 0; S(['KeyW']); const n0 = F.passes; run(2.5); ok('kapalı bariyeri kırmak', p.hp === p.maxHp && F.passes === n0 + 1 && !!F.arms[2].fly); at(Y.PLAZA - 40, 2.6); run(3); ok('gişe adası', p.hp === p.maxHp && Math.abs(C.x - 2.6) > 1.4);
+                for (const k of ['kamyon', 'dolmus', 'gise']) { at(Y.BRIDGE[0] + 30, 0); S(['KeyW']); C.v = 30; const e = F.foes.spawn(k); e.d = C.d + 9; e.x = e.tx = 0; e.cd = 99; e.laneT = 99; e.v = 10; run(1.2); ok('değmek: ' + k, p.hp === p.maxHp); }
+                // saldırılar can götürür, kalkan durdurur, rampadan atlayınca moloz altta kalır
+                const hit = (ad, f, keys, want) => { at(Y.BRIDGE[0] + 30, 0); S(keys); C.v = 32; f(); let lost = 0; for (let i = 0; i < 150 && !lost; i++) { C.x = 0; step(STEP); lost = p.maxHp - p.hp; } ok(ad, lost === want, `(${lost} can)`); };
+                for (const k of ['kaya', 'fatura', 'para']) { const f = () => F.foes.fire(k, C.d + 24, 0, k === 'kaya' ? 0.8 : 1.3, C.v - 18, 0, 0, 0.8); hit(k + ' değer', f, ['KeyW'], 1); hit(k + ' kalkanda durur', f, ['KeyW', 'KeyE'], 0); }
+                const fren = () => { const e = F.foes.spawn('dolmus'); e.d = C.d + 13; e.x = e.tx = 0; e.v = 32; e.st = 'fren'; e.t = 0; e.hot = true; }; hit('dolmuşun ani freni', fren, ['KeyW'], 1); hit('ani fren kalkanda', fren, ['KeyW', 'KeyE'], 0); at(Y.BRIDGE[0] + 30, 0); S([]); { const e = F.foes.spawn('gise'); e.d = C.d + 25; e.x = e.tx = 0; e.cd = 0.1; let k = 0; for (let i = 0; i < 900 && p.hp === p.maxHp; i++) { step(STEP); k = i; } ok('duran da vurulur', p.hp < p.maxHp, `${(k / 60).toFixed(0)}s`); }
+                // rüşvet
+                at(Y.BRIDGE[0] + 30, 0); S(['KeyW']); { const e = F.foes.spawn('kamyon'); e.d = C.d + 25; e.x = e.tx = 1.7; e.cd = 99; const k0 = G.kills; let n = 0; for (let i = 0; i < 900 && !e.dead; i++) { p.hp = p.maxHp; H.input.throwPressed = i % 15 === 0; if (H.input.throwPressed) n++; step(STEP); } ok('kamyon teslim olur', e.dead && G.kills === k0 + 1, `${e.max} can, ${n} zarf`); }
+                // canavar: hep birlikte gelir, yeşil geçit sersemletir, kırmızı vurur
+                at(Y.BRIDGE[0] + 60, 0); S(['KeyW']); G.kills = G.target; run(2.2); ok('canavar geldi', !!G.boss && G.boss.name === 'DEV GİŞE' && shown('boss-bar')); const T = G.boss, gate = (i, v) => { let k = 0; T.st = 'yol'; T.n = 2; T.cd = 0.01; T.lanes = []; T.hp = T.maxHp; while (T.st !== 'gecit' && k++ < 900) step(STEP); p.hp = p.maxHp; p.invuln = 0; F.inv = 0; for (k = 0; k < 600 && !T.passed; k++) { F.inv = 0; C.x = Y.GATES[i === 'yesil' ? T.gate : (T.gate + 1) % 3]; C.v = v; step(STEP); } };
+                run(3); gate('kirmizi', 34); ok('kırmızı geçit vurur', p.hp === p.maxHp - 1); for (let i = 0; i < 300 && T.st !== 'yol'; i++) step(STEP); gate('yesil', 34); const can = p.hp; for (let i = 0; i < 300 && T.st !== 'acik'; i++) step(STEP); ok('yeşil geçit kasayı açar', T.st === 'acik' && can === p.maxHp); const h0 = T.hp; T.hit(1); ok('açık kasa üç kat', h0 - T.hp === 3);
+                // öl, tekrar dene: canavar yeniden gelir, araba durur; sonra bitir
+                kill().then(() => { run(2.4); const st = G.state; S([]); H.retry(); run(0.5); ok('ölünce tekrar', st === 'dead' && G.state === 'play' && p.hp === p.maxHp && !!G.boss && G.boss !== T && M.debug().C.v === 0, `panel=${st} durum=${G.state} can=${p.hp} canavar=${!!G.boss}/${G.boss !== T} hız=${M.debug().C.v.toFixed(1)}`); run(3); G.boss.hp = 1; G.boss.st = 'yol'; G.boss.cd = 9; G.boss.hit(5); let t = 0; while (G.state !== 'won' && t < 40) { p.hp = p.maxHp; step(STEP); updateCamera(STEP); t += STEP; } ok('bölüm biter', G.state === 'won', `${t.toFixed(1)}s`);
+                    H.startGame(12); G.calm = 0; run(0.5); ok('baştan: sayaç sıfır', M.debug().passes === 0 && !G.boss && G.kills === 0); H.loadLevel(1); ok('çıkınca balyoz ve bacaklar geri', p.m.hammer.visible && p.m.legL.visible && !H.input.drive); say((res.some(r => r.includes('HATA')) ? 'HATA VAR · ' : 'HEPSİ TAMAM · ') + res.join(' · ')); }).catch(e => say('KIRILDI ' + e.message + ' ' + (e.stack || '').slice(0, 300) + res.join(' · ')));
+            }).catch(e => say('KIRILDI ' + e.message + ' ' + (e.stack || '').slice(0, 300) + res.join(' · ')));
+        }
         if (name === 'puzzleduraklat') {   // 7. bölüm: çözer çözmez duraklat, devam edince karne gelmeli
             const M = G.level.mode; [...M.code()].forEach(c => M.press(c)); M.press('✔'); run(0.3); click('pause-btn'); const a = G.state; click('resume'); run(3); say(`duraklat=${a} sonra=${G.state}`);
         }
         if (name === 'ayar') {   // ayarlar paneli: duraklatmadan açılır, değerler saklanır ve işler; oyuna dönünce kapanır
-            import('./settings.js?v=1.48').then(S => {
+            import('./settings.js?v=1.49').then(S => {
                 const eski = localStorage.getItem('hirhiz3dAyar'), q = s => document.querySelector(s), set = (k, v) => { const e = q(`#set-list input[data-k="${k}"]`); if (e) { e.value = v; e.oninput(); e.onchange(); } };
                 click('pause-btn'); q('#pause .set-btn').click(); const acik = S.settingsOpen();
                 set('sens', 2); set('music', 0.5); q('[data-s="invert"]').click();
@@ -1013,7 +1040,7 @@ export function runTest(name, H) {
             });
         }
         if (name === 'ogretici') {   // öğretici: adımlar yapıldıkça ilerliyor mu, erken yapılan atlanıyor mu, bomba geri geliyor mu, sakin süre bekliyor mu; sonra atla (T)
-            import('./ogretici.js?v=1.48').then(O => {
+            import('./ogretici.js?v=1.49').then(O => {
                 const eski = localStorage.getItem('hirhiz3dOgren'), at = () => document.getElementById('teach-name').textContent + ' ' + document.getElementById('teach-n').textContent, res = [], tap = c => { key(c, true); step(STEP); key(c, false); };
                 O.askTeach(); H.startGame(1); G.calm = 14; run(1.5); res.push(at());
                 key('KeyW', true); run(1.2); key('KeyW', false); tap('Space'); run(1); res.push('yürü+zıpla → ' + at()); H.startGame(1); run(1.5); res.push('bölüm yeniden başlayınca ' + at());
@@ -1027,7 +1054,7 @@ export function runTest(name, H) {
             });
         }
         if (name === 'isaret') {   // işaretler: kilit çerçevesi (açık / kalkanlı / duvar arkası), hasar yayının yönü, ekran dışı ok, yerdeki halka, çukur üstünde leke yok
-            Promise.all([import('./isaret.js?v=1.48'), import('./player.js?v=1.48'), import('./util.js?v=1.48')]).then(([I, P, U]) => {
+            Promise.all([import('./isaret.js?v=1.49'), import('./player.js?v=1.49'), import('./util.js?v=1.49')]).then(([I, P, U]) => {
                 const res = [], es = G.enemies.filter(e => e.kind !== 'duran'), q = s => document.querySelector(s), kare = n => { H.input.touch = true; H.calls(); for (let i = 0; i < n; i++) updateCamera(STEP); };   // H.calls: görünürlük (cullFar) da yenilensin
                 es.forEach((e, i) => { e.cd = 99; e.st = 'idle'; e.pos.set(0, 0, -300 - i); }); p.pos.set(0, 0, 60); p.vel.set(0, 0, 0); cam.yaw = 0; cam.pitch = 0.2; cam.target.set(0, 1.6, 60); run(0.4);
                 const e = es.find(x => !x.T.shieldFront) || es[0], at = () => { const a = G.aimAssist(); return a.e ? (a.e === e || a.e === k ? '' : 'BAŞKA ') + (I.blockedShot(a.e, a.pt) ? 'kapalı' : 'açık') : 'yok'; }, k = es.find(x => x.T.shieldFront);
@@ -1043,14 +1070,14 @@ export function runTest(name, H) {
             });
         }
         if (name === 'dukkan') {   // dükkân: kasa, satın alma, yetmeyen para, aç-kapa, giyme, oyuna etkisi (can, bomba, güç süresi, kalkan, balyoz, mıknatıs), kayıt
-            import('./dukkan.js?v=1.48').then(D => {
+            import('./dukkan.js?v=1.49').then(D => {
                 const res = [], q = s => document.querySelector(s), yedek = ['hirhiz3dKasa', 'hirhiz3dDukkan'].map(k => [k, localStorage.getItem(k)]), bas = s => { const e = q(s); if (e && !e.disabled) e.click(); return !!e && !e.disabled; };
                 localStorage.setItem('hirhiz3dKasa', '1200000'); localStorage.removeItem('hirhiz3dDukkan'); D.loadShop(); H.toMenu(); q('#menu .shop-btn').click();
                 res.push(`açık=${D.shopOpen()} kasa=${D.cash()}`); ['life', 'life', 'bomb', 'heavy'].forEach(k => bas(`[data-buy="${k}"]`)); res.push(`can×2+bomba+balyoz sonrası=${D.cash()} yetmeyen alınamadı=${!bas('[data-buy="guard"]')}`);
                 D.earn(5000000); D.openShop('up'); ['guard', 'power', 'magnet'].forEach(k => bas(`[data-buy="${k}"]`)); bas('[data-tab="look"]'); bas('[data-buy="hat:kovboy"]'); bas('[data-buy="cape:mor"]'); bas('[data-buy="suit:siyah"]');
                 res.push(`üstünde=${G.wearCode()} şapka=${!!p.m.hat} pelerin=${!!p.m.cape} ödül kilitli=${!q('[data-buy="hammer:altin"]')}`);
                 D.closeShop(); H.startGame(G.level.id); G.calm = 0; run(0.2); res.push(`can=${p.hp}/${p.maxHp} bomba=${G.grenades} ağır=${p.heavy}`);
-                import('./powerups.js?v=1.48').then(W => {
+                import('./powerups.js?v=1.49').then(W => {
                     W.applyPower('hammer', p.pos.clone()); res.push(`dev balyoz=${p.power.hammer.toFixed(1)}sn`); p.power.hammer = 0;
                     const it = G.world.items.find(i => i.baseY < 0.1 && i.kind === G.level.collect.kind), hx = it.pos.x, hz = it.pos.z; p.pos.set(hx > 0 ? hx - 2.8 : hx + 2.8, 0, hz); p.vel.set(0, 0, 0); G.enemies.forEach(e => { e.dead = true; e.settled = true; }); run(1.2); res.push(`mıknatıs aldı=${it.taken}`);
                     H.startGame(G.level.id); res.push(`yeniden başlayınca yerinde=${it.pos.x === hx && it.pos.z === hz && !it.taken}`);
@@ -1062,7 +1089,7 @@ export function runTest(name, H) {
             });
         }
         if (name === 'devam') {   // yarım kalan bölüm: ilk bayrak, menüye dönüş, DEVAM ET; ölen düşman, kırık tuğla, alınan eşya, puan, yer, can geri geliyor mu; canavardan devam; bitince silinme
-            Promise.all([import('./enemies.js?v=1.48'), import('./kayit.js?v=1.48')]).then(([E, K]) => {
+            Promise.all([import('./enemies.js?v=1.49'), import('./kayit.js?v=1.49')]).then(([E, K]) => {
                 const res = [], W = G.world, cont = document.getElementById('cont'), oldur = n => G.enemies.filter(e => !e.dead && e.kind !== 'duran').slice(0, n).forEach(e => { e.hurtT = 0; E.damageEnemy(e, 999, 'hammer'); });
                 K.clearRun(); oldur(4); const cp = W.checkpoints[0]; p.pos.set(0, 0, cp.z + 3); run(0.2); p.pos.set(0, 0, cp.z - 1); run(0.3); res.push(`bayrak z=${cp.z} geçildi=${cp.reached} kayıt=${!!K.savedRun()}`);
                 const br = W.bricks.findIndex(b => !b.power && !b.gold), it = W.items[1]; G.onBrickHit(W.bricks[br].aabb, 'ammo'); p.pos.copy(it.pos); run(0.1); p.pos.set(3, 0, cp.z - 12); p.hp = 2; G.grenades = 1;
@@ -1075,7 +1102,7 @@ export function runTest(name, H) {
             });
         }
         if (name === 'ilerleme') {   // ilerleme kodu: dışa ver, boş cihaza yükle, dolu cihazla birleştir, bozuk kod, bağlantı metni
-            import('./kayit.js?v=1.48').then(K => {
+            import('./kayit.js?v=1.49').then(K => {
                 const res = [], yedek = { ...localStorage }, LS = localStorage, koy = o => { LS.clear(); for (const k in o) LS.setItem(k, o[k]); };
                 koy({ hirhiz3dStars1: '3', hirhiz3dBest1: '150000', hirhiz3dStars2: '2', hirhiz3dBest2: '90000', hirhiz3dAch: '{"ilk":1}', hirhiz3dAchN: '{"grenade":20}', hirhiz3dKasa: '240000', hirhiz3dDukkan: '{"own":{"life":1},"off":{},"wear":{}}', hirhizPid: 'pabcdef12345678', hirhizName: 'Deneme Ğü' });
                 const kod = K.exportCode(); res.push(`uzunluk=${kod.length}`); koy({}); K.importCode(K.readCode('https://x.y/3d/#ilerleme=' + kod)); res.push(`boş cihaz: ⭐${LS.hirhiz3dStars1}${LS.hirhiz3dStars2} rekor=${LS.hirhiz3dBest1} kasa=${LS.hirhiz3dKasa} ad=${LS.hirhizName} kimlik=${LS.hirhizPid === 'pabcdef12345678'}`);
@@ -1085,7 +1112,7 @@ export function runTest(name, H) {
             });
         }
         if (name === 'tus') {   // tuş değiştirme: yeni tuş çalışır, eskisi çalışmaz, çakışan yer değiştirir, saklanır; ayarlar ekranından; solak düzende oyun kolu sağda
-            Promise.all([import('./input.js?v=1.48'), import('./settings.js?v=1.48')]).then(([I, S]) => {
+            Promise.all([import('./input.js?v=1.49'), import('./settings.js?v=1.49')]).then(([I, S]) => {
                 const res = [], eski = localStorage.getItem('hirhiz3dTus'), q = s => document.querySelector(s), yer = () => { p.pos.set(0, 0, 60); p.vel.set(0, 0, 0); p.roll = p.rollCd = p.swing = 0; run(0.3); }, dene = c => { key(c, true); step(STEP); const r = p.roll > 0 ? 'yuvarlan' : p.swing > 0 ? 'balyoz' : '-'; key(c, false); yer(); return r; };
                 I.bindKey(); yer(); H.toMenu(); S.openSettings(); q('#set-keys').click(); q('[data-a="roll"]').click(); const bekle = q('[data-a="roll"] kbd').textContent; key('KeyX', true); key('KeyX', false); res.push(`bekliyor="${bekle}" sonra="${q('[data-a="roll"] kbd').textContent}"`);
                 q('[data-a="hammer"]').click(); key('KeyX', true); key('KeyX', false); res.push(`çakışma: balyoz=${I.KEYS.hammer} yuvarlan=${I.KEYS.roll}`); q('[data-a="hammer"]').click(); key('Escape', true); res.push(`esc: ${I.KEYS.hammer} açık=${S.settingsOpen()} saklı=${JSON.parse(localStorage.getItem('hirhiz3dTus')).hammer}`);
@@ -1127,7 +1154,7 @@ export function runTest(name, H) {
             })();
         }
         if (name === 'kedi') {   // gizli kediler: yerleri, zeminde ve boşta mı, dokununca sayılıyor mu, saklanıyor mu, yeniden açılınca çıkmıyor mu; hepsi bulununca ödül
-            Promise.all([import('./kediler.js?v=1.48'), import('./dukkan.js?v=1.48'), import('./physics.js?v=1.48')]).then(([K, D, F]) => {
+            Promise.all([import('./kediler.js?v=1.49'), import('./dukkan.js?v=1.49'), import('./physics.js?v=1.49')]).then(([K, D, F]) => {
                 const res = [], eski = localStorage.getItem('hirhiz3dKedi'), lv = G.level.id; localStorage.removeItem('hirhiz3dKedi'); K.loadCats(); H.loadLevel(lv); H.startGame(lv); G.calm = 0; G.enemies.forEach(e => { e.dead = e.settled = true; });
                 const L = K.levelCats().slice(); res.push(L.map(c => `${c.id}:${c.kind}(${c.pos.x.toFixed(1)},${c.pos.y.toFixed(1)},${c.pos.z.toFixed(1)}) zemin=${Math.abs(F.groundAt(G.world.solids, c.pos.x, c.pos.z, c.pos.y + 0.2, 0.1) - c.pos.y) < 0.05}`).join(' '));
                 const k0 = D.S.earned; L.forEach(c => { p.pos.set(c.home[0], c.home[1] + 0.1, c.home[2] - 0.7);   // siperin öte yüzünden
@@ -1139,9 +1166,9 @@ export function runTest(name, H) {
             });
         }
         if (name === 'gunluk') {   // günlük görev: gün boyu aynı, kilitli bölüme çıkmaz, şart tutunca ödül ve seri, ertesi gün yenisi, gün atlanınca seri sıfırlanır; resim çizilir
-            Promise.all([import('./gunluk.js?v=1.48'), import('./dukkan.js?v=1.48')]).then(([D, S]) => {
+            Promise.all([import('./gunluk.js?v=1.49'), import('./dukkan.js?v=1.49')]).then(([D, S]) => {
                 const res = [], eski = localStorage.getItem('hirhiz3dGunluk'), gun = 864e5, t0 = new Date(2026, 11, 20, 12).getTime(); localStorage.removeItem('hirhiz3dGunluk'); let t = t0; D.setClock(() => t);
-                const acik = n => n <= 3, a = D.today(acik); t += 6 * 36e5; const b = D.today(acik); res.push(`aynı gün aynı=${a.text === b.text} açık bölüm=${a.lv <= 3}`); const gor = []; for (let i = 0; i < 12; i++) { t = t0 + i * gun; localStorage.removeItem('hirhiz3dGunluk'); gor.push(D.today(() => true).text); } res.push(`12 günde ${new Set(gor).size} farklı görev`);
+                const acik = n => n <= 3, a = D.today(acik); t += 6 * 36e5; const b = D.today(acik); res.push(`aynı gün aynı=${a.text === b.text} açık bölüm=${a.lv <= 3}`); const gor = []; for (let i = 0; i < 12; i++) { t = t0 + i * gun; localStorage.removeItem('hirhiz3dGunluk'); gor.push(D.today(() => true).text); } res.push(`12 günde ${new Set(gor).size} farklı görev`); const araba = new Set(), her = new Set(); for (let i = 0; i < 150; i++) { t = t0 + i * gun; localStorage.removeItem('hirhiz3dGunluk'); const q = D.today(() => true); her.add(q.lv); if (q.lv === 12) araba.add(JSON.parse(localStorage.getItem('hirhiz3dGunluk')).kind); } res.push(`bölümler: ${[...her].sort((x, y) => x - y).join(',')} · 12. bölümde: ${[...araba].sort().join(',')}`);
                 localStorage.removeItem('hirhiz3dGunluk'); const kur = kind => localStorage.setItem('hirhiz3dGunluk', JSON.stringify({ ...JSON.parse(localStorage.getItem('hirhiz3dGunluk') || '{}'), lv: G.level.id, kind })); t = t0; D.today(() => true); kur('cansiz');
                 G.livesLost = 1; const x = D.dailyWon(() => true); G.livesLost = 0; const e0 = S.S.earned, y = D.dailyWon(() => true); res.push(`can kaybıyla: ${x.ok} · cansız: ${y.ok} +${S.S.earned - e0} · ikinci kez=${D.dailyWon(() => true)}`);
                 for (const [i, k, s] of [[1, 'topla', () => { G.collect = 10; }], [2, 'kac', () => { G.stats.dodge = 3; }], [3, 'seri', () => { G.stats.slam = 4; }]]) { t = t0 + i * gun; D.today(() => true); kur(k); s(); const r = D.dailyWon(() => true); res.push(`${i + 1}. gün ${k}: ${r.ok} seri=${D.today(() => true).streak}`); }
@@ -1150,7 +1177,7 @@ export function runTest(name, H) {
             });
         }
         if (name === 'akici') {   // akıcı görüntü: kasınca basamak iner, düzelince çıkar, işe yaramıyorsa geri döner; ayardan kapanır; DÜŞÜK'te uzak binalar çizilmez
-            import('./settings.js?v=1.48').then(S => {
+            import('./settings.js?v=1.49').then(S => {
                 const res = [], W = H.watch; H.setQuality('mid'); res.push('hızlı: ' + W(() => 60, 20)); res.push('20 fps, inince düzelir: ' + W(i => [22, 30, 38, 50, 58][i], 20)); res.push('rahatladı: ' + W(() => 60, 60));
                 H.setQuality('mid'); res.push('inmek yaramıyor: ' + W(() => 25, 20)); S.SET.dyn = false; H.setQuality('mid'); res.push('ayar kapalı: ' + W(() => 20, 20)); S.SET.dyn = true;
                 const Z = +(new URLSearchParams(location.search).get('z') || 80); p.pos.set(0, 0, Z); cam.target.set(0, 1.6, Z); cam.yaw = 0; run(0.2);
@@ -1158,7 +1185,7 @@ export function runTest(name, H) {
             });
         }
         if (name === 'cevir') {   // dik telefonda "yan çevir": oyun durur, çevrilince kapanır, "dik oynayacağım" bir daha sormaz (gerçek döngüde, dik ekranda çalıştır)
-            import('./settings.js?v=1.48').then(async S => {
+            import('./settings.js?v=1.49').then(async S => {
                 const kare = n => new Promise(r => { const f = () => n-- > 0 ? requestAnimationFrame(f) : r(); f(); }), res = [], t = document.getElementById('turn'); S.SET.portrait = false; H.setQuality('low'); G.freeze = false;
                 for (let i = 0; i < 60 && t.hidden; i++) await kare(2); res.push(`dik=${innerHeight > innerWidth} uyarı=${!t.hidden} durum=${G.state}`); document.getElementById('turn-ok').click(); await kare(8); res.push(`dik oyna → uyarı=${!t.hidden} durum=${G.state} saklandı=${JSON.parse(localStorage.getItem('hirhiz3dAyar')).portrait}`); S.setOpt('portrait', false); G.freeze = true; say(res.join(' · '));
             });
@@ -1166,7 +1193,7 @@ export function runTest(name, H) {
         if (name === 'yuvarlan') {   // yuvarlanma: yol, saldırının işlemediği ve işlediği anlar, bekleme, zıplayınca iptal, kolla ve düğmeyle
             const res = [], tap = c => { key(c, true); step(STEP); key(c, false); }, yer = () => { p.pos.set(0, 0, 60); p.vel.set(0, 0, 0); p.facing = Math.PI; p.roll = p.rollCd = p.invuln = 0; cam.yaw = 0; run(0.4); };
             G.enemies.forEach(e => { e.dead = true; });
-            import('./player.js?v=1.48').then(P => {
+            import('./player.js?v=1.49').then(P => {
                 yer(); const z0 = p.pos.z; tap('KeyQ'); const ilk = p.roll > 0; run(0.1); const hp0 = p.hp; P.hurtPlayer(null); const korundu = p.hp === hp0;
                 run(0.32); p.invuln = 0; P.hurtPlayer(null); res.push(`başladı=${ilk} yolda korundu=${korundu} sonunda can=${hp0}→${p.hp}`);
                 run(0.6); res.push(`yol=${(z0 - p.pos.z).toFixed(1)}m`);

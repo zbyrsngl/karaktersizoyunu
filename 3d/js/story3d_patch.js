@@ -222,6 +222,107 @@ const KEDI_STORY = {
 };
 for (const L in KEDI_STORY) if (STORY_TEXT[L]) Object.assign(STORY_TEXT[L], KEDI_STORY[L]);
 
+// ===== 12. BÖLÜM: GARANTİLİ GEÇİŞ =====
+// Uydurma köprü ve uydurma müteahhit: açılış töreni, bomboş köprü, "geçmeyen araç" faturası, makam arabası.
+Object.assign(PIX_FACES, {
+    muteahhit: { pal: { b: '#facc15', y: '#ca8a04', s: '#dca983', e: '#1c1917', w: '#fff', h: '#3f3f46', m: '#7f1d1d' },
+                 rows: ['..bbbb..', '.bbbbbb.', 'yyyyyyyy', 'ssssssss', 'sessssse', 'sshhhhss', 'ssmwwmss', '.ssssss.'] }
+});
+Object.assign(STORY_CAST, { muteahhit: { pix: 'muteahhit', suit: '#7c5a3a', arm: '#7c5a3a', leg: '#3f3f46', shoe: '#111827', hand: '#dca983', tie: '#facc15', gold: true } });
+// Blok köprü: tabliyesi y'de; kuleler, halatlar
+function storyBridge(c, y, k, time) {
+    c.fillStyle = '#e5e7eb'; [300, 700].forEach(x => { c.fillRect(x, y - 190 * k, 14, 190 * k + 90); c.fillRect(x + 34, y - 190 * k, 14, 190 * k + 90); c.fillRect(x, y - 150 * k, 48, 10); c.fillStyle = '#dc2626'; c.fillRect(x, y - 190 * k, 14, 22); c.fillRect(x + 34, y - 190 * k, 14, 22); c.fillStyle = '#e5e7eb'; });
+    c.fillStyle = '#f8fafc'; for (let x = 0; x < STORY_W; x += 8) { const u = x < 324 ? (324 - x) / 330 : x < 724 ? Math.abs((x - 524) / 200) : (x - 724) / 330, h = x < 324 || x > 724 ? 180 * k * Math.pow(1 - Math.min(1, u), 1.4) : 26 + 154 * k * u * u; c.fillRect(x, y - h, 9, 5); if (x % 32 === 0) { c.fillStyle = 'rgba(248,250,252,0.55)'; c.fillRect(x + 3, y - h, 2, h); c.fillStyle = '#f8fafc'; } }
+    c.fillStyle = '#cbd5e1'; c.fillRect(0, y, STORY_W, 12); c.fillStyle = '#94a3b8'; c.fillRect(0, y + 12, STORY_W, 10);
+}
+// Küçük blok araba; s: yön (1 sağa)
+function storyCar(c, x, y, u, col, s = 1) { const B = (a, b, w, h, k) => { c.fillStyle = k; c.fillRect(Math.round(x + (s > 0 ? a : 16 - a - w) * u), Math.round(y - b * u), Math.ceil(w * u), Math.ceil(h * u)); }; B(0, 6, 16, 4, col); B(3, 9, 9, 3, col); B(4, 8.4, 3, 2.4, '#1e293b'); B(8, 8.4, 3, 2.4, '#1e293b'); B(2, 3, 3, 3, '#0b0f19'); B(11, 3, 3, 3, '#0b0f19'); B(15.2, 5.4, 0.8, 1.4, '#fef3c7'); }
+Object.assign(STORY_BG, {
+    // Açılış töreni: köprü, balonlar, bayraklar, kurdele
+    acilis(c, time) {
+        storySky(c, ['#3b82f6', '#60a5fa', '#93c5fd', '#bfdbfe']); [[90, 60], [430, 96], [760, 50]].forEach(([x, y], i) => { const q = (x + time * 6 * (1 + i * 0.3)) % (STORY_W + 160) - 80; c.fillStyle = '#fff'; c.fillRect(q, y, 120, 26); c.fillRect(q + 24, y - 18, 64, 20); });
+        c.fillStyle = '#0ea5e9'; c.fillRect(0, 350, STORY_W, STORY_GROUND - 350); for (let i = 0; i < 26; i++) { c.fillStyle = '#7dd3fc'; c.fillRect((i * 83 + Math.floor(time * 12)) % STORY_W, 360 + (i * 29) % 70, 26, 3); } storyBridge(c, 330, 1, time);
+        for (let i = 0; i < 13; i++) { const x = 30 + i * 76, y = 232 + Math.sin(time * 2 + i) * 6 + (i % 3) * 14; c.fillStyle = 'rgba(255,255,255,0.7)'; c.fillRect(x + 11, y + 30, 2, 60); blockRect(c, x, y, 26, 32, ['#ef4444', '#facc15', '#22c55e', '#a855f7', '#f97316'][i % 5]); }
+        storyGround(c, '#6b7280', '#4b5563'); c.fillStyle = '#dc2626'; c.fillRect(0, STORY_GROUND - 74, STORY_W, 14); [180, 520, 860].forEach(x => { c.fillStyle = '#d4d4d8'; c.fillRect(x, STORY_GROUND - 96, 10, 96); });
+        blockRect(c, 610, 172, 320, 58, '#1d4ed8'); c.fillStyle = '#fff'; c.font = 'bold 25px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; let f = 25; while (c.measureText(storyT('b12k')).width > 296 && f > 12) { f--; c.font = `bold ${f}px monospace`; } c.fillText(storyT('b12k'), 770, 202);
+    },
+    // Bir ay sonra: köprü bomboş, sayaç sıfır, sahil yolu tıklım tıklım
+    boskopru(c, time) {
+        storySky(c, ['#475569', '#64748b', '#94a3b8', '#cbd5e1']); c.fillStyle = '#0369a1'; c.fillRect(0, 290, STORY_W, STORY_GROUND - 290); c.fillStyle = '#4d7c0f'; c.fillRect(0, 330, STORY_W, 40); c.fillStyle = '#374151'; c.fillRect(0, 344, STORY_W, 18);
+        for (let i = 0; i < 25; i++) storyCar(c, (i * 41 + time * 9) % (STORY_W + 60) - 50, 361, 1.9, ['#ef4444', '#f8fafc', '#facc15', '#3b82f6', '#22c55e', '#f97316'][i % 6]); c.fillStyle = '#0369a1'; c.fillRect(0, 370, STORY_W, STORY_GROUND - 370); storyBridge(c, STORY_GROUND - 22, 1.55, time);
+        storyGround(c, '#4b5563', '#374151'); for (let x = 20; x < STORY_W; x += 120) { c.fillStyle = '#e5e7eb'; c.fillRect(x, STORY_GROUND + 36, 60, 8); }
+        blockRect(c, 330, 168, 380, 92, '#0b1220'); c.strokeStyle = '#facc15'; c.lineWidth = 5; c.strokeRect(336, 174, 368, 80); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#e2e8f0'; c.font = 'bold 20px monospace'; c.fillText(storyT('b12g'), 520, 194); c.fillStyle = Math.floor(time * 1.6) % 2 ? '#fde047' : '#a16207'; c.font = 'bold 42px monospace'; c.fillText('0000000', 520, 230);
+    }
+});
+Object.assign(STORY_PROPS, {
+    calitopu(c, time) {   // boş köprüde yuvarlanan çalı topu
+        const x = STORY_W + 60 - (time * 150) % (STORY_W + 160), y = STORY_GROUND - 34 - Math.abs(Math.sin(time * 5)) * 34; c.save(); c.translate(x, y); c.rotate(-time * 6); c.fillStyle = '#a16207'; for (let i = 0; i < 9; i++) { c.save(); c.rotate(i * 0.7); c.fillRect(-28, -3, 56, 5); c.fillRect(-20, -14, 6, 28); c.restore(); } c.restore();
+    },
+    kursu(c) { blockRect(c, 300, STORY_GROUND - 112, 96, 112, '#7c2d12'); blockRect(c, 288, STORY_GROUND - 126, 120, 18, '#9a3412'); c.fillStyle = '#111827'; c.fillRect(340, STORY_GROUND - 166, 6, 42); c.fillRect(332, STORY_GROUND - 178, 22, 16); c.fillStyle = '#facc15'; c.fillRect(330, STORY_GROUND - 84, 36, 36); },
+    uzunfatura(c, time) {   // müteahhidin elinden sarkıp yeri dolaşan fatura
+        const n = Math.min(22, Math.floor((time % 7) * 9)); for (let i = 0; i < n; i++) { const a = i < 6, x = a ? 590 - i * 3 : 572 - (i - 6) * 36, y = a ? STORY_GROUND - 150 + i * 22 : STORY_GROUND - 16 - Math.abs(Math.sin(i * 1.1 + time * 2)) * 8, w = a ? 62 : 37, h = a ? 23 : 18; c.fillStyle = i % 2 ? '#fffdf5' : '#f4efe0'; c.fillRect(x, y, w, h); c.fillStyle = '#9ca3af'; if (a) { c.fillRect(x + 8, y + 8, 30, 4); c.fillStyle = '#dc2626'; c.fillRect(x + 42, y + 8, 14, 5); } else c.fillRect(x + 8, y + 7, 22, 3); }
+        blockRect(c, 556, STORY_GROUND - 196, 106, 40, '#dc2626'); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; let f = 24; c.font = `bold ${f}px monospace`; while (c.measureText(storyT('b12f')).width > 92 && f > 10) { f--; c.font = `bold ${f}px monospace`; } c.fillText(storyT('b12f'), 609, STORY_GROUND - 175);
+    },
+    makam(c, time) {   // siyah makam arabası, çakarı yanıp söner; HIRHIZ tavanından çıkar
+        const x = 430, y = STORY_GROUND + 22, on = Math.floor(time * 7) % 2, u = 19, B = (a, b, w, h, k) => { c.fillStyle = k; c.fillRect(Math.round(x + a * u), Math.round(y - b * u + Math.sin(time * 26) * 1), Math.ceil(w * u), Math.ceil(h * u)); }; c.fillStyle = on ? 'rgba(239,68,68,0.20)' : 'rgba(59,130,246,0.22)'; c.fillRect(0, 0, STORY_W, STORY_GROUND);
+        B(0, 5.4, 21, 3.7, '#0b0d12'); B(5, 8.4, 11, 3.1, '#0b0d12'); B(5.8, 7.9, 4.4, 2.3, '#334155'); B(10.9, 7.9, 4.4, 2.3, '#334155'); B(0, 4.1, 21, 0.3, '#cbd5e1'); [3, 15].forEach(a => { B(a, 2.6, 3.2, 3.2, '#111'); B(a + 1, 1.6, 1.2, 1.2, '#9ca3af'); }); B(20.3, 5, 0.8, 1.2, '#fef3c7'); B(0, 5, 0.6, 1.2, '#ef4444');
+        B(13.2, 9.1, 1.5, 0.8, on ? '#ef4444' : '#450a0a'); B(14.7, 9.1, 1.5, 0.8, on ? '#172554' : '#3b82f6'); B(17.6, 7.4, 0.2, 2.2, '#e5e7eb'); B(17.8, 7.4, 1.5, 0.9, '#dc2626');
+    }
+});
+STORIES[12] = [
+    { bg: 'acilis', props: ['kursu'], say: { key: 's12a' }, actors: [{ who: 'recep', x: 240, dir: 1, wave: true }, { who: 'muteahhit', x: 700, dir: -1 }] },
+    { bg: 'acilis', props: ['kursu'], say: { who: 'recep', key: 's12b' }, actors: [{ who: 'recep', x: 240, dir: 1, talk: true, jump: true }, { who: 'muteahhit', x: 700, dir: -1, wave: true }] },
+    { bg: 'boskopru', props: ['calitopu'], say: { key: 's12c' }, actors: [] },
+    { bg: 'boskopru', props: ['uzunfatura'], say: { who: 'muteahhit', key: 's12d' }, actors: [{ who: 'recep', x: 220, dir: 1 }, { who: 'muteahhit', x: 700, dir: -1, talk: true }] },
+    { bg: 'boskopru', props: ['makam'], say: { who: 'recep', key: 's12e' }, actors: [{ who: 'recep', x: 250, dir: 1, talk: true, jump: true }] },
+    { bg: 'card', card: { title: 'm12t', text: 'm12' } }
+];
+const KOPRU_STORY = {
+    tr: { muteahhit: 'MÜTEAHHİT', b12k: 'GARANTİLİ KÖPRÜ', b12g: 'GEÇEN ARAÇ', b12f: 'FATURA',
+          s12a: 'Garantili Köprü açılıyor! Balonlar, kurdele, kürsü... ve kürsüde HIRHIZ.',
+          s12b: 'Buradan günde BİR MİLYON araç geçecek! Geçmezse farkını biz öderiz!',
+          s12c: 'Bir ay sonra... Köprü bomboş. Herkes bedava sahil yolunda, sayaç hâlâ sıfır.',
+          s12d: 'Geçmeyen 1.000.000 aracın faturası! Bu bugünkü. Yarın yine getiririm.',
+          s12e: 'Kimse geçmiyorsa BEN geçerim! Makam arabasını getirin, çakarları yakın!',
+          m12t: 'GÖREV 12: GARANTİLİ GEÇİŞ', m12: 'Gaza bas, tur at! Yolunu kesen 15 aracı rüşvetle teslim al; molozdan kaç, faturayı kalkanla çevir, ÇAKAR\'la hızlan. DEV GİŞE\'nin yeşil geçidinden tam gaz geç: kasası açılır, o zaman vur!' },
+    en: { muteahhit: 'CONTRACTOR', b12k: 'GUARANTEED BRIDGE', b12g: 'CARS PASSED', b12f: 'INVOICE',
+          s12a: 'The Guaranteed Bridge is opening! Balloons, a ribbon, a podium... and HIRHIZ behind it.',
+          s12b: 'ONE MILLION cars will cross here every day! If they don\'t, we\'ll pay the difference!',
+          s12c: 'A month later... The bridge is empty. Everyone takes the free coast road and the counter still says zero.',
+          s12d: 'The bill for 1,000,000 cars that didn\'t cross! That was today. See you tomorrow.',
+          s12e: 'If nobody crosses, I will! Bring my official car and turn on the siren!',
+          m12t: 'MISSION 12: GUARANTEED CROSSING', m12: 'Hit the gas and do laps! Make 15 vehicles surrender with bribes; dodge rubble, block bills with the shield, speed up with the SIREN. Race through the GIANT TOLLBOOTH\'s green gate: its safe opens, then hit it!' },
+    fr: { muteahhit: 'ENTREPRENEUR', b12k: 'PONT GARANTI', b12g: 'VOITURES', b12f: 'FACTURE',
+          s12a: 'Le Pont Garanti ouvre ! Des ballons, un ruban, une tribune... et HIRHIZ au micro.',
+          s12b: 'UN MILLION de voitures par jour passeront ici ! Sinon, on paie la différence !',
+          s12c: 'Un mois plus tard... Le pont est vide. Tout le monde prend la route côtière gratuite, compteur à zéro.',
+          s12d: 'La facture du million de voitures qui ne sont pas passées ! Et à demain !',
+          s12e: 'Si personne ne passe, je passe MOI-MÊME ! Ma voiture officielle, et le gyrophare !',
+          m12t: 'MISSION 12 : PASSAGE GARANTI', m12: 'Mets les gaz et fais des tours ! 15 véhicules à soudoyer ; évite les gravats, bloque les factures au bouclier, accélère avec le GYROPHARE. Fonce dans le passage vert du PÉAGE GÉANT : son coffre s\'ouvre, frappe !' },
+    nl: { muteahhit: 'AANNEMER', b12k: 'GARANTIEBRUG', b12g: 'AUTO\'S', b12f: 'FACTUUR',
+          s12a: 'De Garantiebrug gaat open! Ballonnen, een lint, een podium... en HIRHIZ erachter.',
+          s12b: 'Hier rijden elke dag ÉÉN MILJOEN auto\'s! Zo niet, dan betalen wij het verschil!',
+          s12c: 'Een maand later... De brug is leeg. Iedereen neemt de gratis kustweg en de teller staat op nul.',
+          s12d: 'De rekening voor 1.000.000 auto\'s die niet kwamen! Dat was vandaag. Tot morgen.',
+          s12e: 'Als niemand rijdt, rijd IK wel! Haal mijn dienstauto en zet het zwaailicht aan!',
+          m12t: 'MISSIE 12: GEGARANDEERDE OVERTOCHT', m12: 'Geef gas en rijd rondjes! Koop 15 voertuigen om; ontwijk puin, stop facturen met het schild, versnel met het ZWAAILICHT. Race door de groene poort van het REUZENTOLHUIS: de kluis gaat open, sla dan toe!' },
+    de: { muteahhit: 'BAUUNTERNEHMER', b12k: 'GARANTIEBRÜCKE', b12g: 'FAHRZEUGE', b12f: 'RECHNUNG',
+          s12a: 'Die Garantiebrücke wird eröffnet! Ballons, ein Band, ein Podium... und dahinter HIRHIZ.',
+          s12b: 'Hier fahren täglich EINE MILLION Autos! Wenn nicht, zahlen wir die Differenz!',
+          s12c: 'Einen Monat später... Die Brücke ist leer. Alle nehmen die kostenlose Küstenstraße, der Zähler steht auf null.',
+          s12d: 'Die Rechnung für 1.000.000 Autos, die nicht kamen! Das war heute. Bis morgen.',
+          s12e: 'Wenn keiner fährt, fahre ICH! Meinen Dienstwagen her, und Blaulicht an!',
+          m12t: 'MISSION 12: GARANTIERTE ÜBERFAHRT', m12: 'Gib Gas und dreh Runden! Bestich 15 Fahrzeuge; weich dem Schutt aus, wehr Rechnungen mit dem Schild ab, das BLAULICHT macht schnell. Rase durchs grüne Tor der RIESENMAUT: Ihr Tresor geht auf, dann triff ihn!' },
+    ru: { muteahhit: 'ПОДРЯДЧИК', b12k: 'МОСТ С ГАРАНТИЕЙ', b12g: 'ПРОЕХАЛО', b12f: 'СЧЁТ',
+          s12a: 'Открывают мост с гарантией! Шары, лента, трибуна... а за ней HIRHIZ.',
+          s12b: 'Здесь каждый день будет ездить МИЛЛИОН машин! А если нет, разницу заплатим мы!',
+          s12c: 'Месяц спустя... Мост пуст. Все едут по бесплатной дороге у моря, а на счётчике ноль.',
+          s12d: 'Счёт за 1 000 000 машин, которые не проехали! Это за сегодня. До завтра.',
+          s12e: 'Раз никто не едет, поеду Я! Подать служебную машину и включить мигалку!',
+          m12t: 'МИССИЯ 12: ПРОЕЗД С ГАРАНТИЕЙ', m12: 'Жми на газ и нарезай круги! Подкупи 15 машин; объезжай щебень, отбивай счета щитом, МИГАЛКА даёт скорость. Промчись через зелёные ворота ГИГАНТСКОЙ КАССЫ: сейф откроется, тогда и бей!' }
+};
+for (const L in KOPRU_STORY) if (STORY_TEXT[L]) Object.assign(STORY_TEXT[L], KOPRU_STORY[L]);
+
 // Görev kartı: uzun yazı BAŞLA düğmesinin üstüne binmesin diye harfler küçülür, satırlar yukarı kayar
 drawStoryCard = function (c, sc, el) {
     const zoom = Math.min(1, el * 2.5), text = storyFullText(sc), title = storyT(sc.card.title);

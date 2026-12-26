@@ -8,6 +8,8 @@
   - `tools/bozkir.py` ile sentezlenir: `python tools/bozkir.py bozkir.wav`, ardından MP3'e dönüştürülür.
 - **gece_kedisi.mp3** (11. bölüm): "Gece Kedisi" — bu oyun için bestelenmiş özgün parça.
   - `tools/kedi_muzik.py` ile sentezlenir: `python tools/kedi_muzik.py kedi.wav`, ardından MP3'e dönüştürülür.
+- **makam_arabasi.mp3** (12. bölüm): "Makam Arabası" — bu oyun için bestelenmiş özgün parça.
+  - `tools/garanti_muzik.py` ile sentezlenir: `python tools/garanti_muzik.py makam.wav`, ardından MP3'e dönüştürülür.
 
 ## Ses efektleri
 - **sfx/uufff.mp3** (polis ölüm sesi), **sfx/ahh.mp3** (Recep vurulunca/ölünce), **sfx/voice/kulhakki.mp3** (bölüm sonu canavarı yenilince),

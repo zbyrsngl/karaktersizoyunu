@@ -5,13 +5,13 @@
 //   hangWire(scene, W, {x, z, live}): sarkan tel; aralıklarla kıvılcım saçar, live() false dönünce (sokağın elektriği düzelince) susar
 // Bölüm açılırken initElektrik(scene, W) çağrılır; başka bölümde hepsi etkisizdir.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.48';
-import { LOOK } from './look.js?v=1.48';
-import { canvasTex, rand, clamp } from './util.js?v=1.48';
-import { hurtPlayer } from './player.js?v=1.48';
-import { addHazard } from './hazards.js?v=1.48';
-import { burst } from './fx.js?v=1.48';
-import { zap } from './audio.js?v=1.48';
+import { G } from './state.js?v=1.49';
+import { LOOK } from './look.js?v=1.49';
+import { canvasTex, rand, clamp } from './util.js?v=1.49';
+import { hurtPlayer } from './player.js?v=1.49';
+import { addHazard } from './hazards.js?v=1.49';
+import { burst } from './fx.js?v=1.49';
+import { zap } from './audio.js?v=1.49';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const N = COARSE ? 26 : 40, SEG = 16, PT = SEG + 1;   // aynı anda en çok yay, yay başına parça

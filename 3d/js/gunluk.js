@@ -1,13 +1,13 @@
 // HIRHIZ 3D: günlük görev ve sonucu paylaşma.
-// Her gün (cihazın takvimiyle) açık olan yürünen bölümlerden birine bir görev verilir; o bölüm görevin istediği gibi bitirilince kasaya ödül girer.
+// Her gün (cihazın takvimiyle) açık olan bölümlerden birine (uçuş ve bulmaca dışında) bir görev verilir; o bölüm görevin istediği gibi bitirilince kasaya ödül girer.
 // Üst üste günlerde ödül büyür. Kayıt: hirhiz3dGunluk = { day, lv, kind, done, streak, last (son tamamlanan gün) }. Gün içinde görev değişmez.
 // Paylaşma: karnedeki 📤, sonucu kare bir resme çizer; telefonda paylaşma penceresi, bilgisayarda indirme.
-import { G, diff } from './state.js?v=1.48';
-import { tr, tf, numFmt } from './i18n.js?v=1.48';
-import { earn } from './dukkan.js?v=1.48';
-import { achEvent } from './achievements.js?v=1.48';
+import { G, diff } from './state.js?v=1.49';
+import { tr, tf, numFmt } from './i18n.js?v=1.49';
+import { earn } from './dukkan.js?v=1.49';
+import { achEvent } from './achievements.js?v=1.49';
 
-const KEY = 'hirhiz3dGunluk', TEST = new URLSearchParams(location.search).get('test'), WALK = [1, 2, 3, 4, 5, 8, 9, 10, 11];
+const KEY = 'hirhiz3dGunluk', TEST = new URLSearchParams(location.search).get('test'), WALK = [1, 2, 3, 4, 5, 8, 9, 10, 11, 12], DRIVE = ['cansiz', 'hizli', 'topla', 'zor'];   // DRIVE: 12. bölümde (araba) verilebilen görevler, yürürken yapılanlar orada olmaz
 // only: yalnız bu bölümlerde verilir (düşmanı üçüncü vuruşa kalacak kadar dayanıklı). ok(s): bölüm sonundaki duruma bakar; s = { lives, time, collect, thrown, hard, dodge, slam, blast }
 const KINDS = {
     cansiz: { pay: 60000, text: '{0}. bölümü hiç can kaybetmeden bitir', ok: s => s.lives === 0 },
@@ -29,9 +29,9 @@ export const setClock = f => { now = f; };   // yalnız test
 // Bugünün görevi; open: açık bölümler (kilitli bölüme görev çıkmaz)
 export function today(open) {
     load(); const day = dayOf(now());
-    if (D.day !== day || !KINDS[D.kind] || !WALK.includes(D.lv)) {
+    if (D.day !== day || !KINDS[D.kind] || !WALK.includes(D.lv) || D.lv === 12 && !DRIVE.includes(D.kind)) {
         const pool = WALK.filter(open), names = Object.keys(KINDS), h = hash(day), streak = D.last === dayOf(now() - 864e5) ? D.streak || 0 : D.last === day ? D.streak || 0 : 0;
-        const lv = pool[h % pool.length], k = names[(h >>> 8) % names.length], kind = KINDS[k].only && !KINDS[k].only.includes(lv) ? 'kac' : k;
+        const lv = pool[h % pool.length], k = lv === 12 ? DRIVE[(h >>> 8) % DRIVE.length] : names[(h >>> 8) % names.length], kind = KINDS[k].only && !KINDS[k].only.includes(lv) ? 'kac' : k;
         D = { day, lv, kind, done: D.last === day, streak, last: D.last || '' }; save();
     }
     const K = KINDS[D.kind]; return { lv: D.lv, done: !!D.done, streak: D.streak || 0, pay: K.pay + Math.min(7, D.streak || 0) * 10000, text: tf(K.text, D.lv) };
