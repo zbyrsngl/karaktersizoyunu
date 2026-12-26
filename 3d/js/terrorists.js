@@ -4,17 +4,17 @@
 //   CANLI BOMBA: seni görünce bağırarak koşar; yanına kadar gelirse kendini patlatır. Önce durdur! (vurulunca yeleği patlar: yakın durma)
 // Yakalanan terörist kelepçeyle götürülür ("YAKALANDI!"). Mayınlar (makeMines): yaklaşınca bip bip öter, 1.4 sn sonra patlar.
 import * as THREE from '../vendor/three.module.min.js';
-import { walkPose } from './models.js?v=1.49';
-import { G, diff } from './state.js?v=1.49';
-import { hurtPlayer } from './player.js?v=1.49';
-import { burst, floatText, addTrauma, spawnFx } from './fx.js?v=1.49';
-import { playSfx, beep } from './audio.js?v=1.49';
-import { makeBomb, blast } from './hazards.js?v=1.49';
-import { box, mat, dampAngle, rand, AABB } from './util.js?v=1.49';
-import { kitMesh } from './sculpt.js?v=1.49';
-import { keslCover, pitCover } from './barricades.js?v=1.49';
-import { buildTerror, bendKnees, aimPose, relax } from './rebels.js?v=1.49';
-import { TYPES, patrol, stepToward, go, finish, handPos, shootStraight, throwLob, damageEnemy, setBubble } from './enemies.js?v=1.49';
+import { walkPose } from './models.js?v=1.50';
+import { G, diff } from './state.js?v=1.50';
+import { hurtPlayer } from './player.js?v=1.50';
+import { burst, floatText, addTrauma, spawnFx } from './fx.js?v=1.50';
+import { playSfx, beep } from './audio.js?v=1.50';
+import { makeBomb, blast } from './hazards.js?v=1.50';
+import { box, mat, dampAngle, rand, AABB } from './util.js?v=1.50';
+import { kitMesh } from './sculpt.js?v=1.50';
+import { keslCover, pitCover } from './barricades.js?v=1.50';
+import { buildTerror, bendKnees, aimPose, relax } from './rebels.js?v=1.50';
+import { TYPES, patrol, stepToward, go, finish, handPos, shootStraight, throwLob, damageEnemy, setBubble } from './enemies.js?v=1.50';
 
 // --- SİPERLER (düşmanla birlikte kurulur/kaldırılır; modeller barricades.js) ---
 function coverSpawn(e) {   // keleşli: önünde (oyuncu tarafında, +Z) telli kum torbası mevzisi; katı

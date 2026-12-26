@@ -2,11 +2,11 @@
 // makamArabasi (HIRHIZ'ın siyah arabası, çakar ışıkları) · trafik (kopya çizilen sivil arabalar) · hafriyat (moloz döken kamyon) · dolmus ·
 // gisePulu (tekerlekli gişe kulübesi ve gişeci) · kaya, fatura, para, etiket, rampa, bariyer. DEV GİŞE boss_gise.js'tedir. Markalar uydurmadır.
 import * as THREE from '../vendor/three.module.min.js';
-import { canvasTex, fitText } from './util.js?v=1.49';
-import { tr } from './i18n.js?v=1.49';
-import { roundGeo } from './look.js?v=1.49';
-import { Mesher, std, mx, CYL, CYL6, SPH } from './taksim.js?v=1.49';
-import { mats as vmats } from './vatan.js?v=1.49';
+import { canvasTex, fitText } from './util.js?v=1.50';
+import { tr } from './i18n.js?v=1.50';
+import { roundGeo } from './look.js?v=1.50';
+import { Mesher, std, mx, CYL, CYL6, SPH } from './taksim.js?v=1.50';
+import { mats as vmats } from './vatan.js?v=1.50';
 
 const PI = Math.PI, COARSE = matchMedia('(pointer: coarse)').matches;
 let M = null;

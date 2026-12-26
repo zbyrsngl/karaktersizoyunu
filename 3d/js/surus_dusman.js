@@ -5,13 +5,13 @@
 // Hepsi arabanın önünde belli bir uzaklıkta gider; araba durursa geri geri gelir. Değmek can götürmez: çakarla çarpan onlara hasar verir.
 // İki kişilikte her şey ev sahibinde döner; misafir state()/apply() listesini çizer.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff, addScore } from './state.js?v=1.49';
-import { addTrauma } from './fx.js?v=1.49';
-import { playSfx, horn, clang, crash, chime } from './audio.js?v=1.49';
-import { clamp, damp, rand } from './util.js?v=1.49';
-import { netEvent } from './net.js?v=1.49';
-import { HALF, LANES, BRIDGE, COAST, wrap } from './yol.js?v=1.49';
-import { hafriyat, dolmus, gisePulu, kaya, fatura, para } from './araclar.js?v=1.49';
+import { G, diff, addScore } from './state.js?v=1.50';
+import { addTrauma } from './fx.js?v=1.50';
+import { playSfx, horn, clang, crash, chime } from './audio.js?v=1.50';
+import { clamp, damp, rand } from './util.js?v=1.50';
+import { netEvent } from './net.js?v=1.50';
+import { HALF, LANES, BRIDGE, COAST, wrap } from './yol.js?v=1.50';
+import { hafriyat, dolmus, gisePulu, kaya, fatura, para } from './araclar.js?v=1.50';
 
 const KINDS = {   // hold: arabanın ne kadar önünde gider · hp: kaç rüşvette teslim olur · ay: rüşvetin nişan aldığı yükseklik
     kamyon: { make: hafriyat, hold: 23.5, hp: 17, score: 4000, ay: 1.7 },

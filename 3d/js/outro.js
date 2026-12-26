@@ -5,14 +5,14 @@
 //   11. bölüm: ışıklar yanar, küçülen yavru kedi HIRHIZ'ın çuvalına yerleşir (kediOutro)
 //   5. bölüm: HIRHIZ "Bir savcı 2 polisle hepinizi bitiririm!", sonra sonpeygamber resmindeki adam parmağını sallayarak konuşur
 import * as THREE from '../vendor/three.module.min.js';
-import { G, toast } from './state.js?v=1.49';
-import { burst, floatText } from './fx.js?v=1.49';
-import { limb, walkPose, sharpen } from './models.js?v=1.49';
-import { playSfx, meow, growl, shout } from './audio.js?v=1.49';
-import { cityOn, cityOff } from './fener.js?v=1.49';
-import { poseKedi } from './kedi_model.js?v=1.49';
-import { rbox as box, bodyPart, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp } from './util.js?v=1.49';
-import { ARENA } from './world.js?v=1.49';
+import { G, toast } from './state.js?v=1.50';
+import { burst, floatText } from './fx.js?v=1.50';
+import { limb, walkPose, sharpen } from './models.js?v=1.50';
+import { playSfx, meow, growl, shout } from './audio.js?v=1.50';
+import { cityOn, cityOff } from './fener.js?v=1.50';
+import { poseKedi } from './kedi_model.js?v=1.50';
+import { rbox as box, bodyPart, mat, canvasTex, textSprite, disposeSprite, dampAngle, clamp } from './util.js?v=1.50';
+import { ARENA } from './world.js?v=1.50';
 
 // Fotoğraftan elips kesimli kafa dokusu: src içindeki [sx, sy, sw, sh] kutusu, elips [cx, cy, rx, ry] (kutuya göre).
 // İsteğe bağlı [.., rxB, ryB]: alt yarı ayrı ölçülerle (yumurta biçimi: çeneye doğru daralır, yaka/arka plan girmez)

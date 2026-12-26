@@ -7,23 +7,23 @@
 // İki kişilik: tek araba. Ev sahibi sürer, ikisi de rüşvet atar ve kalkan açar. Araba, trafik, düşmanlar ve canavar yalnız ev sahibinde çalışır, misafir
 // onun durumunu (netState → netApply) çizer; darbe ikisinden de can götürür (dr_hit), her cihaz kendi canını kendi düşer.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff, addScore, toast } from './state.js?v=1.49';
-import { input, keyLabel } from './input.js?v=1.49';
-import { tr, tf, numFmt } from './i18n.js?v=1.49';
-import { resetPlayer, hurtPlayer, updateHearts } from './player.js?v=1.49';
-import { waveCape } from './kiyafet.js?v=1.49';
-import { makeShield, buildHirhiz } from './models.js?v=1.49';
-import { addTrauma } from './fx.js?v=1.49';
-import { playSfx, engine, horn, screech, chime, siren, clang, crash, shout, stopShouts, loadCrowd } from './audio.js?v=1.49';
-import { textSprite, disposeSprite, clamp, damp, rand } from './util.js?v=1.49';
-import { netEvent } from './net.js?v=1.49';
-import { achEvent } from './achievements.js?v=1.49';
-import { makeSmoke } from './jets.js?v=1.49';
-import { SUN } from './taksim.js?v=1.49';
-import { buildRoad, roadTime, at, yawAt, pitchAt, curvAt, wrap, frame, LEN, HALF, LANES, GATES, PLAZA, BRIDGE, COAST, BOARD, EXITS, RADAR, exitX } from './yol.js?v=1.49';
-import { makamArabasi, SEAT, Trafik, rampa, RAMP, etiket, bariyer, glow } from './araclar.js?v=1.49';
-import { makeFoes } from './surus_dusman.js?v=1.49';
-import { makeGise } from './boss_gise.js?v=1.49';
+import { G, diff, addScore, toast } from './state.js?v=1.50';
+import { input, keyLabel } from './input.js?v=1.50';
+import { tr, tf, numFmt } from './i18n.js?v=1.50';
+import { resetPlayer, hurtPlayer, updateHearts } from './player.js?v=1.50';
+import { waveCape } from './kiyafet.js?v=1.50';
+import { makeShield, buildHirhiz } from './models.js?v=1.50';
+import { addTrauma } from './fx.js?v=1.50';
+import { playSfx, engine, horn, screech, chime, siren, clang, crash, shout, stopShouts, loadCrowd } from './audio.js?v=1.50';
+import { textSprite, disposeSprite, clamp, damp, rand } from './util.js?v=1.50';
+import { netEvent } from './net.js?v=1.50';
+import { achEvent } from './achievements.js?v=1.50';
+import { makeSmoke } from './jets.js?v=1.50';
+import { SUN } from './taksim.js?v=1.50';
+import { buildRoad, roadTime, at, yawAt, pitchAt, curvAt, wrap, frame, LEN, HALF, LANES, GATES, PLAZA, BRIDGE, COAST, BOARD, EXITS, RADAR, exitX } from './yol.js?v=1.50';
+import { makamArabasi, SEAT, Trafik, rampa, RAMP, etiket, bariyer, glow } from './araclar.js?v=1.50';
+import { makeFoes } from './surus_dusman.js?v=1.50';
+import { makeGise } from './boss_gise.js?v=1.50';
 
 export const VMAX = 36, VTURBO = 50;          // m/s; göstergede 1,35 × 3,6 ile çarpılır
 const HW = 0.97, HL = 2.6, GRAV = 21, START = PLAZA - 66;

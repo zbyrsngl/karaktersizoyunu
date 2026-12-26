@@ -32,6 +32,7 @@ Eski notlarda ve bazı yorumlarda 4 ile 5 ters olabilir, doğrusu bu tablodur.
 - Giriş hikâyesi: `story2d.js`, Grep `STORIES` ya da `// =====`. 8 ve 9. bölümü `story3d_patch.js` değiştirir, 11. ve 12. bölümün hikâyeleri (6 dilde `KEDI_STORY`, `KOPRU_STORY`) ve bütün görev kartlarının çizimi de oradadır.
 - Yazıların çevirisi: `i18n.js`. Anahtar Türkçe yazının kendisidir, yazıyı Grep ile ara.
 - Müzik: `levelN.js` `music` (kökteki mp3'ler). Oyuna özel üç parçayı `tools/bozkir.py`, `tools/kedi_muzik.py` (11. bölüm) ve `tools/garanti_muzik.py` (12. bölüm) üretir.
+- 1. bölümün yan alanlarındaki iki hikâye (Kabataş, Dolmabahçe Camii): `gezi_sahne.js`; yerlerine ağaç ve çadır konmaz (`inSide`), insanları vurulamaz. Gerçek kişi adı yazılmaz.
 - Arka plandaki canlı sahneler: `levelscenes.js` (`gezi`, `aralik`, `temmuz`, `sarachane` işlevleri) ve `decor.js`.
 
 ## Ortak dosyalar (değişiklik bütün bölümleri etkiler)

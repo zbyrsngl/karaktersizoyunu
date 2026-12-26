@@ -5,11 +5,12 @@
 //   10 Saraçhane: sloganlar, miting otobüsü, pankartlı öğrenciler, tencere çalanlar, İPTAL damgalı dev sandık, simit-çay, ambulans, meşaleler
 // (3, 4, 7, 8, 9: sahneleri kendi dosyalarında; 6 uçuş: flight_fx.js)
 import * as THREE from '../vendor/three.module.min.js';
-import { HW, ARENA, signBoard } from './world.js?v=1.49';
-import { box } from './util.js?v=1.49';
-import { G } from './state.js?v=1.49';
-import { beep } from './audio.js?v=1.49';
-import { Batch, crowd, poseCycle, bubbleTalk, looks, HOLD, table, chair, mat4, rand } from './decor.js?v=1.49';
+import { HW, ARENA, signBoard } from './world.js?v=1.50';
+import { box } from './util.js?v=1.50';
+import { G } from './state.js?v=1.50';
+import { beep } from './audio.js?v=1.50';
+import { sideStories } from './gezi_sahne.js?v=1.50';
+import { Batch, crowd, poseCycle, bubbleTalk, looks, HOLD, table, chair, mat4, rand } from './decor.js?v=1.50';
 
 export function extraScenes(scene, W, L) {
     const f = { 1: gezi, 2: aralik, 5: temmuz, 10: sarachane }[L.id];
@@ -66,6 +67,7 @@ function gezi(scene, W) {
         const q = [0, 1, 2, 3, 4].map(i => ({ ...(i % 2 ? looks.man() : looks.woman()), x: x + 1.3 + i * 0.9, z: z + 0.3, yaw: -Math.PI / 2 + rand(-0.2, 0.2), hold: i ? null : HOLD.cup }));
         poseCycle(scene, W, q, ['stand', o => o.hold ? 'phone' : 'stand'], [3, 1]);
     }
+    sideStories(scene, W);   // yan alanlardaki iki hikâye: Kabataş ve Dolmabahçe Camii (gezi_sahne.js)
     // park boyunca slogan atan küçük gruplar (balonlar: saldırı değil)
     [[1, -30], [-1, -86], [1, -140]].forEach(([s, z], i) => {
         const l = onlookers(scene, W, s, z, 5, i * 1.7);

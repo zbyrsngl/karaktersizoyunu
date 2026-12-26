@@ -3,8 +3,8 @@
 // G.rush = { i, list, t, livesLost, beaten, hp, intro, wait, deadT, over }
 // Kayıt: hirhiz3dRushBest (hepsini yenince en iyi süre, sn), hirhiz3dRushN (o süre kaç canavarlık koşuda yapıldı: yeni canavar eklenince eski süre sayılmaz),
 // hirhiz3dRushMax (en çok yenilen canavar). Test modunda kaydedilmez.
-import { G, toast } from './state.js?v=1.49';
-import { tf } from './i18n.js?v=1.49';
+import { G, toast } from './state.js?v=1.50';
+import { tf } from './i18n.js?v=1.50';
 
 export const RUSH_LIST = [1, 2, 3, 4, 5, 8, 9, 10, 11];   // L.boss tanımlı bölümler
 const TEST = new URLSearchParams(location.search).has('test');

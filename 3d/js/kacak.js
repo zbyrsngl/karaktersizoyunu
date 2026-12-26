@@ -6,20 +6,20 @@
 //   KEDAŞ BEKÇİSİ: feneriyle etrafı tarar; görünce düdük çalar (yakındakiler uyanır), "KİMLİK!" diye üstüne koşup cop savurur; siperlere çarparsa sersemler
 // Sigorta takılınca o sokaktaki herkesin gözü kamaşır (G.onPower). Rüşvet işler: her birinin kendi teslim sözü var.
 import * as THREE from '../vendor/three.module.min.js';
-import { Sculpt, kitMesh } from './sculpt.js?v=1.49';
-import { walkPose } from './models.js?v=1.49';
-import { bendKnees } from './rebels.js?v=1.49';
-import { G, diff, toast } from './state.js?v=1.49';
-import { tr, tf } from './i18n.js?v=1.49';
-import { hurtPlayer, blockFx } from './player.js?v=1.49';
-import { addTrauma, groundRing } from './fx.js?v=1.49';
-import { playSfx, beep, zap, whistle } from './audio.js?v=1.49';
-import { addHazard } from './hazards.js?v=1.49';
-import { canvasTex, fitText, angDiff, dampAngle, damp, rand } from './util.js?v=1.49';
-import { TYPES, patrol, keepRange, stepToward, go, finish, stun, shieldFacing, midPoint, handPos, shootStraight, throwLob, setBubble } from './enemies.js?v=1.49';
-import { arc, flash, makeVolt, nearVol, BLUE } from './elektrik.js?v=1.49';
-import { litAt, beamAt, beamMesh } from './fener.js?v=1.49';
-import { halkCall } from './halk.js?v=1.49';
+import { Sculpt, kitMesh } from './sculpt.js?v=1.50';
+import { walkPose } from './models.js?v=1.50';
+import { bendKnees } from './rebels.js?v=1.50';
+import { G, diff, toast } from './state.js?v=1.50';
+import { tr, tf } from './i18n.js?v=1.50';
+import { hurtPlayer, blockFx } from './player.js?v=1.50';
+import { addTrauma, groundRing } from './fx.js?v=1.50';
+import { playSfx, beep, zap, whistle } from './audio.js?v=1.50';
+import { addHazard } from './hazards.js?v=1.50';
+import { canvasTex, fitText, angDiff, dampAngle, damp, rand } from './util.js?v=1.50';
+import { TYPES, patrol, keepRange, stepToward, go, finish, stun, shieldFacing, midPoint, handPos, shootStraight, throwLob, setBubble } from './enemies.js?v=1.50';
+import { arc, flash, makeVolt, nearVol, BLUE } from './elektrik.js?v=1.50';
+import { litAt, beamAt, beamMesh } from './fener.js?v=1.50';
+import { halkCall } from './halk.js?v=1.50';
 
 // ------------------------------------------------------------------ MODELLER: uzuv başına tek ağ, türe göre bir kez kurulur
 const SKIN = { kablocu: '#c58c60', kacak: '#d49a6e', faturaci: '#e6b68c', bekci: '#c68b5d' }, INK = '#17181b';

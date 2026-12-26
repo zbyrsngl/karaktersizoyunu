@@ -4,16 +4,16 @@
 // Alnındaki sayaç canı azaldıkça dolar; canı bitince 1.000.000 olur ve kalan garantinin faturası HIRHIZ'a çıkar (bölüm sonu buradadır).
 // İki kişilik: ev sahibi yönetir, state()/apply() ile misafir çizer; geçidin ve kolların hasarına ev sahibi karar verir.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff, addScore, toast } from './state.js?v=1.49';
-import { showBossBar, setBossBar } from './boss_core.js?v=1.49';
-import { spawnFx, addTrauma } from './fx.js?v=1.49';
-import { playSfx, horn, siren, crash, chime, printer, musicRate } from './audio.js?v=1.49';
-import { canvasTex, fitText, textSprite, disposeSprite, clamp, damp, rand } from './util.js?v=1.49';
-import { tr, tf, numFmt } from './i18n.js?v=1.49';
-import { roundGeo } from './look.js?v=1.49';
-import { Mesher, mx, CYL, CYL6, SPH } from './taksim.js?v=1.49';
-import { GATES, PLAZA, at } from './yol.js?v=1.49';
-import { amats, wheel, meshes, bariyer, glow, para, once } from './araclar.js?v=1.49';
+import { G, diff, addScore, toast } from './state.js?v=1.50';
+import { showBossBar, setBossBar } from './boss_core.js?v=1.50';
+import { spawnFx, addTrauma } from './fx.js?v=1.50';
+import { playSfx, horn, siren, crash, chime, printer, musicRate } from './audio.js?v=1.50';
+import { canvasTex, fitText, textSprite, disposeSprite, clamp, damp, rand } from './util.js?v=1.50';
+import { tr, tf, numFmt } from './i18n.js?v=1.50';
+import { roundGeo } from './look.js?v=1.50';
+import { Mesher, mx, CYL, CYL6, SPH } from './taksim.js?v=1.50';
+import { GATES, PLAZA, at } from './yol.js?v=1.50';
+import { amats, wheel, meshes, bariyer, glow, para, once } from './araclar.js?v=1.50';
 
 const HOLD = 22, ARM_N = 7, ARM_L = 3.7, POSTS = [-7.75, -2.6, 2.6, 7.75], ST = ['gir', 'yol', 'fatura', 'bariyer', 'para', 'gecit', 'atla', 'acik', 'son'];
 const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;

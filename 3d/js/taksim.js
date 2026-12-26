@@ -3,13 +3,14 @@
 // kalır; burası yalnızca görünen yüzü kurar. Dokular kodla çizilir (renk + yükseklikten kabartma + pürüz); her şey malzemeye göre
 // birleştirilir (az çizim). Bir kez kurulur, bölüm yeniden açılınca aynısı kullanılır.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.49';
-import { canvasTex, fitText } from './util.js?v=1.49';
-import { tr } from './i18n.js?v=1.49';
-import { bakeSky, bakeEnv, skyDome } from './canyon.js?v=1.49';
-import { makeSmoke } from './jets.js?v=1.49';
-import { crowd, poseCycle, looks, HOLD } from './decor.js?v=1.49';
-import { bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.49';
+import { G } from './state.js?v=1.50';
+import { canvasTex, fitText } from './util.js?v=1.50';
+import { tr } from './i18n.js?v=1.50';
+import { bakeSky, bakeEnv, skyDome } from './canyon.js?v=1.50';
+import { makeSmoke } from './jets.js?v=1.50';
+import { crowd, poseCycle, looks, HOLD } from './decor.js?v=1.50';
+import { buildSides, inSide } from './gezi_sahne.js?v=1.50';
+import { bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.50';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 export const SUN = new THREE.Vector3(0.40, 0.66, 0.62).normalize();
@@ -555,15 +556,16 @@ function make(J) {
     seed = 99; const spots = [];
     for (let z = 14; z > SQUARE + 2; z -= 7.6) [-1, 1].forEach(s => { let x = s * rr(10.9, 12.2), zz = z + rr(-1.2, 1.2); if (busy(x, zz, 2.4)) x = s * 20; spots.push([x, zz, rr(0.95, 1.18)]); if (R() < 0.85) spots.push([s * rr(19, 27), z + rr(-3, 3), rr(1, 1.35), 1]); if (R() < 0.8) spots.push([s * rr(31, 43), z + rr(-3, 3), rr(1.05, 1.5), 1]); });
     [[24, -196], [-24, -196], [25, -212], [-25, -212], [25, -228], [-25, -228], [38, -204], [-38, -204]].forEach(([x, z]) => spots.push([x, z, 1.05, 1]));
+    for (let i = spots.length - 1; i >= 0; i--) if (inSide(spots[i][0], spots[i][1], 1.2)) spots.splice(i, 1);   // yan hikâyelerin yeri (gezi_sahne.js)
     const tc = ['#d8672a', '#2d5fa8', '#3c7d3f', '#b5302b', '#d8a82e', '#5d6b77', '#1f7f86', '#8b4a86'], tentAt = [];
-    for (let i = 0; i < 44; i++) { const s = i % 2 ? 1 : -1, z = 12 - i * 4.35, x = s * (i % 4 < 2 ? rr(14.4, 17) : rr(20, 27)); if (z < SQUARE + 6) break; if (busy(x, z, 3.8) || spots.some(([a, b]) => Math.hypot(a - x, b - z) < 2.1)) continue; tent(S, x, z, rr(0, 6.28), tc[i % tc.length], rr(0.9, 1.25)); tentAt.push([x, z]); }
-    for (let i = 0; i < 9; i++) { const s = i % 2 ? 1 : -1, z = 6 - i * 20.5; if (!busy(s * 9.9, z, 2.6)) bench(S, s * 9.9, z, -s * Math.PI / 2); lamppost(S, -s * 9.35, z - 5, [-1, 1]); }
+    for (let i = 0; i < 44; i++) { const s = i % 2 ? 1 : -1, z = 12 - i * 4.35, x = s * (i % 4 < 2 ? rr(14.4, 17) : rr(20, 27)); if (z < SQUARE + 6) break; if (inSide(x, z, 1.8) || busy(x, z, 3.8) || spots.some(([a, b]) => Math.hypot(a - x, b - z) < 2.1)) continue; tent(S, x, z, rr(0, 6.28), tc[i % tc.length], rr(0.9, 1.25)); tentAt.push([x, z]); }
+    for (let i = 0; i < 9; i++) { const s = i % 2 ? 1 : -1, z = 6 - i * 20.5; if (!busy(s * 9.9, z, 2.6)) bench(S, s * 9.9, z, -s * Math.PI / 2); lamppost(S, -s * 9.35, i === 6 ? -131 : z - 5, [-1, 1]); }
     [-1, 1].forEach(s => { let top = 18.5; [...pits, -999].forEach(p => { const b = Math.max(p + 1.9, SQUARE + 1); hedge(S, s * 8.45, top, b); top = p - 1.9; }); });
     grassBlocks = [...tentAt.map(([x, z]) => [x, z, 1.5]), ...keep.map(([x, z]) => [x, z, 2.2])];
     trees(group, casters, spots);
     // pankartlar (yola dönük, direkli)
     const BN = [['ÇAPULCU', '#b01818'], ['HER YER TAKSİM', '#161616'], ['DİREN GEZİ', '#1d6b34'], ['ÇAPULCUYUZ', '#5b2a86']];
-    for (let i = 0; i < 9; i++) { const s = i % 2 ? 1 : -1, x = s * 9.75, z = 11 - i * 21, o = clothMesh(4.4, 1.15, slogan(...BN[i % 4]), 12, 0.1), ry = -s * Math.PI / 2 * 0.72; o.position.set(x, 2.55, z); o.rotation.y = ry; cloths.add(o); [-2.2, 2.2].forEach(q => S.geo('wood', CYL6, mx(x + Math.cos(ry) * q, 1.6, z - Math.sin(ry) * q, 0, 0.04, 3.3, 0.04))); }
+    for (let i = 0; i < 9; i++) { const s = i % 2 ? 1 : -1, x = s * 9.75, z = i === 4 ? -88 : 11 - i * 21, o = clothMesh(4.4, 1.15, slogan(...BN[i % 4]), 12, 0.1), ry = -s * Math.PI / 2 * 0.72; o.position.set(x, 2.55, z); o.rotation.y = ry; cloths.add(o); [-2.2, 2.2].forEach(q => S.geo('wood', CYL6, mx(x + Math.cos(ry) * q, 1.6, z - Math.sin(ry) * q, 0, 0.04, 3.3, 0.04))); }
     // --- meydan ---
     monument(S, 0, END - 9); akm(S, group, cloths); skyline(S);
     [-1, 1].forEach(s => { S.box('ashlar', s * 18.4 - 0.4, s * 18.4 + 0.4, 0, 0.62, END, SQUARE, '#d8d0be', 1.6); S.box('plain', s * 18.4 - 0.5, s * 18.4 + 0.5, 0.62, 0.74, END - 0.5, SQUARE, '#ece5d6', 1.6); });
@@ -575,11 +577,12 @@ function make(J) {
     const fence = (x, z, ry) => { const b = (a, y, w, h) => S.geo('steel', new THREE.BoxGeometry(w, h, 0.035), mx(x, 0, z, ry).multiply(mx(a, y, 0))); b(0, 1.05, 2.1, 0.045); b(0, 0.2, 2.1, 0.045); b(-1.03, 0.62, 0.045, 0.9); b(1.03, 0.62, 0.045, 0.9); for (let i = 0; i < 11; i++) b(-0.9 + i * 0.18, 0.62, 0.018, 0.85); };
     for (let i = 0; i < 9; i++) [-1, 1].forEach(s => fence(s * (21 + (i % 2) * 0.3), SQUARE - 6 - i * 2.3 - (i > 4 ? 12 : 0), Math.PI / 2 + rr(-0.2, 0.2)));
     for (let i = 0; i < 26; i++) { const s = R() < 0.5 ? 1 : -1, x = s * rr(19.6, 23), z = rr(END, SQUARE - 3); for (let k = 0; k < 7; k++) S.geo('plain', roundGeo(0.26, 0.15, 0.2, 0.03), mx(x + rr(-0.6, 0.6), 0.09 + (k > 4 ? 0.14 : 0), z + rr(-0.6, 0.6), R() * 6, 1, 1, 1, rr(-0.3, 0.3)), pick(['#a9a396', '#8f897d', '#bdb7aa'])); if (i % 3 === 0) S.geo('rubber', tire, mx(x + 0.9, 0.14, z, 0, 1, 1, 1, Math.PI / 2)); }
-    const shades = new Set(['granite', 'path', 'lawn', 'lamp', 'railing']);
+    buildSides(S, M);   // Kabataş ve Dolmabahçe Camii
+    const shades = new Set(['deniz', 'granite', 'path', 'lawn', 'lamp', 'railing']);
     S.meshes().forEach(m => { group.add(m); if (!shades.has(m.userData.k)) casters.push(m); });
     group.add(cloths, signGroup);
     const sky = bakeSky(G.renderer, SUN, 0.55), dome = skyDome(sky), env = bakeEnv(G.renderer, sky);
-    const cull = grass(group, (x, z) => grassBlocks.some(([a, b, r]) => Math.hypot(a - x, b - z) < r));
+    const cull = grass(group, (x, z) => inSide(x, z) || grassBlocks.some(([a, b, r]) => Math.hypot(a - x, b - z) < r));
     group.traverse(o => { o.updateMatrix(); if (o !== group) o.matrixAutoUpdate = false; });
     return { group, casters, dome, env, cull };
 }
@@ -643,7 +646,7 @@ export const HQ = {
         [[-13, -48], [13, -96], [-12.5, -140], [12.6, -14], [-13, -160]].forEach(([x, z]) => crowd(scene, folk(7, () => ({ x: x + F(-1.2, 1.2), z: z + F(-3, 3), yaw: -Math.sign(x) * Math.PI / 2 + F(-0.6, 0.6), pose: ['stand', 'clap', 'phone', 'cheer', 'sit'][Math.random() * 5 | 0] })), { shadow: true }));
         // duman: meydanda ve kavşaklarda gaz bulutu, yanan barikat, sokakta ince pus
         const sm = makeSmoke(scene, 0), p = new THREE.Vector3(), v = new THREE.Vector3(); let t = 0;
-        const gas = [[-21, 0.4, -200], [22, 0.4, -226], [-24, 0.4, -66], [23, 0.4, -118], [17, 0.3, 40], [-18, 0.3, 72]], fires = [[-13.6, 0.5, -181.5], [13.6, 0.5, -181.5], [-24, 0.4, 41], [24, 0.4, 73]];
+        const gas = [[-21, 0.4, -200], [22, 0.4, -226], [-24, 0.4, -94], [12.5, 0.4, -100], [17, 0.3, 40], [-18, 0.3, 72]], fires = [[-13.6, 0.5, -181.5], [13.6, 0.5, -181.5], [-24, 0.4, 41], [24, 0.4, 73]];
         W.smoke = sm;
         W.movers.push((dt, time) => {
             T.value = time % 1000; sm.update(dt); t -= dt; if (t > 0) return; t = 0.09;

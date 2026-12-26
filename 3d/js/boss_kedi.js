@@ -6,20 +6,20 @@
 //   Üç evre; sonuncuda acil ışıklar da söner. Yenilince zarar görmez: elektriği boşalır, avuç içi kadar yavru kedi olur (outro.js kediOutro).
 // İki kişilik: kararları ev sahibi verir, durumlar net.js 'bs' alanıyla misafire gider (netState / netApply).
 import * as THREE from '../vendor/three.module.min.js';
-import { G, diff, toast, addScore } from './state.js?v=1.49';
-import { playSfx, beep, meow, growl, catHiss, zap, shortCircuit, musicRate } from './audio.js?v=1.49';
-import { burst, floatText, spawnFx, addTrauma, bossHit, groundRing } from './fx.js?v=1.49';
-import { hurtPlayer, flingPlayer } from './player.js?v=1.49';
-import { makeRing, addHazard } from './hazards.js?v=1.49';
-import { isGuest } from './enemies.js?v=1.49';
-import { textSprite, disposeSprite, dampAngle, damp, angDiff, clamp, rand } from './util.js?v=1.49';
-import { ARENA } from './world.js?v=1.49';
-import { showBossBar, setBossBar } from './boss_core.js?v=1.49';
-import { halkSmoke } from './halk.js?v=1.49';
-import { arc, glow, flash, hold, voltDisc, BLUE, HOT } from './elektrik.js?v=1.49';
-import { torchList, setYard, setTorch } from './fener.js?v=1.49';
-import { TRAFOS, TR } from './karanlik.js?v=1.49';
-import { buildKedi, poseKedi } from './kedi_model.js?v=1.49';
+import { G, diff, toast, addScore } from './state.js?v=1.50';
+import { playSfx, beep, meow, growl, catHiss, zap, shortCircuit, musicRate } from './audio.js?v=1.50';
+import { burst, floatText, spawnFx, addTrauma, bossHit, groundRing } from './fx.js?v=1.50';
+import { hurtPlayer, flingPlayer } from './player.js?v=1.50';
+import { makeRing, addHazard } from './hazards.js?v=1.50';
+import { isGuest } from './enemies.js?v=1.50';
+import { textSprite, disposeSprite, dampAngle, damp, angDiff, clamp, rand } from './util.js?v=1.50';
+import { ARENA } from './world.js?v=1.50';
+import { showBossBar, setBossBar } from './boss_core.js?v=1.50';
+import { halkSmoke } from './halk.js?v=1.50';
+import { arc, glow, flash, hold, voltDisc, BLUE, HOT } from './elektrik.js?v=1.50';
+import { torchList, setYard, setTorch } from './fener.js?v=1.50';
+import { TRAFOS, TR } from './karanlik.js?v=1.50';
+import { buildKedi, poseKedi } from './kedi_model.js?v=1.50';
 
 const V = new THREE.Vector3(), W = new THREE.Vector3(), LEN = 1.35, RAD = 0.95, TOP = 2.75;   // gövde: önden arkaya yarı boy, yarıçap, baş yüksekliği
 const PERCH = { y: 8.75, z: ARENA.z1 - 4 };   // portalin üstü (karanlik.js merkez)

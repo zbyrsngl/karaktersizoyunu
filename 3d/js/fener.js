@@ -5,12 +5,12 @@
 //   • Karanlıkta düşmanın yalnız gözleri parlar; adı ve hedef çerçevesi ışık değince ya da çok yaklaşınca görünür (e.lit, 0..1).
 // Kullananlar: karanlik.js kurar (initFener), kacak.js ve boss_kedi.js litAt / beamAt / torchList ile sorar.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.49';
-import { LOOK } from './look.js?v=1.49';
-import { clamp, damp, rand, angDiff } from './util.js?v=1.49';
-import { relay, playSfx } from './audio.js?v=1.49';
-import { levelCats } from './kediler.js?v=1.49';
-import { arc, glow, nearVol, HOT } from './elektrik.js?v=1.49';
+import { G } from './state.js?v=1.50';
+import { LOOK } from './look.js?v=1.50';
+import { clamp, damp, rand, angDiff } from './util.js?v=1.50';
+import { relay, playSfx } from './audio.js?v=1.50';
+import { levelCats } from './kediler.js?v=1.50';
+import { arc, glow, nearVol, HOT } from './elektrik.js?v=1.50';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 export const LAMPS = 20, lampZ = i => (i - 14) * 18 + 9;   // lamba sırası i → z (sarachane/vatan ile aynı aralık)

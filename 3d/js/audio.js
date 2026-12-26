@@ -1,7 +1,7 @@
 // HIRHIZ 3D: sesler (2D oyunun ses dosyaları kullanılır, ../sfx ve ana klasör)
 let ac = null, master = null, musicGain = null, voiceBus = null, voiceOut = null, fxBus = null, muted = false;
-import { tr, lang } from './i18n.js?v=1.49';
-import { HALK_SES, HALK_EK, HALK_12 } from './halk_ses.js?v=1.49';
+import { tr, lang } from './i18n.js?v=1.50';
+import { HALK_SES, HALK_EK, HALK_12 } from './halk_ses.js?v=1.50';
 const BUF = {}, GAIN = {};
 // Konuşmalar: dosyalar çok farklı seviyede kaydedilmiş (bazısı -35 dB), yüklenirken aynı seviyeye getirilir
 // ve çalarken müzik kısılır (ducking).

@@ -3,13 +3,13 @@
 // el fenerini alır, sokak sokak 10 sigortayı bulup lambaları yakar (fener.js), kaçak elektrik çetesiyle (kacak.js) dövüşür, KEDAŞ trafo merkezinde elektrik
 // çarpmış dev kediyi (boss_kedi.js) ışıkla trafolara çeker. Dünya: karanlik.js. Partiler, adaylar ve şirket uydurmadır; kediye zarar verilmez, sonunda küçülür.
 import * as THREE from '../vendor/three.module.min.js';
-import { box, canvasTex, fitText } from './util.js?v=1.49';
-import { tr } from './i18n.js?v=1.49';
-import { T1, T2, HW } from './world.js?v=1.49';
-import { KARANLIK, SEGS, TRAFOS, TR } from './karanlik.js?v=1.49';
-import { spawnKedi } from './boss_kedi.js?v=1.49';
-import { kediOutro } from './outro.js?v=1.49';
-import './kacak.js?v=1.49';
+import { box, canvasTex, fitText } from './util.js?v=1.50';
+import { tr } from './i18n.js?v=1.50';
+import { T1, T2, HW } from './world.js?v=1.50';
+import { KARANLIK, SEGS, TRAFOS, TR } from './karanlik.js?v=1.50';
+import { spawnKedi } from './boss_kedi.js?v=1.50';
+import { kediOutro } from './outro.js?v=1.50';
+import './kacak.js?v=1.50';
 
 export const LEVEL11 = {
     id: 11, name: 'TRAFO KEDİSİ', menuTitle: '11 · TRAFO KEDİSİ',

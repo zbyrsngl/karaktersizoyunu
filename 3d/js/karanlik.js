@@ -3,18 +3,18 @@
 // Hangi sokağın yandığını fener.js tutar; pencereler, tabelalar ve haleler ona bakar. Ölçüler ve çarpışmalar world.js / streets.js / level11.js'te.
 // Asfalt, apartman ve arabalar vatan.js'ten; gök canyon.js'ten.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.49';
-import { canvasTex, fitText } from './util.js?v=1.49';
-import { tr } from './i18n.js?v=1.49';
-import { loadCrowd } from './audio.js?v=1.49';
-import { bakeSky, bakeEnv, skyDome } from './canyon.js?v=1.49';
-import { makeSmoke } from './jets.js?v=1.49';
-import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.49';
-import { camBoxes, camBox, Mesher, std, wall, clothMesh, slogan, mx, CYL, CYL6, SPH, CONE, rr, pick, reseed, rnd as R, T, HQ, addAll } from './taksim.js?v=1.49';
-import { VATAN, queueElev, apartment, mats as vmats, van, haloFrame } from './vatan.js?v=1.49';
-import { Batch, crowd, poseCycle, looks, HOLD, table, chair, mat4 } from './decor.js?v=1.49';
-import { initElektrik, hangWire, arc, glow, BLUE } from './elektrik.js?v=1.49';
-import { initFener, bakeLit, lampZ, lampAt, sectAt, sectLive, extraEyes, fenerPts } from './fener.js?v=1.49';
+import { G } from './state.js?v=1.50';
+import { canvasTex, fitText } from './util.js?v=1.50';
+import { tr } from './i18n.js?v=1.50';
+import { loadCrowd } from './audio.js?v=1.50';
+import { bakeSky, bakeEnv, skyDome } from './canyon.js?v=1.50';
+import { makeSmoke } from './jets.js?v=1.50';
+import { LOOK, bakeStatic, patchLook, lookFrame, roundGeo } from './look.js?v=1.50';
+import { camBoxes, camBox, Mesher, std, wall, clothMesh, slogan, mx, CYL, CYL6, SPH, CONE, rr, pick, reseed, rnd as R, T, HQ, addAll } from './taksim.js?v=1.50';
+import { VATAN, queueElev, apartment, mats as vmats, van, haloFrame } from './vatan.js?v=1.50';
+import { Batch, crowd, poseCycle, looks, HOLD, table, chair, mat4 } from './decor.js?v=1.50';
+import { initElektrik, hangWire, arc, glow, BLUE } from './elektrik.js?v=1.50';
+import { initFener, bakeLit, lampZ, lampAt, sectAt, sectLive, extraEyes, fenerPts } from './fener.js?v=1.50';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const MOON = new THREE.Vector3(-0.42, 0.74, 0.52).normalize(), MOONSKY = new THREE.Vector3(-0.34, 0.42, -0.84).normalize();

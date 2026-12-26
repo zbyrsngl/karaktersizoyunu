@@ -3,14 +3,14 @@
 //   at(d, x, y, hedef) dünyadaki yer · yawAt(d) yolun yönü (three.js: -Z'ye bakan nesnenin rotation.y'si) · pitchAt(d) eğim · curvAt(d) kavis (sağa +)
 // Oyun surus.js'te bu koordinatlarla döner; burada yalnız yolun biçimi ve görünen dünya var. Köprü, şirket ve levhalar uydurmadır.
 import * as THREE from '../vendor/three.module.min.js';
-import { G } from './state.js?v=1.49';
-import { canvasTex, fitText, clamp } from './util.js?v=1.49';
-import { tr, tf } from './i18n.js?v=1.49';
-import { bakeSky, bakeEnv, skyDome, rockTexture } from './canyon.js?v=1.49';
-import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=1.49';
-import { SUN, T, Mesher, Paint, std, ground, mx, CYL, CYL6, SPH, CONE, camBoxes, reseed, rnd as R, rr, pick, treeGeo, foliageMat, leafTex, clothMesh, slogan } from './taksim.js?v=1.49';
-import { mats as vmats } from './vatan.js?v=1.49';
-import { gable, BUSH } from './bogaz.js?v=1.49';
+import { G } from './state.js?v=1.50';
+import { canvasTex, fitText, clamp } from './util.js?v=1.50';
+import { tr, tf } from './i18n.js?v=1.50';
+import { bakeSky, bakeEnv, skyDome, rockTexture } from './canyon.js?v=1.50';
+import { LOOK, bakeStatic, lookFrame, roundGeo } from './look.js?v=1.50';
+import { SUN, T, Mesher, Paint, std, ground, mx, CYL, CYL6, SPH, CONE, camBoxes, reseed, rnd as R, rr, pick, treeGeo, foliageMat, leafTex, clothMesh, slogan } from './taksim.js?v=1.50';
+import { mats as vmats } from './vatan.js?v=1.50';
+import { gable, BUSH } from './bogaz.js?v=1.50';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 export const HALF = 8.0;                         // arabanın gidebildiği yarı genişlik (bariyerin içi)

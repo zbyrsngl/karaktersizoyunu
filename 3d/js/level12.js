@@ -1,5 +1,5 @@
 // HIRHIZ 3D — 12. BÖLÜM: GARANTİLİ GEÇİŞ (araba sürme; oyun surus.js, düşmanlar surus_dusman.js, canavar boss_gise.js, yol yol.js, araçlar araclar.js)
-import { makeDriveMode } from './surus.js?v=1.49';
+import { makeDriveMode } from './surus.js?v=1.50';
 
 const mode = makeDriveMode();
 export const LEVEL12 = {

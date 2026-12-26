@@ -6,15 +6,15 @@
 // Çizim: bütün insanlar üç InstancedMesh'tir (yuvarlak kutu, küre, silindir); hareketlinin matrisleri yeniden hesaplanır, durağanınki saklanır.
 // Kalabalıklar (decor.js crowd/poseCycle) tek ağ olarak kalır; ölen kişinin köşeleri ağda büzülür, yerine buradan bir ceset konur.
 import * as THREE from '../vendor/three.module.min.js';
-import { G, toast } from './state.js?v=1.49';
-import { person, looks, CROWDS, SKINS, TALK, pick } from './decor.js?v=1.49';
-import { roundVerts, rebakeStatic } from './look.js?v=1.49';
-import { makeSmoke } from './jets.js?v=1.49';
-import { burst, floatText, addTrauma } from './fx.js?v=1.49';
-import { playSfx, clang, splatSound, hiss, shout } from './audio.js?v=1.49';
-import { canvasTex, textSprite, disposeSprite, clamp } from './util.js?v=1.49';
-import { groundAt } from './physics.js?v=1.49';
-import { shieldBlocks, blockFx } from './player.js?v=1.49';
+import { G, toast } from './state.js?v=1.50';
+import { person, looks, CROWDS, SKINS, TALK, pick } from './decor.js?v=1.50';
+import { roundVerts, rebakeStatic } from './look.js?v=1.50';
+import { makeSmoke } from './jets.js?v=1.50';
+import { burst, floatText, addTrauma } from './fx.js?v=1.50';
+import { playSfx, clang, splatSound, hiss, shout } from './audio.js?v=1.50';
+import { canvasTex, textSprite, disposeSprite, clamp } from './util.js?v=1.50';
+import { groundAt } from './physics.js?v=1.50';
+import { shieldBlocks, blockFx } from './player.js?v=1.50';
 
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const MAX_BOX = COARSE ? 2600 : 5200, DRAW = COARSE ? 44 : 64, MAX_BLOOD = 260, MAX_SPLAT = 90;
